@@ -1,0 +1,43 @@
+---
+title: "Untitled"
+output: html_document
+date: "2023-06-29"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+library(reticulate)
+use_python(python = "~/anaconda3/bin/python3")
+py_install("pandas")
+```
+
+```{r}
+library(reticulate)
+use_python(python = "~/anaconda3/bin/python3")
+
+library(scisorseqr)
+library(tidyr)
+library(dplyr)
+dir.create("long-read/output")
+sample_list <- c("SRR23933209", "SRR23933210", "SRR25656343", "SRR25656344")
+fqFolder <- "fastq/long-read/"
+bc <- "${ORGANOID_LR_ROOT}/seurat_out/bc_celltype_assignments.txt"
+outputFolder <- "long-read/output/"
+dir.create(outputFolder, recursive = TRUE)
+
+GetBarcodes(fqFolder = fqFolder, # fastq.gz is required. NOT fastq!
+            BCClustAssignFile = bc, 
+            numProcesses = 24,
+            chemistry = "v2", 
+            concatenate = TRUE, 
+            filterReads = FALSE, 
+            outputFolder = outputFolder)
+```
+```{r}
+
+```
+

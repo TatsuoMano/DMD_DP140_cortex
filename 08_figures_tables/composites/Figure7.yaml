@@ -1,0 +1,14 @@
+name: Figure7
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 3
+row_height: fit
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure 7, trial v4 (2026-09-29, author decision 4): A regulon activity across nuclei, 192 regulons (v4_fig7a_regulon_cellwise, 56 x 56 mm); B per-mouse AUCell of the 13 candidate regulons redrawn at 115 x 56 mm (v4_fig7b_regulon_heatmap, same values, row order and colour range as Fig06/fig6c_regulon_heatmap); C candidate regulon targets within the 136 genes (v4_fig7b_targets_136); D Hivep2 per mouse (unchanged). The previous composite is in _before_author4/."
+rows:
+  - - {file: panels/v4_fig7a_regulon_cellwise.pdf, cell: 1x1, label: A}
+    - {file: panels/v4_fig7b_regulon_heatmap.pdf, cell: 2x1, label: B}
+  - - {file: panels/v4_fig7b_targets_136.pdf, cell: 2x1, label: C}
+    - {file: panels/v4_fig7d_hivep2_per_mouse.pdf, cell: 1x1, label: D}

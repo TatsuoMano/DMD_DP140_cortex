@@ -1,0 +1,15 @@
+name: FigureS22
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+label_pos: gutter
+out_dir: .
+cols: 6
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Supplementary figure build key S22, trial v4 R6 (2026-10-13, author decision on c-across-pn-l6-htr2c-nucle-5d81e4): per-cell-type steps of Down-113 against human DP140 detection. A Dp140-loss step against FCtx1 PacBio published calls, B Dp427-only step against the same calls, C Dp140-loss step against FCtx1 Nanopore junction-rule calls, D against FCtx2 Nanopore junction-rule calls. Four same-format panels, one 3x2 cell each (88.5 x 62.8 mm), same axes rectangle, x range (square-root axis) and y range. Panels from Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py."
+rows:
+  - - {file: panels/v4_s22a_step140_vs_dp140_FCtx1_PacBio.pdf, cell: 3x2, label: A}
+    - {file: panels/v4_s22b_step427_vs_dp140_FCtx1_PacBio.pdf, cell: 3x2, label: B}
+  - - {file: panels/v4_s22c_step140_vs_dp140_FCtx1_Nanopore.pdf, cell: 3x2, label: C}
+    - {file: panels/v4_s22d_step140_vs_dp140_FCtx2_Nanopore.pdf, cell: 3x2, label: D}

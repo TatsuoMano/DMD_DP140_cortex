@@ -1,0 +1,14 @@
+name: FigureS5
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 8
+row_height: cell
+note: "Figure S5 (HTR2C), reflowed 2026-09-25 to the journal page (three rows of 2 units, 168.4 mm); B and C relettered to citation order (the odds-ratio panel is cited first). A drawn at equal aspect at the left of its 8x2 cell (2026-09-25; stretched across the cell the UMAP was distorted, and figcomp needs full rows)."
+rows:
+  - - {file: ../figures_for_final/Fig01/fig1_htr2c_dp140_overlays.pdf, cell: 8x2, label: A}
+  - - {file: ../figures_for_final/Fig01/fig1e_htr2c_enrichment.pdf, cell: 5x2, label: B}
+    - {file: ../figures_for_final/Fig01/fig1d_htr2c_dp140_coexpr.pdf, cell: 3x2, label: C}
+  - - {file: ../figures_for_final/SupFig14/sfig14d_htr2c_within_layer.pdf, cell: 8x2, label: D}

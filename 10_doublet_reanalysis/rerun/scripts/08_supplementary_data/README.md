@@ -1,0 +1,71 @@
+# Supplementary Data build of the doublet rerun (stage 3, B1; 2026-10-22)
+
+Copies of `Manuscript/Reviews/nc_rebuild_2026-09-28/v4/build_supp_data_v4.py` and its parts, pointed at the mirror of the
+doublet rerun, plus new parts for the files that the v4 build copied from v3 or read from the 2026-10-05 server runs. The
+originals are not edited. Report: review record stage3_supp_data.
+
+| File | Role |
+|---|---|
+| `make_supp_copies.py`, `supp_recipes.py`, `recipes_{c,e,f,g,build}.py`, `_supp_patch.py` | Make the copies (preamble + exact replacements, each with its reason); every replacement is logged in `SUPP_EDITS.tsv` (reset on a full run). Also makes `../04_mouse_processing/mouse_genetic_background/analysis_snp_origin.py` (parts 1, 2, 4 of the original; writes the `snp_6N_*`, `snp_segment_strain_match.tsv`, `snp_coverage_dense_bins.tsv` of the mirror). |
+| `drsupp.py` | `DR_VARIANT` (no default), drpaths guard with the write rule widened to `candidate/supplementary_data_v4/` and the three v4 files (manifest, report, numbers); `DRSUPP_SINK=1` or a non-main variant writes to `<mirror>/_run_logs/supp_data/` instead. Counts of the mirror (`counts()`), module labels, `drtext()` (count-bearing phrases of the 2026-09 text rewritten at write time, site by site as decided in `DRTEXT_DECISIONS.tsv`; since the audit of 2026-10-22, see below), `old()` and `asis()` (texts never rewritten), `cc2_note()` (second-Methods-pass notes on the earlier object), `oldkeys()` (count-free labels of the retargeted analysis tables mapped back to the builder keys). |
+| `sd4_dr_3.py` | Key 3 (final Supplementary Data 4): doublet calls, doublet fraction per group, label transfer, relabeled types, re-clustered clusters, display clusters and their markers (L15), marker detection (L09), genetic background (M14 and `analysis_snp_origin.py`). |
+| `sd4_dr_4.py`, `sd4_dr_8.py` | Keys 4 and 8: ports of the v3 builders on the mirror (M01; M11). |
+| `sd4_dr_56.py` | Base sheets of keys 5 and 6 (the v3 sheets held the 2026-09 genes). |
+| `sd4_dr_7.py` | Key 7 and the MAGMA and scDRS rows of key 12, from T02 and T03 of the rerun (fetched files checked against `outputs.sha256`). |
+| `sd4_dr_11_13.py` | Keys 11 and 13: the mouse-dependent cells recomputed. |
+| `sd4_dr_12.py` | Key 12 rows of the rerun and the sheets AUCell seeds (D1), Earlier 8-animal design (D2), Rerun comparison (preregistration 3-4). |
+| `sd4_dr_9.py` | Key 9 (final Supplementary Data 13; stage-3 F): port of v3 `sd9()` (eight sheets) and of the two sheets of `sd4_d` plus the Test family rows of `sd4_g.patch9`, from L11 and M12a-M12e2 of the mirror; counts asserted against the step logs and summaries (G11a_log, G11b_log, regulon_depth/summary.txt, S3, crossspecies summary). Replaces `sd4_d` in the driver. Frozen regulons read through `drsupp.regulons_file()` (md5 of L11). |
+| `inventory_final_files.py` | Sheets, rows and columns of the final files (`candidate/supplementary_files_v4/`) to `v4/R17_supp_files_inventory.tsv`; Source Data per block, with the panel sums checked against the Contents rows. |
+| `scan_residue.py` | Scan of the text cells of built workbooks for counts of the 2026-09 data (since the audit also "(23)", "the 31", "19 higher" and the like). |
+| `DRTEXT_DECISIONS.tsv` | The reviewed sites of `drtext()`: one row per place, rule and masked context, with the decision (rewrite or keep) and the reason. |
+| `new_part_edits.py` | The changes to the new parts (no recipe), appended to `SUPP_EDITS.tsv` by `make_supp_copies.py`. |
+
+Run (main): `DR_VARIANT=main python3.13 build_supp_data_v4.py` (after `python3 make_supp_copies.py`). Since stage-3 F (2026-10-22)
+key 9 is built by `sd4_dr_9.py` and a failure stops the build (no deferred keys).
+
+## Count phrases of the 2026-09 text (audit of 2026-10-22)
+
+Report: review record stage3_supp_data_audit. The first `drtext()` rewrote every match of
+its rules, including statements about the earlier data, a donor count and a number of sites. Since the audit:
+
+1. A text that states a fact of the earlier data (the old 136 genes, the old Down-113 module, the earlier 3,482 nuclei, the seven GO
+   terms selected from the old 113 lower genes) is written through `drsupp.old()`; a value copied from a computed table (the C1
+   verdicts, the L04old8 values, a genotype status such as `ref (50)`) through `drsupp.asis()`. `drtext()` leaves both as written.
+2. Every other match is a site (place, rule, and the text around the match with the other digits masked). It is rewritten only if
+   `DRTEXT_DECISIONS.tsv` says `rewrite`, kept if it says `keep`; a site without a row is left as written, listed in the manifest
+   (`text_sites`), and the driver stops (`DRTEXT_ALLOW_UNREVIEWED=1` only for a review run in the sink, which lists the new sites).
+   A new sentence with a 2026-09 count is therefore read by a person before it reaches a workbook.
+3. All rules are matched on the input string at once, phrases with several counts first, and a span already claimed is never
+   matched again (the first version applied the rules one after the other and lost the second count of `113 and 23`).
+4. The driver checks that no `old()` mark reaches a cell.
+
+To add a decision: run `DR_VARIANT=main DRSUPP_SINK=1 DRTEXT_ALLOW_UNREVIEWED=1 python3.13 build_supp_data_v4.py`, read the
+`unreviewed` sites in `<mirror>/_run_logs/supp_data/supp_data_manifest_v4.json` (`text_sites`), and add one row per site.
+
+## Final adjustments of stage 3 (2026-10-22)
+
+Report: review record stage3_supp_data_final.
+
+- Key 12 (final Supplementary Data 14), sheet AUCell seeds: one row per AUCell seed (20261020-20261029; 20261020 is the fixed seed of
+  the primary analysis) from `F6_SCENIC/L11s/seeds_new_nuclei.json` and `.tsv` of the mirror (L11s, M12s), with the analyzed nuclei
+  and, as reference columns named by the set, the earlier nucleus set. The Parameters SCENIC row lists the seeds.
+  Since preregistration addendum 8 (2026-10-22, `review record stage3_lmm_seeds`) the sheet also has, for the analyzed nuclei, the
+  regulons at mixed-model Wald q<0.05 and the Wald and 6-df t q of Elk4 per seed, from `F6_SCENIC/L11s/lmm_seeds_summary.json` and
+  `lmm_seed<seed>.tsv` of the mirror (M12t: M12a run unchanged on each seed), with one more README note.
+- Key 12, sheet Rerun comparison: the seven items followed by descriptive rows (microglial median UMI count; genes called per cell
+  type), earlier values from the tables of the original folder through `drsupp.earlier()` (md5 checked against
+  `v4/R17_numbers_provenance.tsv`). The notes of the two sheets are README notes (recipe in `recipes_e.py`).
+- Key 5 (final Supplementary Data 8): Resources of the four (n) counts the Gene2Phenotype DD panel, as the redrawn Figure S20B, Figure
+  5B and key 6.
+
+## Wording pass (2026-10-22)
+
+Report: review record stage3_supp_data_tone. Wording rule: the paper and the submitted
+supplement state the final procedure and its results (annotation clustering, doublet calls, label transfer to the 793 nuclei
+not in the annotation clustering, re-clustering after doublet removal); the correction of the DoubletFinder step is described in
+the repository README (Doublet reanalysis). Key 12 (final Supplementary Data 14) keeps the sheets Parameters and AUCell seeds
+(3,298 analyzed nuclei only); the sheets Earlier 8-animal design and Rerun comparison and the Parameters row of the superseded
+eight-animal runs are no longer written. Key 3 (final Supplementary Data 4) renames its columns and values to the procedure
+("annotation clustering", "labeled by transfer and retained") and drops the two zero "awaiting a decision" columns. Workbook text
+uses the terms of the final procedure; the changes are in `new_part_edits.py` and
+in the recipes (`recipes_e.py`, `recipes_g.py`, `supp_recipes.py`).

@@ -1,0 +1,14 @@
+name: FigureS20
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 3
+gutter_mm: 3
+label_style: lower
+label_pos: gutter
+row_height: cell
+out_dir: .
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. R6 (2026-10-13, author decision on the expressed-gene universe): A redrawn as panels/v4_s20a_pa_class_shift_universe (left, class mean minus rest of the Wald statistic against all expressed genes with the two-sided rank-sum p; right, the expression-matched shift), page and axes of Figure 5A; the previous composite is in _before_R6/. Figure S20, trial v4 (2026-09-29, FD3): animal-level class test and the 50 genes (formerly Figure 5A-C), laid out as composite/Figure5.yaml. The master-regulator targets among the 50 genes are Figure S21."
+rows:
+  - - {file: panels/v4_s20a_pa_class_shift_universe.pdf, cell: 3x1, label: A}
+  - - {file: panels/v4_s20b_pb_membership.pdf, cell: 2x1, label: B}
+    - {file: panels/v4_s20c_pb_string.pdf, cell: 1x1, label: C}

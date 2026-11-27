@@ -1,0 +1,487 @@
+---
+title: "Untitled"
+output: html_document
+date: "2023-03-20"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+# Set working directory
+```{r}
+setwd("${ISOFORM_BRAIN_TRX_ROOT}/")
+```
+
+# SR-scRNA data
+## data import
+```{r import Data}
+# 必要なライブラリを読み込み
+library(Seurat)
+library(dplyr)
+library(patchwork)  # for combining plots
+
+# サンプルごとの日数メタデータを設定
+sample_metadata <- data.frame(
+  sample_id = c("SRR23933208", "SRR23933209", "SRR23933210", "SRR23933211", "SRR25656343", "SRR25656344"),
+  days = c(154, 84, 137, 81, 89, 145)
+)
+
+# Cell Rangerの出力ディレクトリのパスをリストとして取得
+sample_dirs <- c("cellranger_output/SRR23933208/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR23933209/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR23933210/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR23933211/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR25656343/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR25656344/outs/filtered_feature_bc_matrix")
+
+# 各サンプルからSeuratオブジェクトを作成し、メタデータを追加
+organoid_list <- lapply(seq_along(sample_dirs), function(i) {
+  seurat_obj <- CreateSeuratObject(Read10X(sample_dirs[i]))
+  seurat_obj$sample_id <- sample_metadata$sample_id[i]
+  seurat_obj$days <- sample_metadata$days[i]
+  
+  # percent.mtを計算して追加
+  seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+  
+  return(seurat_obj)
+})
+
+# 各サンプルごとにフィルタリングとQCプロット
+organoid_list <- lapply(organoid_list, function(seurat_obj) {
+  # QCプロット
+  VlnPlot(seurat_obj, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
+  
+  plot1 <- FeatureScatter(seurat_obj, feature1 = "nCount_RNA", feature2 = "percent.mt")
+  plot2 <- FeatureScatter(seurat_obj, feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
+  print(plot1 + plot2)  # プロットを表示
+  
+  # フィルタリングと前処理
+  seurat_obj <- subset(seurat_obj, subset = nFeature_RNA > 300 & nFeature_RNA < 5000 & percent.mt < 5)
+  seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize", scale.factor = 10000)
+  seurat_obj <- FindVariableFeatures(seurat_obj, selection.method = "vst", nfeatures = 2000)
+  
+  return(seurat_obj)
+})
+
+# サンプルの統合準備
+integration_anchors <- FindIntegrationAnchors(object.list = organoid_list)
+combined <- IntegrateData(anchorset = integration_anchors)
+
+# 統合されたデータで解析
+DefaultAssay(combined) <- "integrated"
+combined <- ScaleData(combined)
+combined <- RunPCA(combined, npcs = 30)
+
+# Determine the ‘dimensionality’ of the dataset
+# クラスタリングのためのSNNグラフの構築
+combined <- FindNeighbors(combined, dims = 1:30)
+combined <- FindClusters(combined, resolution = 0.7)
+
+# UMAPの実行
+combined <- RunUMAP(combined, dims = 1:30, n.neighbors = 30)
+
+# マーカージーンの特定
+cluster_markers <- FindAllMarkers(combined, only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.25)
+
+# クラスタごとに細胞型のアノテーションを行う（例としてマーカーのトップ10を表示）
+cluster_marker_genes <- cluster_markers %>%
+  group_by(cluster) %>%
+  top_n(n = 10, wt = avg_log2FC)
+print(cluster_marker_genes)
+
+```
+# SR-scRNA data
+## data import
+```{r import Data}
+# 必要なライブラリを読み込み
+library(Seurat)
+library(dplyr)
+library(patchwork)  # for combining plots
+
+# サンプルごとの日数メタデータを設定
+sample_metadata <- data.frame(
+  sample_id = c("SRR23933209", "SRR23933210", "SRR25656343", "SRR25656344"),
+  days = c(84, 137, 89, 145)
+)
+
+# Cell Rangerの出力ディレクトリのパスをリストとして取得
+sample_dirs <- c("cellranger_output/SRR23933209/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR23933210/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR25656343/outs/filtered_feature_bc_matrix",
+                 "cellranger_output/SRR25656344/outs/filtered_feature_bc_matrix")
+
+# 各サンプルからSeuratオブジェクトを作成し、メタデータを追加
+organoid_list <- lapply(seq_along(sample_dirs), function(i) {
+  seurat_obj <- CreateSeuratObject(Read10X(sample_dirs[i]))
+  seurat_obj$sample_id <- sample_metadata$sample_id[i]
+  seurat_obj$days <- sample_metadata$days[i]
+  
+  # percent.mtを計算して追加
+  seurat_obj[["percent.mt"]] <- PercentageFeatureSet(seurat_obj, pattern = "^MT-")
+  
+  return(seurat_obj)
+})
+
+# 各サンプルごとにフィルタリングとQCプロット
+organoid_list <- lapply(organoid_list, function(seurat_obj) {
+  # QCプロット
+  VlnPlot(seurat_obj, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
+  
+  plot1 <- FeatureScatter(seurat_obj, feature1 = "nCount_RNA", feature2 = "percent.mt")
+  plot2 <- FeatureScatter(seurat_obj, feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
+  print(plot1 + plot2)  # プロットを表示
+  
+  # フィルタリングと前処理
+  seurat_obj <- subset(seurat_obj, subset = nFeature_RNA > 300 & nFeature_RNA < 5000 & percent.mt < 5)
+  seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize", scale.factor = 10000)
+  seurat_obj <- FindVariableFeatures(seurat_obj, selection.method = "vst", nfeatures = 2000)
+  
+  return(seurat_obj)
+})
+
+# Overlapping barcodes across all samples
+# Extract cellular barcodes from each Seurat object and store them in a list
+barcode_list <- lapply(organoid_list, function(seurat_obj) {
+  colnames(seurat_obj)  # Get the cellular barcodes (column names)
+})
+
+# Find overlapping barcodes across all samples
+overlapping_barcodes <- Reduce(intersect, barcode_list)
+
+# Print the overlapping barcodes
+print(overlapping_barcodes)
+
+# Optionally, get a count of overlapping barcodes
+length(overlapping_barcodes)
+
+# サンプルの統合準備
+integration_anchors <- FindIntegrationAnchors(object.list = organoid_list)
+combined <- IntegrateData(anchorset = integration_anchors)
+
+# 統合されたデータで解析
+DefaultAssay(combined) <- "integrated"
+combined <- ScaleData(combined)
+combined <- RunPCA(combined, npcs = 30)
+
+# Determine the ‘dimensionality’ of the dataset
+# クラスタリングのためのSNNグラフの構築
+combined <- FindNeighbors(combined, dims = 1:30)
+combined <- FindClusters(combined, resolution = 0.7)
+
+# UMAPの実行
+combined <- RunUMAP(combined, dims = 1:30, n.neighbors = 30)
+
+saveRDS(combined, file = "combined_seurat.obj")
+```
+
+
+```{r import Data}
+# 必要なライブラリを読み込み
+library(Seurat)
+library(dplyr)
+library(patchwork)  # for combining plots
+
+combined <- readRDS(file = "combined_seurat.obj")
+
+# マーカージーンの特定
+cluster_markers <- FindAllMarkers(combined, only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.25)
+# クラスタごとに細胞型のアノテーションを行う（例としてマーカーのトップ10を表示）
+cluster_marker_genes <- cluster_markers %>%
+  group_by(cluster) %>%
+  top_n(n = 10, wt = avg_log2FC)
+print(cluster_marker_genes)
+
+```
+
+```{r clustering}
+## Feature plot
+DimPlot(combined, reduction = "umap", label = TRUE)
+DefaultAssay(combined) <- "RNA"
+screening_genes <- c("RBFOX3", "MAP2", "GFAP", "AQP4", "TREM2", "OLIG1", "MOG", "CLDN5", "PDGFRB", 
+"SKAP1", "CUX2", "TAC1", "GAD1", "SST", "PVALB", "NEUROD6", "CR2", "TBX18", "TSHZ2", 
+"HTR2C", "VIM", "HES5", "SOX2", "FABP7", "HES1", "NES", "MKI67", "ASPM", "UBE2C", "OLIG2", "STMN2", 
+"NEUROD1", "GRIA2", "SLC17A6", "SLC17A8", "FEZF2", "PCP4", "FOXP2", "GAD2", "KRT18", "ITIH1", "DDIT3", "DMD", "EOMES", "SYNGAP1", "HES5", "RASGRF2", "RORB", "NEFH", "THEMIS", "NR4A2", "POU3F2", "FOXO1")
+for (i in screening_genes){
+  FeaturePlot(combined, features = i) %>% print()
+  p <-   FeaturePlot(combined, features = i)
+  ggsave(paste0("Figure/Expression_",i, ".jpeg" ), plot = p, width = 7, height = 6, dpi = 300)
+}
+FeaturePlot(combined, features="FLT1", split.by = "days")
+```
+
+## cluster name
+```{r clustering}
+# Temporary annotation 
+combined@meta.data$celltype <- paste0("C", combined$seurat_clusters)
+
+DimPlot(combined, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.5) + NoLegend()
+p <- DimPlot(combined, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.5) + NoLegend()
+ggsave(paste0("Figure/clustering.jpeg" ), plot = p, width = 6, height = 6, dpi = 300)
+
+DimPlot(combined, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.5, split.by = "days") + NoLegend()
+p <- DimPlot(combined, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.5, split.by = "days") + NoLegend()
+ggsave(paste0("Figure/clustering_split.jpeg" ), plot = p, width = 18, height = 6, dpi = 300)
+1
+saveRDS(combined, file = "combined_seurat.obj")
+
+```
+
+
+
+## cell type file
+```{r BC cell type}
+library(Seurat)
+library(tidyr)
+library(dplyr)
+
+bc <- data.frame("Barcode"=rownames(combined@meta.data), "Celltype"=combined@meta.data$celltype) %>%
+  separate(Barcode,into=c("BC","suffix"),sep="-") %>%
+  select(-suffix) %>% as.data.frame()
+
+write.table(bc, file = "${ORGANOID_LR_ROOT}/seurat_out/bc_celltype_assignments.txt", sep="\t", row.names = FALSE, col.names = FALSE, quote = FALSE)
+```
+
+
+
+
+
+```{r}
+# Read the barcode list into R. Adjust the path to the file accordingly.
+barcode_list <- readLines("${ORGANOID_LR_ROOT}/long-read/cellular_barcode/barcodes_Dp140_tagged.txt")
+# Ensure there are no leading/trailing white spaces
+barcode_list <- trimws(barcode_list)
+barcode_list <- paste0(barcode_list, "-1")  # Add "-1" to each barcode in barcode_list
+# Extract the head of each barcode in combined by removing any suffix (e.g., "_1")
+barcode_heads <- gsub("_[0-9]+$", "", rownames(combined@meta.data))
+# Check if the head of each barcode is in barcode_list
+combined$DP140 <- ifelse(barcode_heads %in% barcode_list, "Yes", "No")
+
+
+# Read the barcode list into R. Adjust the path to the file accordingly.
+barcode_list <- readLines("${ORGANOID_LR_ROOT}/long-read/cellular_barcode/barcodes_Dp427_tagged.txt")
+# Ensure there are no leading/trailing white spaces
+barcode_list <- trimws(barcode_list)
+barcode_list <- paste0(barcode_list, "-1")  # Add "-1" to each barcode in barcode_list
+# Extract the head of each barcode in combined by removing any suffix (e.g., "_1")
+barcode_heads <- gsub("_[0-9]+$", "", rownames(combined@meta.data))
+# Check if the head of each barcode is in barcode_list
+combined$DP427 <- ifelse(barcode_heads %in% barcode_list, "Yes", "No")
+
+# Read the barcode list into R. Adjust the path to the file accordingly.
+barcode_list <- readLines("${ORGANOID_LR_ROOT}/long-read/cellular_barcode/barcodes_Dp70_tagged.txt")
+# Ensure there are no leading/trailing white spaces
+barcode_list <- trimws(barcode_list)
+barcode_list <- paste0(barcode_list, "-1")  # Add "-1" to each barcode in barcode_list
+# Extract the head of each barcode in combined by removing any suffix (e.g., "_1")
+barcode_heads <- gsub("_[0-9]+$", "", rownames(combined@meta.data))
+# Check if the head of each barcode is in barcode_list
+combined$DP70 <- ifelse(barcode_heads %in% barcode_list, "Yes", "No")
+
+# Read the barcode list into R. Adjust the path to the file accordingly.
+barcode_list <- readLines("${ORGANOID_LR_ROOT}/long-read/cellular_barcode/barcodes_DMD_tagged.txt")
+# Ensure there are no leading/trailing white spaces
+barcode_list <- trimws(barcode_list)
+barcode_list <- paste0(barcode_list, "-1")  # Add "-1" to each barcode in barcode_list
+# Extract the head of each barcode in combined by removing any suffix (e.g., "_1")
+barcode_heads <- gsub("_[0-9]+$", "", rownames(combined@meta.data))
+# Check if the head of each barcode is in barcode_list
+combined$DMD_long <- ifelse(barcode_heads %in% barcode_list, "Yes", "No")
+
+# Verify output
+cols <- c("No" = "lightgrey", "Yes" = "red")
+```
+
+
+```{r}
+library(ggplot2)
+DMD_isoform <- c("DP427", "DP140", "DP70", "DMD_long")
+for (i in DMD_isoform){
+  Seurat::DimPlot(combined, group.by = i, label = FALSE, cols = cols) %>% print()
+  p <- Seurat::DimPlot(combined, group.by = i, label = FALSE, cols = cols)
+  ggsave(paste0("Figure/DMD_isoform_",i, ".jpeg" ), plot = p, width = 6, height = 6, dpi = 300)
+  }
+```
+
+
+```{r}
+for (i in DMD_isoform){
+  Seurat::DimPlot(combined, group.by = i, label = FALSE, cols = cols, split.by = "days") %>% print()
+  p <- Seurat::DimPlot(combined, group.by = i, label = FALSE, cols = cols, split.by = "days")
+  ggsave(paste0("Figure/DMD_isoform_split_",i, ".jpeg" ), plot = p, width = 18, height = 6, dpi = 300)
+  }
+
+```
+
+
+# Dp140 annotation
+```{r}
+# Read the barcode list into R. Adjust the path to the file accordingly.
+barcode_list <- readLines("${SERVER_MNT}/NAS/tmp/IsoformBrain/cell_barcodes_DMD_DP140.txt")
+
+# Ensure there are no leading/trailing white spaces
+barcode_list <- trimws(barcode_list)
+barcode_list <- paste0(barcode_list, "-1")
+
+# Mark the cells in your barcode list
+adata1$selected <- ifelse(colnames(adata1) %in% barcode_list, "Yes", "No")
+
+# Plot UMAP with cells colored based on this new metadata column
+# Use a different color for "Yes" cells
+cols <- c("No" = "lightgrey", "Yes" = "red")
+
+# Plot UMAP with cells colored based on this new metadata column
+Seurat::DimPlot(adata1, group.by = "selected", label = TRUE, cols = cols)
+
+```
+
+# LR-scRNA
+## scisorseqr input
+```{r scisorseqr input, eval = FALSE}
+library(scisorseqr)
+library(tidyr)
+library(dplyr)
+
+############################# Input data ############################
+# R environment
+r_env = "Ubuntu"
+if (r_env =="CentOS"){
+  setwd("/media/sf_mnt/HDD6/scRNA-seq/Isoform_brain/")
+  mnt = "/media/sf_mnt"
+} else if (r_env == "Ubuntu"){
+  mnt = "/mnt"
+}
+
+# Input data
+fqFolder = paste0(mnt, "/HDD6/scRNA-seq/Isoform_brain/long-read/FCtx1_PacBio/fastq/")
+bc = paste0(mnt,"/HDD6/scRNA-seq/Isoform_brain/out/bc_celltype_assignments")
+species = "human"
+CAGE_polyA_filter = TRUE
+
+# Tutorial data
+#species = "mouse"
+#bc <- system.file("extdata/", "userInput/bc_celltype_assignments", package = "scisorseqr")
+#fqFolder <- paste0(mnt,"/HDD6/scRNA-seq/Isoform_brain/scisorseqr_tutorial/fastq/")
+```
+
+## scisorseqr run
+```{r scisorseqr run, eval = FALSE}
+##Reference
+if (r_env =="CentOS"){
+  mmProgPath = "/root/.pyenv/versions/anaconda3-2023.03/pkgs/minimap2-2.17-h5bf99c6_4/bin/minimap2"
+} else if (r_env == "Ubuntu"){
+  mmProgPath = "/bin/minimap2"
+}
+
+if (species == "mouse"){
+  refGenomeIndex = paste0(mnt,"/HDD1/database/STAR_index/mm10")
+  refGenome = paste0(mnt,"/HDD1/database/UCSC_genome/mm10/mm10.fa")
+  #refGenome = paste0(mnt,"/HDD1/database/Ensembl/GRCm38_fasta/Mus_musculus.GRCm38.dna.primary_assembly.fa.gz")
+  annoGZ = paste0(mnt,"/HDD1/database/GENECODE/gencode.vM23.annotation.gtf.gz")
+  #annoGZ = paste0(mnt,"/HDD1/database/Ensembl/GRCm38_annotation/Mus_musculus.GRCm38.102.gtf.gz")
+  #seqDir = paste0(mnt,"/HDD1/database/Ensembl/GRCm38_fasta/chromosomes")
+  seqDir = paste0(mnt,"/HDD1/database/UCSC_genome/mm10/chromosomes")
+  genomeVersion = "mm10"
+  cageBed = paste0(mnt,"/HDD1/database/NCBI/TableBrowser/mm10_RefSeqAll_tss.bed.gz")
+  polyABed = paste0(mnt,"/HDD1/database/polyASite/atlas.clusters.2.0.GRCm38.96.chr.bed.gz")
+} else if (species == "human"){
+  refGenomeIndex = paste0(mnt,"/HDD1/database/STAR_index/hg38")
+  refGenome = paste0(mnt,"/HDD1/database/UCSC_genome/hg38/hg38.fa")
+  annoGZ = paste0(mnt,"/HDD1/database/GENECODE/gencode.v43.annotation.gtf.gz")
+  seqDir = paste0(mnt,"/HDD1/database/UCSC_genome/hg38/chromosomes")
+  genomeVersion = "hg38"
+  cageBed = paste0(mnt,"/HDD1/database/FANTOM5/CAGEpeaks_hg38_v3/hg38_fair+new_CAGE_peaks_phase1and2.bed.gz")
+  polyABed = paste0(mnt,"/HDD1/database/polyASite/atlas.clusters.2.0.GRCh38.96.chr.bed.gz")
+}
+##Program
+starProgPath = "/bin/STARlong"
+
+GetBarcodes(fqFolder = fqFolder, # fastq.gz is required. NOT fastq!
+            BCClustAssignFile = bc, 
+            numProcesses = 32,
+            chemistry = "v2", 
+            concatenate = TRUE, 
+            filterReads = FALSE)
+
+MMalign(fqFolder = fqFolder, 
+        mmProgPath = mmProgPath,
+        refGenome = refGenome,
+        numThreads = 24)
+
+if (CAGE_polyA_filter){
+MapAndFilter(numThreads = 24,
+             annoGZ = annoGZ, 
+             seqDir = seqDir, 
+             filterFullLength = TRUE, 
+             cp_distance = 50,
+             cageBed = cageBed,
+             polyABed = polyABed, 
+             genomeVersion = genomeVersion)
+} else {
+MapAndFilter(annoGZ = annoGZ, 
+             seqDir = seqDir, 
+             filterFullLength = FALSE)
+}
+InfoPerLongRead(barcodeOutputFile = "OutputFiltered/FilteredDeconvBC_AllFiles.csv", 
+                mapAndFilterOut = "LRProcessingOutput/", 
+                minTimesIsoObserve = 5, 
+                rmTmpFolder = FALSE)
+
+
+
+#Align the fastq files to the reference genome
+#STARalign(fqFolder = fastqFolder, 
+#          starProgPath = starProgPath, 
+#          refGenomeIndex = refGenomeIndex, 
+#          numThreads = 16)
+
+
+```
+
+## ScisorWiz input
+```{r ScisorWiz, eval = FALSE}
+library(ScisorWiz)
+
+r_env = "CentOS"
+if (r_env =="CentOS"){
+  setwd("/media/sf_mnt/HDD6/scRNA-seq/Isoform_brain/")
+  mnt = "/media/sf_mnt"
+} else if (r_env == "Ubuntu"){
+  mnt = "mnt"
+}
+
+#tutorial
+#species = "mouse"
+#allInfoFile <- paste0(mnt, "/HDD6/scRNA-seq/Isoform_brain/LongReadInfo/AllInfo.gz")
+#cTypeFile <- "/media/sf_mnt/HDD6/scRNA-seq/Isoform_brain/cellTypeFile.tab"
+
+
+### INPUT
+species = "human"
+allInfoFile <- paste0(mnt, "/HDD6/scRNA-seq/Isoform_brain/LongReadInfo/AllInfo.gz")
+cTypeFile <- "/media/sf_mnt/HDD6/scRNA-seq/Isoform_brain/cellTypeFile.tab"
+
+tmp <- read.csv(paste0(mnt, "/HDD6/scRNA-seq/Isoform_brain/OutputFiltered/FilteredDeconvBC_AllFiles.csv"), sep="\t")
+write.table(file = paste0(mnt,"/HDD6/scRNA-seq/Isoform_brain/cellTypeFile.tab"),
+            x = unique(tmp$Cluster), quote = FALSE, row.names = FALSE, col.names = FALSE)
+
+
+
+```
+
+## ScisorWiz run
+```{r ScisorWiz run}
+if (species == "mouse"){
+  gencodeAnnoFile = paste0(mnt,"/HDD1/database/GENECODE/gencode.vM23.annotation.gtf.gz")
+} else if (species == "human"){
+  gencodeAnnoFile = paste0(mnt,"/HDD1/database/GENECODE/gencode.v43.annotation.gtf.gz")
+}
+
+ScisorWiz_AllInfo(gencodeAnno = gencodeAnnoFile, 
+                  AllInfoInput = allInfoFile,
+                  cellTypeFile = cTypeFile, 
+                  gene = "GAPDH", 
+                  cluster = 1, 
+                  ci = .05,
+                  outputDir = "outputDir/")
+```
+

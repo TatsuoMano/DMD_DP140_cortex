@@ -1,0 +1,13 @@
+name: FigureS14
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 6
+gutter_mm: 3
+label_style: lower
+row_height: fit
+out_dir: .
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S14, trial v4 (2026-09-29, author decision 4): A hypergeometric overlap of the gene sets (sfig_enr_A), B comparison with expression-matched null sets (sfig_enr_B), C STRING network of the 136 genes (v4_fig5c_string_136, 174 x 88.9 mm, formerly Figure 5B). The membership panel moved to Figure 5B. The previous composite is in _before_author4/."
+rows:
+  - - {file: panels/v4_s14a_enrichment.pdf, cell: 3x2, label: A}
+    - {file: panels/v4_s14b_matched_null.pdf, cell: 3x2, label: B}
+  - - {file: panels/v4_fig5c_string_136.pdf, cell: 6x3, label: C}

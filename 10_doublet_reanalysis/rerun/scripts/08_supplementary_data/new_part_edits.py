@@ -1,0 +1,102 @@
+"""Changes to the new parts of this folder (files that are not copies, so make_supp_copies.py has no replacement for them),
+logged into SUPP_EDITS.tsv by make_supp_copies.py after the copies (stage-3 audit, 2026-10-22;
+review record stage3_supp_data_audit). One entry: (file, old, new, reason)."""
+
+EDITS = [
+    ("drsupp.py", "drtext: every match of a rule rewritten, rules applied one after the other on the rewritten string",
+     "drtext: a match is a site (where, rule, text around it with the other digits masked); it is rewritten only if DRTEXT_DECISIONS.tsv says rewrite, kept if keep, and left as written and listed if the site has no row (the driver then stops); rules matched on the input at once, phrases with several counts first, a claimed span never matched again; old()/asis() texts never rewritten; text_sites() and unreviewed() for the manifest and the driver",
+     "the first version rewrote statements about the earlier data (old 136, Down 113, Up 23, >= 130/136, Old Down-113, earlier 136, seven GO terms from the old 113), a donor count ('the 31 donor means') and a number of sites ('ref (50)'), and lost the second count of '113 and 23' and '31 and 19' (rule order)"),
+    ("drsupp.py", "rules: '113 and 23' and '31 and 19' after the single-count rules; no rule for '136, 113 and 23', '136, 113, 23 and 50', '50: pseudo-bulk'",
+     "rules: the phrases with several counts first; added '136, 113 and 23', '136, 113, 23 and 50', '50: pseudo-bulk'; (?!\\d) after the module labels",
+     "GO description read '125, 104, 23 and 50', a key-16 note '125, 104 and 23', 'the 23 and 19', '50: pseudo-bulk' (counts of the earlier data left inside rewritten sentences)"),
+    ("DRTEXT_DECISIONS.tsv", "(none)", "325 reviewed sites: 323 rewrite, 2 keep (31 donors; 'ref (50)' sites, now written through asis())",
+     "the decision list read by drtext; every site read in its context (audit report, section 2)"),
+    ("sd4_dr_12.py", "Rerun comparison and Earlier 8-animal design cells written as plain text (drtext rewrote the earlier counts); the label 'among the earlier 136' typed",
+     "the c1_verdicts.tsv cells and the L04old8 values through old()/asis(); the earlier count from the frozen earlier signature (old_counts(), inputs_frozen F3_v5_DP140_effect_136.csv); a check that the counts in the item-1 detail equal the frozen set; the CC2 GO row says the seven terms were selected in the earlier analysis from its 113 lower genes (old())",
+     "the sheets state the earlier analysis next to the rerun; restored 'old 136 (Down 113, Up 23)', '>= 130/136', 'Old Down-113 module', 'among the earlier 136', 'same 136/136'"),
+    ("sd4_dr_3.py", "genotype status cells 'ref (50)' passed through drtext", "_status() writes the status through asis()",
+     "'(50)' is the number of informative sites; drtext had written 'ref (40)'"),
+    ("sd4_dr_56.py", "sheet 2 of key 5: the v3 list of 12 genes named in the 2026-09 text",
+     "the 11 genes named in the current Results and Discussion outside the 40 (Tenm4, Cacng2, Grin2b, Cadm1, Clstn2, Lrrtm3, Hivep2, Zfp148, Kcnd3, Ntrk3, Prkca); named_check() reads gen_v4 and checks the list both ways and that the genes have padj >= 0.05",
+     "the sheet is described as the genes named in the text; Dlgap2, Nrgn and Adgrb1 are no longer named, Cacng2, Ntrk3 and Prkca are"),
+    ("sd4_dr_7.py", "T02_summary.json and T03_summary.json read from _fetched/ (sha256 against outputs.sha256)",
+     "read from their placed copies in the mirror (dr_fetch_map.tsv rows, placed by M00_place_fetched.py); five checks that the placed class-test files print the summary lines",
+     "item 5 of the audit: fetched files used by the build have a place in the mirror"),
+    ("sd4_dr_11_13.py", "key 13 note: 'the 311 of them without a one-to-one human ortholog' (v3 text; 311 = 7,687 - 7,376 of the 2026-09 universe)",
+     "the count of the rerun universe (288 = 7,384 - 7,096), checked against orthology_map_summary.json",
+     "a 2026-09 count that no drtext rule covered"),
+    # stage 3, final (2026-10-22, review record stage3_supp_data_final)
+    ("sd4_dr_12.py", "AUCell seeds: Zfp148 and Hivep2 over ten seeds on the earlier nucleus set (stage-2 seeds.tsv) plus two rows at the fixed seed on the analyzed nuclei (22 rows)",
+     "one row per seed (20261020-20261029, 10 rows); for the analyzed nuclei (L11s, seeds_new_nuclei.json/.tsv) and, as reference columns named by the set, the earlier nucleus set: regulons at limma p<0.05 and at nucleus-level Wilcoxon q<0.05, limma logFC and p and Wilcoxon q of Zfp148, Hivep2, Satb2, Tcf4 and Pou3f2; checks: JSON = TSV per seed, the fixed seed = F6_limma_dp140_regulon_stats.csv and G11a, the earlier set = stage-2 seeds.json/.tsv, the reproduction record of L11s",
+     "preregistration addendum 7: the text cites the seed range on the analyzed nuclei; verify_consistency_2026-10-22 S8 (the old sheet measured the seed range on the earlier nuclei only)"),
+    ("sd4_dr_12.py", "Parameters, SCENIC row: AUCell rescored with seed 20261020",
+     "the fixed seed 20261020 named as the primary analysis, and the ten seeds of the sweep listed (from seeds_new_nuclei.json; checked to be ten consecutive seeds from the L11 seed)",
+     "the seed list and the primary seed belong in the Parameters sheet"),
+    ("sd4_dr_12.py", "Rerun comparison: the seven prespecified items (7 rows, 7 columns)",
+     "the seven items followed by 20 descriptive rows (Item 'Not prespecified'): the median UMI count of microglial nuclei and the genes called per cell type (19 types), earlier (tables of the original folder through drsupp.earlier) and rerun (mirror); columns 'Criterion fixed in advance' renamed 'Criterion fixed in advance, or quantity compared', 'Earlier analysis value' and 'Source' added; checks: md5 of the four tables against R17_numbers_provenance.tsv, the microglial values against the values quoted in the text, genes called = lower + higher",
+     "verify_consistency_2026-10-22 S7: the Discussion quotes the microglial values before doublet removal (2,144 UMIs, 224 genes), which had no place in the paper"),
+    ("sd4_dr_12.py", "notes of the AUCell seeds and Rerun comparison sheets in the manifest only",
+     "README_NOTES collects them during extra_sheets(); sd4_e passes them to finish() (recipe in recipes_e.py), so they are README notes named by sheet",
+     "finish() writes only the global notes to the README"),
+    ("drsupp.py", "(none)", "provenance(key) and earlier(key, why): a table of the earlier analysis under a table prefix of the original folder is read only when its md5 equals the md5 of its row in v4/R17_numbers_provenance.tsv (through fixed())",
+     "the guard refuses mouse-dependent files of the original folder; the Rerun comparison needs two earlier tables"),
+    ("sd4_dr_56.py", "key 5, Resources of the four (n): SynGO, SFARI, GenCC and Gene2Phenotype all panels",
+     "SynGO, SFARI, GenCC and the Gene2Phenotype developmental-disorder (DD) panel",
+     "Figure S20B was redrawn with the DD panel by the g9 rule of Figure 5B (Supplementary Table 2 and Methods define the resource as the DD panel); key 5 and key 6 now count the same four resources (Lama4: 2 -> 1)"),
+    # stage 3, mixed model per AUCell seed (2026-10-22, review record stage3_lmm_seeds; preregistration addendum 8)
+    ("sd4_dr_12.py", "AUCell seeds: no mixed-model column; note 'The nucleus-level mixed model was not repeated per seed.'; Parameters SCENIC row: limma and Wilcoxon repeated per seed",
+     "AUCell seeds: three columns for the analyzed nuclei, regulons at mixed-model Wald q<0.05 (n) after the Wilcoxon count, and Elk4 mixed-model Wald q and t q (6 df) after the five factors "
+     "(F6_SCENIC/L11s/lmm_seeds_summary.json and lmm_seed<seed>.tsv of the mirror, M12t); the test note names the mixed model, a new note gives the range of the Wald q<0.05 counts, the "
+     "t-test counts, the regulons at Wald q<0.05 with any seed and the Elk4 ranges; description, unit, tests and sources name the mixed model; Parameters SCENIC row: the mixed model "
+     "repeated per seed (addenda 7 and 8); checks: seeds and fixed seed, the byte reproduction of G11a by M12t, the M12a-M12s cross-check, per seed the counts and the Elk4 q of the "
+     "JSON against lmm_seed<seed>.tsv and the Wilcoxon q of the five factors against seeds_new_nuclei.tsv, the fixed seed's Wald and t q of all regulons against G11a, the note's ranges "
+     "against the sheet",
+     "the author decided on 2026-10-22 that the mixed model may be run per seed (preregistration addendum 8): the text cites Elk4's mixed-model q at the fixed seed, which the sheet now "
+     "puts beside the nine other seeds"),
+    # wording pass (2026-10-22, review record stage3_supp_data_tone): the workbooks state the
+    # final procedure and its results; the correction of the DoubletFinder step is described in the repository README (Doublet
+    # reanalysis). Workbook text uses the terms of the final procedure (annotation clustering, label transfer, re-clustering after doublet removal).
+    ("sd4_dr_12.py", "extra sheets AUCell seeds (analyzed nuclei and, as reference columns, the earlier nucleus set of 3,482), Earlier 8-animal design, Rerun comparison; Parameters rows 'Doublet calls ... (doublet rerun)', 'Label transfer to the 793 nuclei excluded by the earlier faulty step', 'Keeping the earlier labels ...', 'Earlier eight-animal edgeR and NEBULA runs (superseded)'; NOTE_D2; SCENIC row 'Regulons of the earlier run kept', author decision and addendum references",
+     "AUCell seeds only, with the 3,298 analyzed nuclei (22 columns, no nucleus-set prefix; the earlier-set checks against the stage-2 sweep dropped with the columns); rows 'Doublet calls on the quality-control-passed nuclei' (scDblFinder 10% per animal with seeds; DoubletFinder 5% and 15% as sensitivity call sets, 10% for the agreement), 'Label transfer to the 793 quality-control-passed nuclei not in the annotation clustering', 'Re-clustering after doublet removal: annotation kept for 14 types and six types relabeled'; the eight-animal row and NOTE_D2 removed; SCENIC row: regulons inferred on the 3,482 nuclei before doublet removal, AUCell on the 3,298 retained nuclei; CC2 integration row: annotation clustering of 83,364 of the 84,157 nuclei and label transfer of the other 793 (the DoubletFinder step of the pooled run not described; a check that 84,157 - 83,364 equals the label-transfer rows); sub-clustering row 'before doublet removal'; GO row: seven terms selected from the results for the lower genes before doublet removal (Methods wording)",
+     "wording rule of 2026-10-22: the workbooks describe the final procedure (the correction of the DoubletFinder step is described in the repository README); 'earlier' reads as a separate prior study although the data were generated for this study"),
+    ("sd4_dr_3.py", "column names 'In the earlier labeled set (n)', 'Excluded by the earlier faulty step (n)', 'Reinstated earlier excluded nuclei (n)', 'Predicted earlier cluster', 'Reinstated', 'Earlier cell type of the cluster', 'Annotation (earlier type of the majority)'; values 'Cluster of the earlier clustering', 'Earlier cell type', 'Earlier labels kept', 'Earlier cluster (labels kept)'; columns 'Nuclei awaiting a decision (n)' and 'Awaiting a decision (n)'; notes on the preregistration, the decision rule of the BCmvn maximum and addendum 2",
+     "'In the annotation clustering (n)', 'Not in the annotation clustering (n)', 'Labeled by transfer and retained (n)', 'Predicted annotation cluster', 'Retained after label transfer', 'Cell type of the annotation cluster', 'Annotation (type of the majority)'; 'Annotation cluster', 'Annotated cell type', 'Annotation kept', 'Annotation cluster (labels kept)'; the two zero columns removed (checks keep them at zero); notes state the procedure (scDblFinder 10%, DoubletFinder 5% and 15% as sensitivity call sets; marker check in Methods)",
+     "wording pass (wording rule of 2026-10-22)"),
+    ("drsupp.py", "cc2_note: key-3 notes on the DoubletFinder step of the earlier analysis and 'clusters 14, 18, and 40 of the earlier clustering ... all with their earlier labels'",
+     "the annotation clustering of 83,364 nuclei and the label transfer of the other 793; 'clusters 14, 18, and 40 of the annotation clustering (3,482 nuclei before doublet removal; 3,298 after doublet removal; the type kept its annotation)'",
+     "wording pass (wording rule of 2026-10-22)"),
+    ("sd4_dr_7.py", "'(doublet rerun)', 'of the doublet rerun', '(step T02/T03 of the rerun)', 'the scored-nuclei medians of the earlier table were not recomputed for the rerun'",
+     "'(after doublet removal)', step labels and rerun wording removed, the depth note ends at the definition",
+     "wording pass (wording rule of 2026-10-22)"),
+    ("sd4_dr_9.py", "'(a candidate in the earlier analysis)'; 'the fixed seed of the rerun (L11)'",
+     "removed; 'the fixed seed <seed of L11_aucell_run.json>'", "wording pass (wording rule of 2026-10-22)"),
+    ("sd4_dr_4.py", "'(with the reinstated nuclei)'", "'(including the nuclei labeled by transfer)'", "wording pass (wording rule of 2026-10-22)"),
+    ("DRTEXT_DECISIONS.tsv", "sites 8a2418aabe18 and 0585cfb44f34 (key-16 note '... of the rerun (LB1 of the mirror) ...')",
+     "sites f1590ef12614 and e36e715710a4 (the same note without 'of the rerun (LB1 of the mirror)'), rewrite as before",
+     "the context of the two sites changed with the wording pass"),
+    ("sd4_dr_12.py", "Parameters, Label transfer row: counts without the excluded nuclei", "the nuclei not called as doublets but without a transferred label (excluded) added to the counts, with a check that retained + excluded = the non-doublets among the transferred nuclei",
+     "R17k (2026-10-26): the Methods no longer give this count"),
+    # R17j hand-over (2026-10-26, the R17j review record "Supplementary notes to add" 1-4)
+    ("sd4_dr_12.py", "Parameters, Doublet calls row: no basis of the expected rate; retained nuclei as a total only; Kruskal-Wallis without its unit",
+     "the basis of the 10% rate (10.3% of sci-RNA-seq3, Cao et al. 2019) and the collision-only rate computed from the barcode design and loading of PREREGISTRATION.md section 2 (94 x 96 = 9,024 combinations, about 1,040 nuclei per PCR well; Poisson P(>=2)/P(>=1), checked against the rounded value written there); retained nuclei by genotype and the per-animal range from dr_manifest.json; Kruskal-Wallis over 12 animals and three genotypes",
+     "the Methods cite this row for the 5.7% collision-only rate (review record R17j)"),
+    ("sd4_dr_12.py", "Parameters, Re-clustering row: condition 2 'at more than twice that rate'; unassigned and assigned nuclei as totals",
+     "condition 2 'at both more than twice the rate of the reference nuclei and more than five percentage points above it' (addendum 2 B3); unassigned share overall and by genotype from 06_denominators_by_animal.tsv; nuclei with a cell type per animal from dr_manifest.json",
+     "the Methods no longer give the thresholds (review record R17j)"),
+    ("sd4_dr_3.py", "Re-clustered clusters, column 'Other-lineage threshold': 'Twice the detection of that panel in the reference nuclei of the type (with a minimum difference)'",
+     "'The larger of twice the detection of that panel in the reference nuclei of the type and that detection plus 5 percentage points', with a check of every threshold against max(2r, r + 0.05) of 06_marker_reference.tsv",
+     "review record R17j"),
+    # R17m hand-over (2026-10-26, the R17m review records, "Supplementary notes to add";
+    # report review record stage3_supp_params_R17m)
+    ("r17m_notes.py", "(none)", "new part: README notes and cells for settings that the shortened Methods no longer give; values computed from a source file (DP427 span and transcript length from the UCSC hg38 ncbiRefSeq track of DMD; the removal rule from the class-tests script of the mirror) or read as a phrase of the Methods paragraph that the R17m edit removes (edits_R17m_A.json, checked to occur once)",
+     "R17m-A: the Methods point to the supplement for these settings"),
+    ("sd4_dr_11_13.py", "key 11: README notes of the template (Note 1 and the four CC2 notes) followed by the CC2 notes appended by finish() (Notes 6-9 repeated 2-5); FCtx row, Labels and notes: 'Cell types annotated in this study from the short-read data (Methods)'",
+     "the template copies of the CC2 notes dropped (checked equal to cc2_readme_notes(11)), each CC2 note once; FCtx row: '... (Methods). Short-read count matrices as produced by the source study with Cell Ranger 3.1.0 (reference package and intron handling not reported) and not reprocessed.' (r17m_notes.fctx_cell)",
+     "R17m-A04 (note 2) and the duplicate notes found in R17m-A"),
+    ("sd4_dr_3.py", "README: global notes only (the notes of the five genetic-background sheets reached the manifest only); column 'Class tests without segments: Gene universe' without the rule; sheet note on the removed genes without the chr13 region",
+     "the notes of the five genetic-background sheets written as README notes named by the sheet (genotyping with bcftools mpileup 1.13 at the 354,472 MGP REL-1505 sites, MAPQ 255 and base quality 20, informative sites, carriers, removed genes); the column states the removal rule (outer bounds of a run, 3 Mb of a line-specific site at allele fraction 0.3 or more at four or more reads absent from the wild-type animals at below 0.1, chr13:92.0-96.5 Mb, chrX:78-92 Mb; values parsed from the script by r17m_notes.removal_rule); the note names the chr13 region",
+     "R17m-A17 (notes 4 and 5): the Methods cite Supplementary Data 4 for the thresholds and the rule; the script removes the chr13 region, which neither the Methods nor the note had named"),
+    ("sd4_dr_12.py", "Parameters, row 'Comparison of human DP140 detection with the Down-104 Dp140-loss step across cell types': v3 text (IN_Cck paired with In_Neuron_ID2; '16 mouse types'; '(12 pairs)', '(15 pairs)'); Tested universe '11 human classes and 15 mouse types'",
+     "IN_Cck pairing removed; the mouse endothelial type left unpaired; human classes without a counterpart among the 15 mouse types of Figure 4D (fibroblasts, mural cells, pericytes, In_Neuron_ID2); collapsed and many-to-one pairs from paired_points.tsv (11 and 14); Tested universe '11 human classes and 14 mouse types (11 pairs collapsed, 14 many-to-one); 15 mouse types have a step in Figure 4D'; checks against class_mapping.tsv, excluded_classes.tsv, paired_points.tsv, correlations.tsv and G4_celltype_steps.tsv",
+     "R17m-B08 (note 1): the Methods no longer give the pairs; the row had kept the pairing of the 2026-09 mouse types"),
+]

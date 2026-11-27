@@ -1,0 +1,14 @@
+name: FigureS7
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 3
+row_height: cell
+force: true   # the last row is shorter than the width and stays left-aligned (short rows stay left-aligned)
+note: "Figure S7, trial v4 round 5 (2026-10-05): the human-mouse marker correspondence (former D) moved to main Figure 3C; A-C unchanged."
+rows:
+  - - {file: ../figures_for_final/SupFig15/sfig15_sub_D_markers.pdf, cell: 3x1, label: A}
+  - - {file: ../figures_for_final/SupFig15/sfig15_sub_B.pdf, cell: 1x1, label: B}
+    - {file: ../figures_for_final/SupFig15/sfig15_sub_C.pdf, cell: 1x1, label: C}

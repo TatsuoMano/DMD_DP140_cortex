@@ -1,0 +1,16 @@
+name: FigureS19
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 12
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S19 (trial v4, 2026-09-29, author decision 4): the animal-level (pseudo-bulk) analyses. 2026-10-06: A and B swapped to the first-citation order (v4/relabel_map_v4_applied.json, build letters A, B are now B, A); the per-mouse top 12 is A, the volcano B. Before that: A volcano with leader lines on the page and axes rectangle of Figure 3B (v4_s19a_pb_volcano); B per-mouse top 12 (third version); C, D the third-version panels redrawn with the set named Down-31 (animal-level) on the same page, axes rectangle and axis ranges (v4_s19c, v4_s19d); E and F same-format pairs of Figure 4B and 4C. The previous composites are in _before_pairs/ and _before_author4/."
+rows:
+  - - {file: panels/v4_s19a_pb_top12_per_mouse.pdf, cell: 5x4, label: A}
+    - {file: panels/v4_s19a_pb_volcano.pdf, cell: 4x4, label: B}
+    - {file: panels/v4_s19c_pb_down31_per_animal.pdf, cell: 3x4, label: C}
+  - - {file: panels/v4_s19d_pb_step_by_celltype.pdf, cell: 4x4, label: D}
+    - {file: panels/v4_s19e_pb_subcluster_steps.pdf, cell: 4x4, label: E}
+    - {file: panels/v4_s19f_pb_subcluster_per_animal.pdf, cell: 4x4, label: F}

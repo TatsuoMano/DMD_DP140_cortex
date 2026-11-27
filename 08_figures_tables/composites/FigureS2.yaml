@@ -1,0 +1,15 @@
+name: FigureS2
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 6
+row_height: cell
+note: "Figure S2. B and C relettered 2026-09-25 to citation order (the published-call layer panel is cited first). cols=6 so that D and E take equal half-rows."
+rows:
+  - - {file: ../figures_for_final/SupFig13/sfig13a_depth.pdf, cell: 2x2, label: A}
+    - {file: ../figures_for_final/SupFig13/sfig13c_isoform_by_layer.pdf, cell: 2x2, label: B}
+    - {file: ../figures_for_final/SupFig13/sfig13b_recovery.pdf, cell: 2x2, label: C}
+  - - {file: ../figures_for_final/SupFig13/sfig13d_saturation.pdf, cell: 3x2, label: D}
+    - {file: ../figures_for_final/SupFig13/sfig13e_saturation.pdf, cell: 3x2, label: E}

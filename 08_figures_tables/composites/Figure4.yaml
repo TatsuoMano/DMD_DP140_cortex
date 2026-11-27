@@ -1,0 +1,16 @@
+name: Figure4
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 12
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure 4, trial v4 round 5 (2026-10-05, author's request): the Dp140-loss step in PN_L6_Htr2c. A volcano, B top 12 per mouse, C Down-113 per animal, D steps by cell type (formerly Figure 3B-E); E steps per sub-cluster, F per animal by sub-cluster (formerly Figure 4B, C). Sub-cluster markers moved to Figure 3B."
+rows:
+  - - {file: panels/v4_fig3b_cw_volcano.pdf, cell: 4x4, label: A}
+    - {file: panels/v4_fig3c_cw_top12_per_mouse.pdf, cell: 5x4, label: B}
+    - {file: panels/v4_fig3d_cw_down113_per_animal.pdf, cell: 3x4, label: C}
+  - - {file: panels/v4_fig3e_cw_step_by_celltype.pdf, cell: 4x4, label: D}
+    - {file: panels/v4_fig4b_cw_subcluster_steps.pdf, cell: 4x4, label: E}
+    - {file: panels/v4_fig4c_cw_subcluster_per_animal.pdf, cell: 4x4, label: F}

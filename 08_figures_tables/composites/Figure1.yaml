@@ -1,0 +1,16 @@
+name: Figure1
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 3
+gutter_mm: 3
+label_style: lower
+row_height: cell
+out_dir: .
+note: "Figure 1. Reading order is identity, then the DP140 call on the same embedding, then the quantification: whole cortex on the first row, the re-clustered deep layer on the second. The paired short-read/long-read workflow is described in STAR Methods rather than drawn."
+rows:
+  - - {file: ../figures_for_final/Fig01/fig1_all_identity.pdf, cell: 1x1, label: A}
+    - {file: ../figures_for_final/Fig01/fig1_all_dp140.pdf, cell: 1x1, label: B}
+    - {file: ../figures_for_final/Fig01/fig1c_layer_by_donor_platform.pdf, cell: 1x1, label: C}
+  - - {file: ../figures_for_final/Fig01/fig1d_pair_identity.pdf, cell: 1x1, label: D}
+    - {file: ../figures_for_final/Fig01/fig1d_pair_dp140.pdf, cell: 1x1, label: E}
+    - {file: ../figures_for_final/Fig01/fig1e_dp140_by_subcluster.pdf, cell: 1x1, label: F}

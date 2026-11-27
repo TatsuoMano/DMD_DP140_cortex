@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Figure 5A (trial v4, R6 2026-10-13): class shift on the cell-wise rankings with the expressed-gene universe as
+the primary comparison (author decision 2026-10-13, the edit list of 2026-10-13).
+
+Left (primary): class mean minus rest of the signed cell-wise Wilcoxon z per gene, against all other expressed
+genes (universe 7,687), three contrasts, with the two-sided Wilcoxon rank-sum p above each bar ("n.s." when
+p >= 0.05). Right (sensitivity): the detection-matched shift with its one-sided empirical p (20 detection bins,
+20,000 draws), the content of the left panel of the previous version.
+
+The previous script (plot_v4_fig5a_cw_class_shift.py, snapshot 04a0e8c60711) is left untouched; this one writes a
+new stem. Page (6.85 x 2.205 in) and the two axes rectangles are those of the previous panel, so the composite
+cell does not move. Same classes (four; G2P DD is in Supplementary Data 9 but not drawn, as before), colors,
+hatching and bar width. p labels use figures_for_final/_pfmt.py (two significant digits, m x 10^e below 0.001,
+Arial mathtext), as the per-animal counterpart does.
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, os.path.expanduser("~/bin"))
+import figprov
+ROOT = (os.environ["DMD_ROOT"])
+sys.path.insert(0, f"{ROOT}/Manuscript/Figures/figures_for_final")
+from _pfmt import pfmt, arial_mathtext
+
+LD = f"{ROOT}/Analysis/2026-09-29_cellwise_primary/results/LD"
+SUMMARY = f"{LD}/G2_class_tests_main_summary.tsv"     # matched shift, matched p, rank-sum p (main setting)
+ALL = f"{LD}/G2_class_tests_all.tsv"                   # class mean and non-class mean (main setting rows)
+OUT = f"{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig5a_cw_class_shift_universe"
+FS = (6.85, 2.205)
+RECT_L = [0.0923, 0.151, 0.4606, 0.7134]
+RECT_R = [0.6388, 0.151, 0.3290, 0.7134]
+
+figprov.apply_arial()
+plt.rcParams.update({"pdf.fonttype": 42, "axes.unicode_minus": True})
+arial_mathtext()
+
+s = pd.read_csv(SUMMARY, sep="\t")
+a = pd.read_csv(ALL, sep="\t")
+a = a[a.setting == "main"]
+assert len(s) == 15 and len(a) == 15 and (s.universe == 7687).all()
+m = s.merge(a[["contrast", "set", "mean_stat_in", "mean_stat_out", "matched_shift", "matched_p_one_sided", "ranksum_p_two_sided"]],
+            on=["contrast", "set"], suffixes=("", "_all"))
+assert np.allclose(m.matched_shift, m.matched_shift_all) and np.allclose(m.matched_p_one_sided, m.matched_p_one_sided_all)
+assert np.allclose(m.ranksum_p_two_sided, m.ranksum_p_two_sided_all)
+m["unmatched_shift"] = m.mean_stat_in - m.mean_stat_out
+
+sets = ["SFARI", "SynGO", "SynGO_post_only", "GENCC"]
+lab = ["SFARI 1+2", "SynGO", "SynGO\npostsynaptic-only", "GenCC NDD"]
+cons = ["Dp427-only step (mdx23 vs WT)", "mdx52 vs WT", "Dp140-loss step (mdx23 vs mdx52)"]
+clab = ["mdx23 vs WT (Dp427 loss)", "mdx52 vs WT (Dp427 + Dp140 loss)", "mdx23 vs mdx52 (Dp140-loss step)"]
+hat = ["////", None, None]; face = ["white", "#34495e", "#c0392b"]; edge = ["#7f8c8d", "black", "black"]
+x = np.arange(len(sets)); w = 0.26
+drawn = []
+
+
+def bars(ax, col, pcol, off, panel, fs_tick):
+    for i, c in enumerate(cons):
+        sub = m[m.contrast == c].set_index("set").loc[sets]
+        ax.bar(x + (i - 1) * w, sub[col], w, color=face[i], edgecolor=edge[i], hatch=hat[i], lw=0.4, label=clab[i])
+        for xi, (k, v, p) in enumerate(zip(sets, sub[col], sub[pcol])):
+            t = pfmt(p) if p < 0.05 else "n.s."
+            ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
+            drawn.append((panel, c, k, v, p, t))
+    ax.axhline(0, color="black", lw=0.6); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=fs_tick)
+    ax.tick_params(labelsize=7); ax.tick_params(axis="x", labelsize=fs_tick)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+
+
+fig = plt.figure(figsize=FS)
+ax = fig.add_axes(RECT_L)
+bars(ax, "unmatched_shift", "ranksum_p_two_sided", 0.015, "left", 8)
+ax.set_xlim(-0.579, 3.579); ax.set_ylim(-0.1, 1.85)
+ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
+ax.spines["left"].set_bounds(-0.1, 0.8)   # the axis line ends with the ticks; the space above holds the p labels and the key
+ax.set_ylabel("mean cell-wise z, class minus rest\n(all expressed genes)", fontsize=8)
+ax.legend(fontsize=6, frameon=False, loc="upper left", borderaxespad=0.2)
+ax.set_title("Cell-wise rankings, against all expressed genes\n"
+             "(positive = lower in the genotype lacking more isoforms)", fontsize=7.5, loc="left")
+
+ax = fig.add_axes(RECT_R)
+bars(ax, "matched_shift", "matched_p_one_sided", 0.01, "right", 7)
+ax.set_xlim(-0.45, 3.45); ax.set_ylim(-0.1, 0.6)
+ax.set_ylabel("shift of mean cell-wise z\nvs detection-matched genes", fontsize=8)
+ax.set_title("Detection-matched shift", fontsize=7.5, loc="left")
+
+figprov.save_figure(fig, OUT, inputs=[SUMMARY, ALL], script=__file__, savefig_kwargs={"bbox_inches": None},
+                    note=("Figure 5A (trial v4, R6): left, class mean minus rest of the cell-wise Wilcoxon z against all "
+                          "expressed genes (universe 7,687) with two-sided rank-sum p; right, detection-matched shift with "
+                          "one-sided empirical p (20 detection bins, 20,000 draws); SFARI 1+2 / SynGO / SynGO post-only / "
+                          f"GenCC NDD, three contrasts, LD G2 main setting; page {FS}, axes {RECT_L} / {RECT_R}"),
+                    extra={"setting": "main", "classes_drawn": sets, "primary": "rank-sum, all expressed genes",
+                           "p_label": "_pfmt.pfmt (2 significant digits; m x 10^e below 0.001); n.s. if p >= 0.05"})
+plt.close(fig)
+for panel, c, k, v, p, t in drawn:
+    print(f"{panel:<6}{c:<34}{k:<17}value {v:+.3f}  p {p:.4g}  label {t}")

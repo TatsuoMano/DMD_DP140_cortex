@@ -1,0 +1,424 @@
+---
+title: "030_SR_annotation"
+output: html_document
+date: "2023-06-27"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Import data
+```{r Import library, eval = TRUE}
+#########################################################################
+###         Import library
+#########################################################################
+library(Seurat)
+library(tidyverse)
+library(dplyr)
+library(reticulate)
+library(ggplot2)
+library(cowplot)
+library(patchwork)
+library(tidyr)
+
+use_python("~/anaconda3/bin/python3")
+
+#########################################################################
+###         Input
+#########################################################################
+path  <- "${ISOFORM_BRAIN_TRX_ROOT}/short-read"
+path_to_output <-"${ISOFORM_BRAIN_TRX_ROOT}/short-read/output/"
+sample_list <- c("FCtx1", "FCtx2")
+dir.create(path_to_output)
+```
+
+
+```{r Import data, eval = TRUE}
+#########################################################################
+###         Define function to create Seurat objects
+#########################################################################
+# Define function to create Seurat objects
+createSeuratObject <- function(path, sample) {
+  # Load data
+  counts <- Read10X(data.dir = file.path(path, sample))
+  SeuratObj <- CreateSeuratObject(counts = counts, min.cells = 3, min.features = 200)
+  
+  # Add metadata from metadata table
+  SeuratObj@meta.data$sample <- sample
+  
+  SeuratObj[["mito_content"]] <- PercentageFeatureSet(SeuratObj, pattern = "^MT-")
+  SeuratObj[["ribo_content"]] <- PercentageFeatureSet(SeuratObj, pattern = "^RP[SL]")
+
+  pdf(file=paste0(path_to_output,"QC_",sample,".pdf"), width = 8, height = 4)
+  VlnPlot(SeuratObj, features = c("nFeature_RNA", "nCount_RNA", "mito_content", "ribo_content"), ncol = 4) %>% print()
+  plot1 <- FeatureScatter(SeuratObj, feature1 = "nCount_RNA", feature2 = "mito_content")
+  plot2 <- FeatureScatter(SeuratObj, feature1 = "nCount_RNA", feature2 = "nFeature_RNA")
+  plot1 %>% print()
+  plot2 %>% print()
+  dev.off()
+
+  # Remove nuclei with high mitochondrial and ribosomal count percentages
+  SeuratObj <- subset(SeuratObj, subset = nFeature_RNA < 10000)
+  SeuratObj <- subset(SeuratObj, subset = mito_content < 5)
+  SeuratObj <- subset(SeuratObj, subset = ribo_content < 20)
+ 
+  # Remove mito and ribo genes, and MALAT1
+  mito_genes <- grep("^MT-", rownames(SeuratObj), value = TRUE)
+  ribo_genes <- grep("^RP[SL]", rownames(SeuratObj), value = TRUE)
+  malat1_gene <- grep("^MALAT1$", rownames(SeuratObj), value = TRUE)
+  genes_to_remove <- c(mito_genes, ribo_genes, malat1_gene)
+	
+  SeuratObj <- SeuratObj[setdiff(rownames(SeuratObj), genes_to_remove), ]
+
+  SeuratObj <- RenameCells(SeuratObj, new.names = paste0(substr(colnames(SeuratObj),1,16), "-", sample))
+
+  # Return Seurat object
+  return(SeuratObj)
+}
+
+#########################################################################
+###         Create Seurat objects list: seurat_obj_list
+#########################################################################
+#Create Seurat objects for each patient
+seurat_obj_list <- Map(createSeuratObject, 
+                   path = path,
+                   sample = sample_list)
+saveRDS(seurat_obj_list, file=paste0(path_to_output,"/010_seurat_obj_list.obj"))
+```
+
+
+
+
+# Integration
+```{r Integration, eval = TRUE}
+########################################################################################
+## Integration
+########################################################################################
+# Perform integration
+#reference :https://satijalab.org/seurat/articles/integration_introduction.html
+#########################################################################
+###         Input
+#########################################################################
+path_to_output <-"${ISOFORM_BRAIN_TRX_ROOT}/short-read/output/"
+seurat_obj_list <- readRDS(file=paste0(path_to_output,"010_seurat_obj_list.obj"))
+
+#########################################################################
+###         Normalization, FindVariableFeatures, Scale, PCA, anchor
+#########################################################################
+# performe standard normalization and variable feature selection
+seurat_obj_list <- lapply(X = seurat_obj_list, FUN = function(x) {
+    x <- NormalizeData(x)
+    x <- FindVariableFeatures(x, selection.method = "vst", nfeatures = 2000)
+})
+
+# Run PCA
+features <- SelectIntegrationFeatures(object.list = seurat_obj_list)
+# Find anchors
+seurat_anchors <- FindIntegrationAnchors(object.list = seurat_obj_list, anchor.features = features)
+integrated_seurat <- IntegrateData(anchorset = seurat_anchors)
+
+saveRDS(integrated_seurat, file=paste0(path_to_output, "022_seurat_obj_integrated.obj"))
+```
+
+# Demension
+```{r dimension evaluation, eval =TRUE}
+DefaultAssay(integrated_seurat) <- "integrated"
+# number of UMIs (nUMI) is nCount_RNA in the updated version of Seurat
+integrated_seurat <- ScaleData(integrated_seurat, verbose = FALSE, vars.to.regress=c("mito_content", "ribo_content","nCount_RNA"))
+integrated_seurat <- RunPCA(integrated_seurat, npcs = 300)
+
+pdf(paste0(path_to_output,"Elbow_plot_dims.pdf"))
+DimPlot(integrated_seurat, reduction = "pca")
+ElbowPlot(integrated_seurat, ndims=250)
+dev.off()
+
+saveRDS(integrated_seurat, file=paste0(path_to_output, "030b_seurat_obj_PCA.obj"))
+
+# Cumulative_explained_variance_ratio 
+# Assuming 'seurat_object' has already been processed with RunPCA
+pca_results <- integrated_seurat[["pca"]]
+sdev <- pca_results@stdev
+
+# Calculate explained variance ratio
+explained_variance_ratio <- (sdev^2) / sum(sdev^2)
+
+# Calculate cumulative explained variance ratio
+cumulative_explained_variance_ratio <- cumsum(explained_variance_ratio)
+
+# Find the index where the cumulative explained variance ratio reaches 0.5
+index_50 <- which(cumulative_explained_variance_ratio >= 0.5)[1]
+index_60 <- which(cumulative_explained_variance_ratio >= 0.6)[1]
+index_70 <- which(cumulative_explained_variance_ratio >= 0.7)[1]
+index_80 <- which(cumulative_explained_variance_ratio >= 0.8)[1]
+
+# Create a data frame for plotting
+explained_variance_df <- data.frame(
+  PC = 1:length(cumulative_explained_variance_ratio),
+  Cumulative_Explained_Variance_Ratio = cumulative_explained_variance_ratio
+)
+
+# Create the plot
+p <- ggplot(explained_variance_df, aes(x = PC, y = Cumulative_Explained_Variance_Ratio)) +
+  geom_point() +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "red") +
+  geom_vline(xintercept = index_50, linetype = "dashed", color = "blue") +
+  ggtitle(paste("Cumulative Explained Variance Ratio (50% at PC", index_50, ")")) +
+  xlab("Principal Components") +
+  ylab("Cumulative Explained Variance Ratio") +
+  theme_minimal()
+pdf_title = paste0(path_to_output, "030_cumulative_explained_variance_ratio.pdf")
+
+pdf(pdf_title)
+# Display the plot
+print(p)
+dev.off()
+# Print the index where the cumulative explained variance ratio reaches 0.5
+cat("The cumulative explained variance ratio reaches 0.5 at principal component", index_50, "\n")
+
+```
+# Function for screening clustering parameters (k.param, dims, resolutions)
+This function takes a Seurat object, k.param, dims, and resolution as input and clusters the data accordingly. After clustering, it runs UMAP for visualization and returns the clustered Seurat object.
+```{r}
+screen_cluster_fun <- function(seurat_object, k, dim, res, genes_to_plot) {
+  seurat_object <- FindNeighbors(seurat_object, dims = 1:dim, k.param = k)
+  clustered_seurat <- FindClusters(object = seurat_object, resolution = res, verbose = TRUE)    
+    
+  # Run non-linear dimensional reduction (UMAP/tSNE)
+  clustered_seurat <- RunUMAP(clustered_seurat, dims = 1:dim, min.dist = 0.5, n.neighbors = 30)
+
+  # Plotting
+  plot_title = paste0("Clustering k.param=", k, ", dim=1:", dim, "res=", res)
+  png_title = paste0(path_to_output, "/clustering_k", k, "_dim", dim, "_res", res, ".png")
+
+  png(png_title, width=3500, height=2100)
+  DefaultAssay(clustered_seurat) <- "RNA"
+
+  # UMAP plot
+  umap_plot <- DimPlot(clustered_seurat, label = TRUE, reduction = "umap") + NoLegend()
+
+  # Gene expression plots
+  gene_plots <- lapply(genes_to_plot, function(gene) {
+  FeaturePlot(clustered_seurat, features = gene, min.cutoff = 'q10', max.cutoff = 'q90') + NoLegend()
+  })
+  # Combine plots into a grid
+  # Combine plots using patchwork
+  combined_plot <-  wrap_plots(c(list(umap_plot), gene_plots), ncol = 5)
+  # Save and display the combined plot
+  print(combined_plot)
+  dev.off()
+  
+  DefaultAssay(clustered_seurat) <- "integrated"
+
+  return(clustered_seurat)
+}
+```
+
+## Function for mean_connectivity
+This function calculates the mean connectivity score for a given Seurat object, k.param, and dims. It first runs FindNeighbors with the specified k.param value, then extracts the SNN graph and calculates the mean connectivity score.
+```{r, eval=True}
+mean_connectivity <- function(seurat_object, k, dim) {
+  # Run FindNeighbors with the specified k.param value
+  seurat_object <- FindNeighbors(seurat_object, dims = dim, k.param = k)
+  
+  # Extract the SNN graph
+  snn_graph <- seurat_object@graphs$integrated_snn
+  
+  # Calculate the mean connectivity score
+  connectivity <- sum(Matrix::colSums(snn_graph))/length(Matrix::colSums(snn_graph))
+  
+  return(connectivity)
+}
+```
+
+## Screening for optiomal k.param (n_neighbors)
+This step runs the mean_connectivity function for various k.param values to find the optimal k.param value. The mean connectivity scores are then plotted against the k.param values.
+```{r, eval=FALSE}
+dim_to_start = 1:50
+k_values <- c(5, 10, 25, 50, 100, 200, 500) # Adjust the range and step size as needed
+
+connectivity_scores <- sapply(k_values, function(k) mean_connectivity(integrated_seurat, k, dim_to_start))
+
+data_to_plot <- data.frame(k_values, connectivity_scores)
+
+png_title = paste0(path_to_output,"clustering_optimal_k_screening.png")
+png(png_title)
+ggplot(data_to_plot, aes(x = k_values, y = connectivity_scores)) +
+  geom_point() +
+  geom_line() +
+  labs(x = "k.param", y = "Mean Connectivity", title = "k.param vs Mean Connectivity") +
+  theme_minimal()
+dev.off()
+```
+
+## Screening for optiomal parameters (n_neighbors)
+```{r, eval = FALSE}
+#options(future.globals.maxSize = 1024 * 1024^2) # 1GB
+options(future.globals.maxSize = 32 * 1024 * 1024^2) # 32GB
+
+integrated_seurat <- readRDS(file=paste0(path_to_output, "030b_seurat_obj_PCA.obj"))
+
+dims_to_screen <- c(10, 20, 30, 50, 70, 100, 150, 200)
+k_to_screen <-    c(10, 20, 30, 50, 70, 100, 150, 200) # Adjust the range and step size as needed
+resolutions <- c(0.1, 0.15, 0.25, 0.5, 0.75, 1, 1.2, 1.5, 1.8, 2)
+#resolutions <- c(0.5, 0.6, 0.7, 0.8, 0.9, 1,1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2)
+#resolutions <- c(1)
+seurat_object <- integrated_seurat
+genes_to_plot <- c("RBFOX3","SLC1A2","GFAP", "PLP1", "CR1", "IL7R", "F13A1", "FBLN1","CLDN5", "HTR2C", "MYH11", "DCN","CX3CR1", "PDGFRA")
+
+for(dim in dims_to_screen){
+  for(k in k_to_screen){
+    for(res in resolutions){
+      # Skip the loop iteration if the file exists
+      #if (file.exists(png_title)) {
+      #  next
+      #}
+      seurat_object <- FindNeighbors(seurat_object, dims = 1:dim, k.param = k)
+      clustered_seurat <- FindClusters(object = seurat_object, resolution = res, verbose = TRUE)
+      
+      # Run non-linear dimensional reduction (UMAP/tSNE)
+      clustered_seurat <- RunUMAP(clustered_seurat, dims = 1:dim, min.dist = 0.5, n.neighbors = 30)
+    
+      # Plotting
+      plot_title = paste0("Clustering k.param=", k, ", dim=1:", dim, "res=", res)
+      
+      png_title = paste0(path_to_output, "clustering_k", k, "_dim", dim, "_res", res, ".png")
+    
+      png(png_title, width=3500, height=2100)
+      DefaultAssay(clustered_seurat) <- "RNA"
+    
+      # UMAP plot
+      umap_plot <- DimPlot(clustered_seurat, label = TRUE, reduction = "umap") + NoLegend()
+    
+      # Gene expression plots
+      gene_plots <- lapply(genes_to_plot, function(gene) {
+      FeaturePlot(clustered_seurat, features = gene, min.cutoff = 'q10', max.cutoff = 'q90') + NoLegend()
+      })
+      # Combine plots into a grid
+      # Combine plots using patchwork
+      combined_plot <-  wrap_plots(c(list(umap_plot), gene_plots), ncol = 5)
+      # Save and display the combined plot
+      print(combined_plot)
+      dev.off()
+    }
+  }
+}
+```
+
+## clustering with the optimal values
+This step performs clustering with the optimal values for k.param, dims, and resolution, and saves the clustered Seurat object to a file.
+```{r}
+optimal_k <- 20
+optimal_dim <- 30
+optimal_res <- 0.75
+genes_to_plot <- c("RBFOX3","SLC1A2","GFAP", "PLP1", "CR1", "IL7R", "F13A1", "FBLN1","CLDN5", "HTR2C", "MYH11", "DCN","CX3CR1", "PDGFRA", "LHX6", "SST", "ADARB2", "VIP", "LAMP5", "PVALB", "SEMA3E", "RORB", "LINC00507")
+
+clustered_seurat <- screen_cluster_fun(seurat_object = integrated_seurat,k = optimal_k,dim = optimal_dim, res = optimal_res, genes_to_plot = genes_to_plot)
+DimPlot(clustered_seurat, reduction = "umap", label = TRUE)
+
+saveRDS(clustered_seurat, file=paste0(path_to_output, "032_seurat_obj_clustered.obj"))
+```
+
+# Find markers
+```{r}
+adata1 <- readRDS(paste0(path_to_output, "032_seurat_obj_clustered.obj"))
+adata1.markers <- FindAllMarkers(adata1, only.pos = TRUE, min.pct = 0.25, logfc.threshold = 0.25)
+adata1.markers %>%
+    group_by(cluster) %>%
+    slice_max(n = 20, order_by = avg_log2FC)
+
+```
+## Feature plot
+```{r clustering}
+adata1 <- readRDS(paste0(path_to_output, "032_seurat_obj_clustered.obj"))
+DefaultAssay(adata1) <- "RNA"
+pdf(file=paste0(path_to_output, "umap_markers.pdf"))
+DimPlot(adata1, reduction = "umap", label = TRUE)
+for (i in c("RBFOX3","MAP2","CUX2","RORB","THEMIS","TLE4","TAC1","GAD1","LAMP5" ,"ID2","VIP","SST", "PVALB", "NOS1","SCUBE3","NEUROD6", "CR2", "TBX18", "TSHZ2", "HTR2C", "GABBR1", "SLC17A7", "SLC17A6", "GRIN2A", "GRIN2B", "GRIN1", "TPH1", "GFAP","AQP4","TREM2", "OLIG1", "MOG", "CLDN5", "PDGFRB", "SKAP1", "DMD" )){
+  FeaturePlot(adata1, features = i) %>% print()
+}
+dev.off()
+```
+# cell type annotation 
+```{r}
+adata1 <- readRDS(paste0(path_to_output, "032_seurat_obj_clustered.obj"))
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==0] <- "Astrocyte"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==1] <- "Oligodendrocytes"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==2] <- "Microglia"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==3] <- "Ex_Neuron_L23"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==4] <- "Ex_Neuron_L23"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==5] <- "OPC"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==6] <- "In_Neuron_VIP"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==7] <- "Astrocyte"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==8] <- "In_Neuron_SST"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==9] <- "In_Neuron_PVALB"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==10] <- "Ex_Neuron_L4"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==11] <- "Ex_Neuron_L4"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==12] <- "In_Neuron_ID2"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==13] <- "In_Neuron_LAMP5"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==14] <- "Ex_Neuron_L56"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==15] <- "Mural"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==16] <- "In_Neuron_PVALB"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==17] <- "Astrocyte"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==18] <- "In_Neuron_LAMP5"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==19] <- "Oligodendrocytes"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==20] <- "Ex_Neuron_L56"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==21] <- "Endothelial"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==22] <- "Fibroblast"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==23] <- "Astrocyte"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==24] <- "Pericyte"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==25] <- "Mural"
+adata1@meta.data$celltype[adata1@meta.data$seurat_clusters==26] <- "Astrocyte"
+
+DimPlot(adata1, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.5) + NoLegend()
+pdf(file=paste0(path_to_output, "umap_annotated.pdf"), height = 5, width = 7)
+DimPlot(adata1, reduction = "umap", group.by =  "celltype", label = TRUE, pt.size = 0.1,label.size = 2) + NoLegend() %>% print()
+dev.off()
+saveRDS(adata1, file=paste0(path_to_output, "033_seurat_obj_annotated.obj"))
+
+```
+# export bc
+```{r}
+adata1 <- readRDS(paste0(path_to_output, "033_seurat_obj_annotated.obj"))
+
+# Generate a data frame containing barcodes and cell types
+bc <- data.frame("Barcode" = rownames(adata1@meta.data), "Celltype" = adata1@meta.data$celltype, "Sample" = adata1@meta.data$sample) %>%
+  separate(Barcode, into = c("BC", "suffix"), sep = "-") %>%
+  select(-suffix) %>%
+  as.data.frame()
+
+# Split the data frame by sample
+bc_by_sample <- split(bc, bc$Sample)
+
+# For each sample, write a TXT file containing barcodes and cell types
+for (sample in names(bc_by_sample)) {
+  # Get the sample-specific data
+  sample_bc <- bc_by_sample[[sample]]
+  
+  # Remove the sample column
+  sample_bc$Sample <- NULL
+  
+  # Write the data frame to a TXT file
+  write.table(sample_bc, file = paste0("${ISOFORM_BRAIN_TRX_ROOT}/short-read/output/", sample, "_barcode_celltype_assignments.txt"), sep = "\t", row.names = FALSE, col.names = FALSE, quote = FALSE)
+}
+
+```
+
+```{r}
+DefaultAssay(adata1) <- "RNA"
+markers <- adata1.markers %>%
+    group_by(cluster) %>%
+    slice_max(n = 20, order_by = avg_log2FC)
+markers_20 <- markers[which(markers$cluster == 20),]$gene
+pdf(file=paste0(path_to_output, "markers_cluster_20.pdf"), height = 20, width = 30)
+FeaturePlot(adata1, features = markers_20, ncol = 6) %>% print()
+dev.off()
+```
+```{r}
+pdf(file=paste0(path_to_output, "markers_cluster_DMD.pdf"), height = 10, width = 30)
+DefaultAssay(adata1) <- "RNA"
+VlnPlot(object = adata1, features = 'DMD', group.by =  "celltype")
+dev.off()
+```
+

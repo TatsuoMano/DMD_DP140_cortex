@@ -1,0 +1,6 @@
+file	source
+R_sessionInfo_cellchat_WT.txt	R sessionInfo() written by the run on the Linux analysis server (CellChat, WT)
+R_sessionInfo_cellchat_mdx23.txt	R sessionInfo() written by the run on the Linux analysis server (CellChat, mdx23)
+R_sessionInfo_cellchat_mdx52.txt	R sessionInfo() written by the run on the Linux analysis server (CellChat, mdx52)
+R_sessionInfo_mouse_pipeline_ncnp-linux.txt	R sessionInfo() written by the run on the Linux analysis server (mouse sci-RNA-seq3 pipeline)
+python_packages_from_figprov.tsv	package versions recorded in the provenance sidecars of the 108 figure panels

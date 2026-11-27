@@ -1,0 +1,55 @@
+ mode change 100644 => 100755 .gitignore
+ mode change 100644 => 100755 README.md
+ mode change 100644 => 100755 RT_barcode_embryo_information.csv
+ mode change 100644 => 100755 gene_count_processing_sciRNAseq.R
+ mode change 100644 => 100755 sci3_main.sh
+ mode change 100644 => 100755 sci3_primer_sequences_plate.xls
+ mode change 100644 => 100755 sciRNAseq3.Rproj
+ mode change 100644 => 100755 script_folder/RT_384_bc.pickle2
+ mode change 100644 => 100755 script_folder/RT_384_bc.txt
+ mode change 100644 => 100755 script_folder/UMI_barcode_attach_gzipped_with_dic.py
+ mode change 100644 => 100755 script_folder/combined_384_bc.txt
+ mode change 100644 => 100755 script_folder/filter_UMI_attached_R2_RT_bc.py
+ mode change 100644 => 100755 script_folder/filter_trimmed_R2_RT_bc.py
+ mode change 100644 => 100755 script_folder/filter_trimmed_R2_RT_bc.sh
+ mode change 100644 => 100755 script_folder/generate_RT_lig_pickle.py
+ mode change 100644 => 100755 script_folder/lig_384_bc.pickle2
+ mode change 100644 => 100755 script_folder/ligation_384_bc.txt
+ mode change 100644 => 100755 script_folder/rm_dup_barcode_UMI.py
+ mode change 100644 => 100755 script_folder/rm_dup_barcode_UMI_no_mismatch.py
+ mode change 100644 => 100755 script_folder/sam_split.py
+ mode change 100644 => 100755 script_folder/sci3_bash_input_ID_output_core.R
+ mode change 100644 => 100755 script_folder/sci3_filter.sh
+ mode change 100644 => 100755 script_folder/sci3_rmdup.sh
+ mode change 100644 => 100755 script_folder/sci3_rmdup_nomismatch.sh
+ mode change 100644 => 100755 script_folder/sci3_split.sh
+ mode change 100644 => 100755 script_folder/sci3_trim.sh
+ mode change 100644 => 100755 script_folder/sciRNAseq_count.py
+---
+0	0	.gitignore
+0	0	README.md
+0	0	RT_barcode_embryo_information.csv
+0	0	gene_count_processing_sciRNAseq.R
+1	1	sci3_main.sh
+-	-	sci3_primer_sequences_plate.xls
+0	0	sciRNAseq3.Rproj
+-	-	script_folder/RT_384_bc.pickle2
+0	0	script_folder/RT_384_bc.txt
+6	3	script_folder/UMI_barcode_attach_gzipped_with_dic.py
+0	0	script_folder/combined_384_bc.txt
+0	0	script_folder/filter_UMI_attached_R2_RT_bc.py
+0	0	script_folder/filter_trimmed_R2_RT_bc.py
+0	0	script_folder/filter_trimmed_R2_RT_bc.sh
+0	0	script_folder/generate_RT_lig_pickle.py
+-	-	script_folder/lig_384_bc.pickle2
+0	0	script_folder/ligation_384_bc.txt
+40	81	script_folder/rm_dup_barcode_UMI.py
+0	0	script_folder/rm_dup_barcode_UMI_no_mismatch.py
+6	10	script_folder/sam_split.py
+0	0	script_folder/sci3_bash_input_ID_output_core.R
+0	0	script_folder/sci3_filter.sh
+4	4	script_folder/sci3_rmdup.sh
+4	4	script_folder/sci3_rmdup_nomismatch.sh
+4	4	script_folder/sci3_split.sh
+1	5	script_folder/sci3_trim.sh
+0	0	script_folder/sciRNAseq_count.py

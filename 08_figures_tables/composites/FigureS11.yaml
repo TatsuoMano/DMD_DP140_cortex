@@ -1,0 +1,15 @@
+name: FigureS11
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 6
+row_height: fit
+allow_short_rows: true
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S11, trial v4 (2026-09-29), panels lettered by first citation in the text (v4/relabel_map_v4_applied.json; build letters D, A, B, C are now A to D): A the mixed model on the 136 genes (v4_s11d_mixed_model), drawn on the frame of its same-format pair Figure S10D (88.5 x 47.5 mm, same axes rectangle and axis limit, plot_pair_log2fc.py), so row 1 is a left-aligned short row; B to D unchanged 56 mm square panels (edgeR, NEBULA, fgsea). The 2 x 2 composite is in _before_pairs/, the build-letter composite in _before_relabel/."
+rows:
+  - - {file: panels/v4_s11d_mixed_model.pdf, cell: 3x2, label: A}
+  - - {file: panels/v4_s11b_edger.pdf, cell: 2x2, label: B}
+    - {file: panels/v4_s11c_nebula.pdf, cell: 2x2, label: C}
+    - {file: panels/v4_s11d_fgsea.pdf, cell: 2x2, label: D}

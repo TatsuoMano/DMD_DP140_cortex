@@ -1,0 +1,13 @@
+name: Figure6
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 12
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure 6, trial v4 round 5 (2026-10-05, author's request): A is the scatter alone on square axes with the pathway key at its right (v4_fig6a, _F5A_cellchat_receiver.py --panel scatter); the top-15 interaction bars were dropped because B ranks the same pairs. B and C unchanged (reflow of 2026-09-25)."
+rows:
+  - - - {file: panels/v4_fig6a_cellchat_scatter.pdf, cell: 8x4, label: A}
+      - {file: panels/v4_fig6b_dp140_specific_lr_pairs.pdf, cell: 8x4, label: B}
+    - {file: panels/v4_fig6c_tenm_adgrl_focused.pdf, cell: 4x8, label: C}

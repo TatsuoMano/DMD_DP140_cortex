@@ -1,0 +1,11 @@
+suppressWarnings(suppressMessages({library(Seurat); library(Matrix)}))
+options(warn=-1)
+o <- readRDS("seurat_object_withCelltype.rds")
+DefaultAssay(o) <- "RNA"
+cm <- suppressWarnings(GetAssayData(o, assay="RNA", slot="counts"))
+cat("counts:", nrow(cm), "x", ncol(cm), " max:", max(cm), "\n")
+Matrix::writeMM(cm, "counts.mtx")
+writeLines(rownames(cm), "genes.txt")
+writeLines(colnames(cm), "barcodes.txt")
+write.csv(o@meta.data, "metadata.csv")
+cat("DONE_EXPORT\n")

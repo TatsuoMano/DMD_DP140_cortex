@@ -1,0 +1,621 @@
+copy	source	old	new	count
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"CW = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server/cw_full_mdx23_vs_mdx52.csv"""	"CW = DR.mirror(""2026-09-29_cellwise_primary/results/server/cw_full_mdx23_vs_mdx52.csv"")"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"PB = f""{ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"""	"PB = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"CANON = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CANON = DR.mirror(DS.F3)   # the signature of the mirror (old file name, new content)	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig3b_cw_volcano"""	"OUT = drfig.panel(""v4_fig3b_cw_volcano"")"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	assert set(d.gene[call]) == set(canon.gene) and d.down.sum() == 113 and d.up.sum() == 23	"_, NS = DS.signature()
+assert set(d.gene[call]) == set(canon.gene) and d.down.sum() == NS[""down""] and d.up.sum() == NS[""up""]"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"assert d.pb.sum() == 40
+"	"print(""signature genes with pseudo-bulk padj<0.05:"", int(d.pb.sum()))
+"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"xytext=(-1.2, 46.5), textcoords=""data"""	"xytext=(-1.2, 52.5 if lab.Y.values[0] < 49.5 else 46.5), textcoords=""data"""	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"note=f""Figure 3B trial v4: cell-wise volcano, mdx23 vs mdx52, PN_L6_Htr2c; 136 colored """	"note=f""Figure 4a (R17, {DR.VARIANT} mirror): cell-wise volcano, mdx23 vs mdx52, PN_L6_Htr2c; {int(call.sum())} colored """	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"LEAD = dict(arrowstyle=""-"", lw=0.35, color=""#777"", shrinkA=0, shrinkB=2)
+"	"LEAD = dict(arrowstyle=""-"", lw=0.35, color=""#777"", shrinkA=0, shrinkB=2)
+import itertools
+def _cross(p1, p2, p3, p4):
+    """"""True when the segments p1-p2 and p3-p4 cross.""""""
+    o = lambda a, b, c: np.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    return o(p1, p2, p3) * o(p1, p2, p4) < 0 and o(p3, p4, p1) * o(p3, p4, p2) < 0
+def _fewest_crossings(X, Y, ys, x0):
+    """"""Order of the points to put on the slots ys (ascending) with the fewest leader crossings (ties: closest to the order by height).""""""
+    best = None
+    for perm in itertools.permutations(range(len(X))):
+        segs = [((x0, ys[k]), (X[i], Y[i])) for k, i in enumerate(perm)]
+        key = (sum(_cross(*segs[a], *segs[b]) for a in range(len(segs)) for b in range(a + 1, len(segs))), sum(abs(k - i) for k, i in enumerate(perm)))
+        if best is None or key < best[0]:
+            best = (key, perm)
+    return list(best[1]), best[0][0]
+def _extent(g, xt, yt, ha):
+    """"""Data-space extent (x0, x1) of a name drawn at (xt, yt).""""""
+    t = ax.text(xt, yt, g, fontsize=6, style=""italic"", ha=ha, va=""center""); fig.canvas.draw()
+    e = ax.transData.inverted().transform(t.get_window_extent()); t.remove()
+    return e[0][0], e[1][0]
+"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"    for (g, r), yt in zip(sub.iterrows(), ys):
+        ax.annotate(g, (r.X, r.Y), xytext=(xt, yt), textcoords=""data"", fontsize=6, style=""italic"", color=""#555"",
+                    ha=""left"" if side == ""L"" else ""right"", va=""center"", zorder=6, arrowprops=LEAD)
+"	"    ha = ""left"" if side == ""L"" else ""right""
+    ext = {g: _extent(g, xt, 0, ha) for g in sub.index}
+    x0 = (max(e[1] for e in ext.values()) + 0.03) if side == ""L"" else (min(e[0] for e in ext.values()) - 0.03)
+    order, ncross = _fewest_crossings(sub.X.values, sub.Y.values, ys, x0); sub = sub.iloc[order]
+    print(f""leader lines, side {side}: order {list(sub.index)}, crossings {ncross}"")
+    for (g, r), yt in zip(sub.iterrows(), ys):
+        ax.text(xt, yt, g, fontsize=6, style=""italic"", color=""#555"", ha=ha, va=""center"", zorder=6)
+        xe = ext[g][1] + 0.015 if side == ""L"" else ext[g][0] - 0.015
+        ax.plot([xe, x0], [yt, yt], lw=LEAD[""lw""], color=LEAD[""color""], zorder=6, solid_capstyle=""butt"")
+        ax.annotate("""", (r.X, r.Y), xytext=(x0, yt), textcoords=""data"", zorder=6, arrowprops=LEAD)
+"	1
+plot_v4_fig3b_cw_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3b_cw_volcano.py	"ax.legend(loc=""upper right"", frameon=False, fontsize=6, handlelength=1, labelspacing=0.3, borderaxespad=0.2)"	"ax.legend(loc=""upper right"", frameon=True, facecolor=""white"", edgecolor=""none"", framealpha=1, borderpad=0.2, fontsize=6, handlelength=1, labelspacing=0.3, borderaxespad=0.2)"	1
+plot_fb_common.py	Analysis/2026-09-29_cellwise_primary/plot_fb_common.py	"LA = f""{A}/results/LA""; LB1 = f""{A}/results/LB1"""	"LA = DR.mirror(""2026-09-29_cellwise_primary/results/LA""); LB1 = DR.mirror(""2026-09-29_cellwise_primary/results/LB1"")"	1
+plot_fb_common.py	Analysis/2026-09-29_cellwise_primary/plot_fb_common.py	"K = f""{ROOT}/Analysis/2026-09-03_full_reaudit/K_pb_modules/data"""	"K = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/data"")"	1
+plot_fb_common.py	Analysis/2026-09-29_cellwise_primary/plot_fb_common.py	"PANELS = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels"""	"PANELS = drfig.PANELS
+NC = drfig.counts()   # set sizes of the mirror"	1
+plot_fb_common.py	Analysis/2026-09-29_cellwise_primary/plot_fb_common.py	"figprov.save_figure(fig, f""{PANELS}/{name}"","	figprov.save_figure(fig, drfig.panel(name),	1
+plot_v4_fig3c_cw_top12_per_mouse.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3c_cw_top12_per_mouse.py	"SRC = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server/cw_top12_per_mouse_cpm.csv"""	"SRC = DR.mirror(""2026-09-29_cellwise_primary/results/server/cw_top12_per_mouse_cpm.csv"")"	1
+plot_v4_fig3c_cw_top12_per_mouse.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3c_cw_top12_per_mouse.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig3c_cw_top12_per_mouse"""	"OUT = drfig.panel(""v4_fig3c_cw_top12_per_mouse"")"	1
+plot_v4_fig3c_cw_top12_per_mouse.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig3c_cw_top12_per_mouse.py	"note=f""Figure 3C trial v4: per-mouse PB CPM of the 12 genes of the 136 with the smallest cell-wise p;"	"note=f""Figure 4b (R17, {DR.VARIANT} mirror): per-mouse PB CPM of the 12 signature genes with the smallest cell-wise p;"	1
+plot_fig3d_cw_down113_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig3d_cw_down113_per_animal.py	"val = val[val.set == ""CW_Down113""]"	"val = val[val.set == DS.mod(""CW_Down113"")]; SETN = f""Down-{NC['cw_down']}"""	1
+plot_fig3d_cw_down113_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig3d_cw_down113_per_animal.py	".set_index(""set"").loc[""CW_Down113""]"	".set_index(""set"").loc[DS.mod(""CW_Down113"")]"	1
+plot_fig3d_cw_down113_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig3d_cw_down113_per_animal.py	"ax.set_ylabel(""Down-113 module per animal\n(WT mean = 1)"""	"ax.set_ylabel(f""{SETN} module per animal\n(WT mean = 1)"""	1
+plot_fig3d_cw_down113_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig3d_cw_down113_per_animal.py	"ax.set_title(f""Down-113 per animal\n"	"ax.set_title(f""{SETN} per animal\n"	1
+plot_fig3d_cw_down113_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig3d_cw_down113_per_animal.py	"f""Fig 3D CW Down-113 per animal;"	"f""Fig 4c (R17, {DR.VARIANT} mirror) CW {SETN} per animal;"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	"g = g[g.set == ""CW_Down113""]"	"g = g[g.set == DS.mod(""CW_Down113"")]"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	assert len(g) == 16	"assert len(g) == g.celltype.nunique() and len(g) >= 2; print(""cell types:"", len(g))"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	ax.set_ylim(-1.168, 16.168)	ax.set_ylim(-1.168, len(g) + 0.168)   # R17: as before for 16 types, top edge at the number of types	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	"ax.set_xlabel(""step in Down-113\n"	"ax.set_xlabel(f""step in Down-{NC['cw_down']}\n"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	"f""Fig 3E CW Down-113 steps by cell type;"	"f""Fig 4d (R17, {DR.VARIANT} mirror) CW Down-{NC['cw_down']} steps by cell type ({len(g)} types);"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	lo_ = min(0, g.step140_LOO_min.min(), g.step427_LOO_min.min(), g.step140.min(), g.step427.min()); hi_ = max(0, g.step140_LOO_max.max(), g.step427_LOO_max.max())	"_g4 = pd.read_csv(f""{LA}/G4_celltype_steps.tsv"", sep=""\t""); _pair = _g4[_g4.set.isin([DS.mod(""CW_Down113""), DS.mod(""PB_Down31"")])]; assert _pair.set.nunique() == 2
+lo_ = min(0, _pair.step140_LOO_min.min(), _pair.step427_LOO_min.min(), _pair.step140.min(), _pair.step427.min())
+hi_ = max(0, _pair.step140_LOO_max.max(), _pair.step427_LOO_max.max(), _pair.step140.max(), _pair.step427.max())   # over both modules of the pair"	1
+plot_fig3e_cw_step_by_celltype.py	Analysis/2026-09-29_cellwise_primary/plot_fig3e_cw_step_by_celltype.py	steps by cell type ({len(g)} types); figsize={FS}; axes rect {RECT}	steps by cell type ({len(g)} types); figsize={FS}; axes rect {RECT}; xlim {tuple(round(v, 4) for v in ax.get_xlim())} over the CW and PB Down modules of the {DR.VARIANT} mirror	1
+plot_fig4b_cw_subcluster_steps.py	Analysis/2026-09-29_cellwise_primary/plot_fig4b_cw_subcluster_steps.py	"NAME = {""CW_Down113"": ""Down-113"", ""PB_Down31"": ""Down-31""}[MOD]"	"NAME = {""CW_Down113"": f""Down-{NC['cw_down']}"", ""PB_Down31"": f""Down-{NC['pb_down']}""}[MOD]"	1
+plot_fig4b_cw_subcluster_steps.py	Analysis/2026-09-29_cellwise_primary/plot_fig4b_cw_subcluster_steps.py	"pair = a[a.set.isin([""CW_Down113"", ""PB_Down31""])]"	"pair = a[a.set.isin([DS.mod(""CW_Down113""), DS.mod(""PB_Down31"")])]"	1
+plot_fig4b_cw_subcluster_steps.py	Analysis/2026-09-29_cellwise_primary/plot_fig4b_cw_subcluster_steps.py	s = a[a.set == MOD].reset_index(drop=True)	s = a[a.set == DS.mod(MOD)].reset_index(drop=True)	1
+plot_fig4b_cw_subcluster_steps.py	Analysis/2026-09-29_cellwise_primary/plot_fig4b_cw_subcluster_steps.py	vertical range over CW Down-113 and PB Down-31	vertical range over the CW and PB Down modules of the {DR.VARIANT} mirror	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	ax.set_xlim(-0.546, 3.546); ax.set_ylim(0, top * 1.05)	"ax.set_xlim(-0.546, 3.546); ax.set_ylim(-0.035 * top * 1.05, top * 1.05); ax.spines[""bottom""].set_position((""data"", 0)); ax.spines[""left""].set_bounds(0, top * 1.05)   # stage 3: room below 0 for the points at 0; both spines start at 0"	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	"(0 to {top * 1.05:.3f})"")"	"({-0.035 * top * 1.05:.3f} to {top * 1.05:.3f}, bottom spine at 0)"")"	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	"NAME = {""CW_Down113"": ""Down-113"", ""PB_Down31"": ""Down-31""}[MOD]"	"NAME = {""CW_Down113"": f""Down-{NC['cw_down']}"", ""PB_Down31"": f""Down-{NC['pb_down']}""}[MOD]"	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	"V = f""{MOD}_eqWT_units"""	"V = f""{DS.mod(MOD)}_eqWT_units"""	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	"top = max(p[""CW_Down113_eqWT_units""].max(), p[""PB_Down31_eqWT_units""].max())"	"top = max(p[f""{DS.mod('CW_Down113')}_eqWT_units""].max(), p[f""{DS.mod('PB_Down31')}_eqWT_units""].max())"	1
+plot_fig4c_cw_subcluster_per_animal.py	Analysis/2026-09-29_cellwise_primary/plot_fig4c_cw_subcluster_per_animal.py	vertical range over CW Down-113 and PB Down-31	vertical range over the CW and PB Down modules of the {DR.VARIANT} mirror	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	"LD = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/LD"""	"LD = DR.mirror(""2026-09-29_cellwise_primary/results/LD"")"	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig5a_cw_class_shift_universe"""	"OUT = drfig.panel(""v4_fig5a_cw_class_shift_universe"")"	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	assert len(s) == 15 and len(a) == 15 and (s.universe == 7687).all()	"NU = len(DS.universe5())
+assert len(s) == 15 and len(a) == 15 and (s.universe == NU).all()"	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	"""expressed genes (universe 7,687) with two-sided rank-sum p;"	"f""expressed genes (universe {NU:,}) with two-sided rank-sum p;"	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	"note=(""Figure 5A (trial v4, R6):"	"note=(f""Figure 5a (R17, {DR.VARIANT} mirror):"	1
+plot_v4_fig5a_cw_class_shift_universe.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5a_cw_class_shift_universe.py	from _pfmt import pfmt, arial_mathtext	"from _pfmt import pfmt as _pfmt0, arial_mathtext
+def pfmt(p, prefix=""p="", sig=2):
+    """"""_pfmt.pfmt with trailing zeros kept between 0.001 and 1 (two significant digits: 0.020, not 0.02).""""""
+    return (prefix + f""{float(p):#.{sig}g}"") if 0.001 <= float(p) < 1 else _pfmt0(p, prefix=prefix, sig=sig)"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"HERE = f""{ROOT}/Analysis/2026-09-29_cellwise_primary"""	HERE = None	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"MEM = f""{HERE}/results/LB1/g9_membership_136.tsv"""	"MEM = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/g9_membership_136.tsv"")"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"CNT = f""{HERE}/results/LB1/g9_counts.tsv"""	"CNT = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/g9_counts.tsv"")"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig5b_membership_136"""	"OUT = drfig.panel(""v4_fig5b_membership_136"")
+NC = drfig.counts()"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"assert len(m) == 136 and (m.direction == ""Down"").sum() == 113 and (m.direction == ""Up"").sum() == 23"	"assert len(m) == NC[""cw_called""] and (m.direction == ""Down"").sum() == NC[""cw_down""] and (m.direction == ""Up"").sum() == NC[""cw_up""]
+ALL = DS.label(""all136"")"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"cnt.loc[""all136"", c]"	cnt.loc[ALL, c]	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"cnt.loc[""all136"", ""any_of_four(SFARI,SynGO,GENCC,G2P_DD)""]"	"cnt.loc[ALL, ""any_of_four(SFARI,SynGO,GENCC,G2P_DD)""]"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"label=""lower in mdx52 (113)"")"	"label=f""lower in mdx52 ({NC['cw_down']})"")"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"label=""higher in mdx52 (23)"")"	"label=f""higher in mdx52 ({NC['cw_up']})"")"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"ax_b.set_title(""Membership of the 136 genes in curated resources"""	"ax_b.set_title(f""Membership of the {NC['cw_called']} genes in curated resources"""	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"note=""Figure 5B (trial v4): membership of the 136 cell-wise genes"	"note=f""Figure 5b (R17, {DR.VARIANT} mirror): membership of the {NC['cw_called']} cell-wise genes"	1
+plot_v4_fig5b_membership_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5b_membership_136.py	"""G2P DD (MGI strict), split by direction; layout of fig4b_pb50_membership."")"	"f""G2P DD (MGI strict), split by direction; layout of fig4b_pb50_membership."")"	1
+plot_subcluster_umap.py	Analysis/2026-10-05_htr2c_subcluster_umap/plot_subcluster_umap.py	"UM = f""{HERE}/data/PN_L6_Htr2c_subcluster_umap.csv"""	"UM = DR.mirror(""2026-10-05_htr2c_subcluster_umap/data/PN_L6_Htr2c_subcluster_umap.csv"")"	1
+plot_subcluster_umap.py	Analysis/2026-10-05_htr2c_subcluster_umap/plot_subcluster_umap.py	"LAB = f""{ROOT}/Analysis/2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_subclusters_markers_modules.csv"""	"LAB = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_subclusters_markers_modules.csv"")"	1
+plot_subcluster_umap.py	Analysis/2026-10-05_htr2c_subcluster_umap/plot_subcluster_umap.py	"ap.add_argument(""--out"", default=f""{HERE}/figures/fig3b_subcluster_umap"")"	"ap.add_argument(""--out"", default=""v4_fig3b_subcluster_umap"")"	1
+plot_subcluster_umap.py	Analysis/2026-10-05_htr2c_subcluster_umap/plot_subcluster_umap.py	A_ = ap.parse_args()	A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)	1
+plot_subcluster_umap.py	Analysis/2026-10-05_htr2c_subcluster_umap/plot_subcluster_umap.py	"note=f""Figure 3B: PN_L6_Htr2c sub-cluster UMAP,"	"note=f""Figure 3b (R17, {DR.VARIANT} mirror, n={len(d):,}): PN_L6_Htr2c sub-cluster UMAP,"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	"K = f""{ROOT}/Analysis/2026-09-03_full_reaudit/K_pb_modules/data"""	"K = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/data"")"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/Fig07/fig7_subclusters_pb"""	OUT = None   # R17: --out is required (panel folder only)	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	"REFCSV = f""{ROOT}/Analysis/2026-09-15_pt_ct_markers/results/marker_detection_by_celltype.csv"""	"REFCSV = DR.mirror(""2026-09-15_pt_ct_markers/results/marker_detection_by_celltype.csv"")"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	A_ = ap.parse_args()	"A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)
+PBD = DS.mod(""PB_Down31"")"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	.PB_Down31.mean()	[PBD].mean()	4
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	"pa[""norm""] = pa.PB_Down31 /"	"pa[""norm""] = pa[PBD] /"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	assert [round(float(v), 2) for v in e140] == [0.38, 0.27, 0.45, 0.28], e140   # Supplementary Note 3	"print(""equal-weight Dp140-loss steps (PB Down):"", [round(float(v), 2) for v in e140])   # R17: the old assert [0.38, 0.27, 0.45, 0.28] is of the old data"	1
+_F7_subcluster_PB.py	Manuscript/Figures/figures_for_final/_F7_subcluster_PB.py	"note=f""{'Figure 3B (round 5, 2026-10-05)"	"note=f""R17 {DR.VARIANT} mirror. {'Figure 3B (round 5, 2026-10-05)"	1
+_F5A_cellchat_receiver.py	Manuscript/Figures/figures_for_final/_F5A_cellchat_receiver.py	_A = _ap.parse_args()	_A = _ap.parse_args(); _A.out = drfig.panel(_A.out)	1
+_F5A_cellchat_receiver.py	Manuscript/Figures/figures_for_final/_F5A_cellchat_receiver.py	"SRC = f""{ROOT}/Analysis/2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"""	"SRC = DR.mirror(""2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"")"	1
+_F5A_cellchat_receiver.py	Manuscript/Figures/figures_for_final/_F5A_cellchat_receiver.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/Fig05/fig5a_cellchat_receiver"""	OUT = None   # R17: --out required	1
+_F5A_cellchat_receiver.py	Manuscript/Figures/figures_for_final/_F5A_cellchat_receiver.py	"note=(""Figure 6A, scatter only,"	"note=(f""R17 {DR.VARIANT} mirror. Figure 6A, scatter only,"	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	_A = _ap.parse_args()	_A = _ap.parse_args(); _A.out = drfig.panel(_A.out)	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"SRC = pathlib.Path(""${DMD_ROOT}/Analysis/2026-04-27_results_inventory"")"	SRC = None	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"OUT = pathlib.Path(""${DMD_ROOT}/Manuscript/Figures/figures_for_final"")"	OUT = None   # R17: --out required	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"open(SRC/""F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"")"	open(DR.mirror(DS.F3))	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"open(SRC/""mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"")"	"open(DR.mirror(""2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv""))"	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	(* in the 136-gene cell-wise signature)	(* in the {len(DEG_136)}-gene cell-wise signature)	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"ax.set_title(""Ligand-receptor pairs ranked"	"ax.set_title(f""Ligand-receptor pairs ranked"	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"inputs=[str(SRC/""F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv""), str(SRC/""mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"")]"	"inputs=[DR.mirror(DS.F3), DR.mirror(""2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"")]"	1
+_generate_cellchat_integration.py	Manuscript/Figures/figures_for_final/_generate_cellchat_integration.py	"note=""Figure 6B top Dp140-specific"	"note=f""R17 {DR.VARIANT} mirror. Figure 6b top Dp140-specific"	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	"SRC = ROOT / ""Analysis/2026-04-27_results_inventory/F5_CellChat/PN_receiver_delta_tables.csv"""	"SRC = DR.mirror(""2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"")"	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	"OUT_CSV = ROOT / ""Analysis/2026-06-19_additional_9_analyses/A3_Tenm_Adgrl_pathway.csv"""	"OUT_CSV = pathlib.Path(DR.out(""2026-09-07_cellchat_rerun/data"")) / ""A3_Tenm_Adgrl_pathway_R17.csv""   # R17: in the mirror, never the old folder"	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	"OUT_FIG = ROOT / ""Manuscript/Figures/figures_for_final/Fig05/fig5h_Tenm_Adgrl_focused"""	OUT_FIG = None   # R17: --out required	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	    OUT_FIG = pathlib.Path(_A.out)	    OUT_FIG = pathlib.Path(drfig.panel(_A.out))	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	"note=(""Figure 5C: ADGRL delta heatmaps"	"note=(f""R17 {DR.VARIANT} mirror. Figure 6c: ADGRL delta heatmaps"	1
+_A3_tenm_adgrl.py	Manuscript/Figures/figures_for_final/_A3_tenm_adgrl.py	"    g_dp140 = g52 - g23
+"	"    g_dp140 = g52 - g23
+    # R17: the new CellChat run scores 19 source types; source columns without any scored Tenm-Adgrl interaction in
+    # either genotype are left out, so the 6 pt tick labels do not overlap (the old panel drew 15 columns, 4 of them empty)
+    _keep = [j for j in range(len(sources)) if np.isfinite(g23[:, j]).any() or np.isfinite(g52[:, j]).any()]
+    print(""source columns kept:"", [sources[j] for j in _keep], ""dropped (no scored pair):"", [s for j, s in enumerate(sources) if j not in _keep])
+    sources = [sources[j] for j in _keep]; g23, g52, g_dp140 = g23[:, _keep], g52[:, _keep], g_dp140[:, _keep]
+"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"OUT = ROOT / ""Analysis/2026-09-29_cellwise_primary/results/LC"""	"OUT = Path(DR.out(""2026-09-29_cellwise_primary/results/LC""))"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"F6 = ROOT / ""Analysis/2026-04-27_results_inventory/F6_SCENIC"""	"F6 = Path(DR.mirror(""2026-04-27_results_inventory/F6_SCENIC""))"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"F3 = ROOT / ""Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	F3 = DR.mirror(DS.F3)	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"PB = ROOT / ""Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"""	"PB = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"TIERS = ROOT / ""Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"""	"TIERS = DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"")"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"OLD136 = ROOT / ""Analysis/2026-09-03_full_reaudit/audit/data/downstream_scenic_target_overlap.csv"""	"OLD136 = DR.orig(""2026-09-03_full_reaudit/audit/data/downstream_scenic_target_overlap.csv"") if DS.replay() else None"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"OLD50 = ROOT / ""Analysis/2026-09-03_full_reaudit/K_pb_modules/scenic_overlap_pb50.csv"""	"OLD50 = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/scenic_overlap_pb50.csv"") if DS.replay() else None"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"assert len(f3) == 136 and (f3.dp140_effect == ""DP140_loss_Down"").sum() == 113"	"_, NS = DS.signature()
+assert len(f3) == NS[""called""] and (f3.dp140_effect == ""DP140_loss_Down"").sum() == NS[""down""]"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"EXPR = set(pb.loc[pb.baseMean >= 5, ""gene""]); assert len(EXPR) == 7687, len(EXPR)"	"EXPR = set(pb.loc[pb.baseMean >= 5, ""gene""]); assert {g.upper() for g in EXPR} == DS.universe5(), (len(EXPR), len(DS.universe5()))"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	PB50 = {sym2gene[g] for g in tiers.gene}; assert len(PB50) == 50	"PB50 = {sym2gene[g] for g in tiers.gene}; assert PB50 == DS.pb_sets(pb)[0], ""pb_tiers.csv and the PB rule of the mirror differ"""	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"raw = pd.read_csv(F6 / ""mouse_regulons.csv"", skiprows=3, header=None)"	raw = pd.read_csv(drfig.regulons_file(), skiprows=3, header=None)	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"cand13 = sorted(limma.loc[limma[""P.Value""] < 0.05, ""TF""]); assert len(cand13) == 13"	"cand13 = sorted(limma.loc[limma[""P.Value""] < 0.05, ""TF""]); print(""candidates (limma nominal p<0.05):"", len(cand13), cand13)
+assert set(cand13) == set(pd.read_csv(OUT / ""G11a_regulon_cellwise_all.tsv"", sep=""\t"").query(""candidate13"").regulon.str.replace(""(+)"", """", regex=False)), ""G11a candidates differ"""	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"old136 = pd.read_csv(OLD136); old50 = pd.read_csv(OLD50)
+rep = []"	"old136 = pd.read_csv(OLD136) if OLD136 else pd.DataFrame(columns=[""TF""]); old50 = pd.read_csv(OLD50) if OLD50 else pd.DataFrame(columns=[""TF""])
+rep = []"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	"rep = pd.DataFrame(rep); rep.to_csv(OUT / ""G11b_reproduction_check.tsv"", sep=""\t"", index=False, float_format=""%.6g"")
+log.append(f""reproduction: 136 TF-counted"	"rep = pd.DataFrame(rep, columns=[""check"", ""TF"", ""overlap"", ""match""] if not rep else None)
+if DS.replay(): rep.to_csv(OUT / ""G11b_reproduction_check.tsv"", sep=""\t"", index=False, float_format=""%.6g"")
+else: print(""[drsets] G11b step 0: reproduction of the stored old values NOT RUN in the"", DR.VARIANT, ""mirror"")
+if DS.replay(): log.append(f""reproduction: 136 TF-counted"	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	assert rep.match.all()	assert rep.match.all() if DS.replay() else True	1
+M12b_analysis_lc_target_overlap.py	Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py	# Are the 13 candidates enriched	# Are the candidates enriched	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	"SRC = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/LC/G11a_regulon_cellwise_all.tsv"""	"SRC = DR.mirror(""2026-09-29_cellwise_primary/results/LC/G11a_regulon_cellwise_all.tsv"")"	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig7a_regulon_cellwise"""	"OUT = drfig.panel(""v4_fig7a_regulon_cellwise"")"	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	assert len(d) == 192 and sig.sum() == 50 and down.sum() == 22 and up.sum() == 28 and cand.sum() == 13	"assert len(d) == 192; print(""q<0.05:"", int(sig.sum()), ""lower"", int(down.sum()), ""higher"", int(up.sum()), ""candidates"", int(cand.sum()))"	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	"note=f""Figure 7A trial v4: 192 regulons,"	"note=f""Figure 7a (R17, {DR.VARIANT} mirror): 192 regulons,"	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	Named: Hivep2, Zfp148, Elk3 and the regulons with the smallest q.	Named (stage 3 rule): Hivep2, Zfp148, the regulons at mixed-model q<0.05 and the four with the smallest Wilcoxon q.	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	"top = d[sig].sort_values(""wilcox_q"").name.head(5).tolist()
+NOTE = [g for g in [""Hivep2"", ""Zfp148"", ""Elk3""] if g not in top] + top"	"top = d[sig].sort_values(""wilcox_q"").name.head(4).tolist()
+LMM = d[d.lmm_q_wald < 0.05].sort_values(""lmm_q_wald"").name.tolist(); print(""mixed-model (Wald) q<0.05:"", LMM)
+NOTE = list(dict.fromkeys([g for g in [""Hivep2"", ""Zfp148""] + LMM if g not in top] + top))"	1
+plot_v4_fig7a_regulon_cellwise.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7a_regulon_cellwise.py	"L = lab[lab.X < 0].sort_values(""Y""); R = lab[lab.X > 0].sort_values(""Y"")
+for sub, xt, ha, ys in [(L, -0.20, ""left"", np.linspace(8.5, 19.5, len(L))), (R, 0.40, ""right"", np.linspace(9.0, 12.5, len(R)))]:
+"	"COLY = {""Thrb"": 19.8, ""Hdac2"": 17.7, ""Hivep2"": 13.6}     # left column (x=-0.20), label height by name
+ABOVE = {""Zfp148"": (-0.49, 18.5)}                         # named above-left of its point
+L = lab[(lab.X < 0) & ~lab.index.isin(list(ABOVE))].sort_values(""Y""); R = lab[lab.X > 0].sort_values(""Y"")
+ys_L = [COLY.get(g, np.nan) for g in L.index]
+if any(np.isnan(ys_L)):   # a name outside COLY (another mirror): the even column of the first version
+    ys_L = np.linspace(8.5, 19.5, len(L))
+for g, (xt, yt) in ABOVE.items():
+    if g in lab.index:
+        ax.annotate(g, (lab.loc[g].X, lab.loc[g].Y), xytext=(xt, yt), textcoords=""data"", fontsize=6, style=""italic"", color=""#555"",
+                    ha=""left"", va=""bottom"", zorder=6, arrowprops=dict(LEAD, relpos=(0.25, 0)))
+for sub, xt, ha, ys in [(L, -0.20, ""left"", ys_L), (R, 0.40, ""right"", np.linspace(5.6, 9.1, len(R)))]:
+"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"HERE = f""{ROOT}/Analysis/2026-09-29_cellwise_primary"""	HERE = None	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"OVL = f""{HERE}/results/LC/G11b_target_overlap_candidates13.tsv"""	"OVL = DR.mirror(""2026-09-29_cellwise_primary/results/LC/G11b_target_overlap_candidates13.tsv"")"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"GEN = f""{HERE}/results/LC/G11b_overlap_genes_candidates13.tsv"""	"GEN = DR.mirror(""2026-09-29_cellwise_primary/results/LC/G11b_overlap_genes_candidates13.tsv"")"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"MEM = f""{HERE}/results/LB1/g9_membership_136.tsv"""	"MEM = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/g9_membership_136.tsv"")"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig7b_targets_136"""	"OUT = drfig.panel(""v4_fig7b_targets_136"")
+NC = drfig.counts()"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	assert len(ov) == 13 and ov.candidate13.all()	"assert ov.candidate13.all(); print(""candidates:"", len(ov))
+# R17: the highlighted regulon is Zfp148 when it is a candidate (old data); in the main mirror it is not (limma p crosses
+# 0.05, D1), and Hivep2, the regulon the text leads with under D1, is highlighted instead
+HL = ""Zfp148"" if ""Zfp148"" in set(ov.TF) else ""Hivep2""; print(""highlighted:"", HL)"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"hi = tf == ""Zfp148"""	hi = tf == HL	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"label=""TF regulon (Zfp148)"")"	"label=f""TF regulon ({HL})"")"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"label=""target in the 136 genes"")"	"label=f""target in the {NC['cw_called']} genes"")"	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"ax.set_title(""Candidate regulons and their targets among the 136 genes"""	"ax.set_title(f""Candidate regulons and their targets among the {NC['cw_called']} genes"""	1
+plot_v4_fig7b_targets_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig7b_targets_136.py	"note=""Figure 7B (trial v4): candidate regulon targets in the 136 cell-wise genes, TF removed """	"note=f""Figure 7c (R17, {DR.VARIANT} mirror): candidate regulon targets in the {NC['cw_called']} cell-wise genes, highlighted {HL}, TF removed """	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"F6 = f""{RI}/F6_SCENIC"""	"F6 = DR.mirror(""2026-04-27_results_inventory/F6_SCENIC"")
+REGF = drfig.regulons_file()"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"OUTD = ""${DMD_ROOT}/Manuscript/Figures/figures_for_final/Fig06"""	OUTD = None   # R17: panel folder only	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"_tiers = pd.read_csv(""${DMD_ROOT}/Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"")"	"_tiers = pd.read_csv(DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv""))"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"_pb = pd.read_csv(""${DMD_ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	"_pb = pd.read_csv(DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv""))"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	S136 = {_s2g[g] for g in _tiers.gene}   # name kept for minimal diff; this is the PB50 set	"S136 = {_s2g[g] for g in _tiers.gene}   # name kept for minimal diff; this is the PB set
+assert S136 == DS.pb_sets(_pb)[0]; NPB = len(S136)"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"raw = pd.read_csv(f""{F6}/mouse_regulons.csv"", skiprows=3, header=None)"	raw = pd.read_csv(REGF, skiprows=3, header=None)	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"_INPUTS = [f""{F6}/mouse_regulons.csv"", f""{F6}/F6C_per_mouse_AUC.csv"", ""${DMD_ROOT}/Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"",
+           ""${DMD_ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"","	"_INPUTS = [REGF, f""{F6}/F6C_per_mouse_AUC.csv"", DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv""),
+           DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv""),"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"A = pd.DataFrame(rows).sort_values([""n_ov"", ""n_sfari""], ascending=True).reset_index(drop=True)"	"A = pd.DataFrame(rows).sort_values([""n_ov"", ""n_sfari""], ascending=True).reset_index(drop=True)
+# R17: Zfp148 is highlighted when it is a candidate (old data); otherwise Hivep2 (D1), as in Figure 7c
+HL = ""Zfp148"" if ""Zfp148"" in set(A.TF) else ""Hivep2""; print(""highlighted:"", HL)"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"    hi = tf in (""Zfp148"",)"	    hi = tf == HL	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"label=""TF regulon (Zfp148)"")"	"label=f""TF regulon ({HL})"")"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"label=""target in the 50-gene pseudo-bulk set"")"	"label=f""target in the {NPB}-gene pseudo-bulk set"")"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"ax.set_title(f""Candidate regulons and their targets among the 50 pseudo-bulk genes"", fontsize=7)"	"ax.set_title(f""Candidate regulons and their targets among the {NPB} pseudo-bulk genes"", fontsize=7)"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"figprov.save_figure(fig, f""{OUTD}/fig6a_master_regulators"", inputs=_INPUTS, script=__file__, savefig_kwargs={""bbox_inches"": None}, note=""Figure 7B candidate regulons and their targets among the 50 pseudo-bulk genes"")"	"figprov.save_figure(fig, drfig.panel(""v4_s21_master_regulators""), inputs=_INPUTS, script=__file__, savefig_kwargs={""bbox_inches"": None}, note=f""R17 {DR.VARIANT} mirror. Supplementary build key S21: candidate regulons and their targets among the {NPB} pseudo-bulk genes; highlighted {HL}; figsize {fig.get_size_inches().tolist()}"")"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"figprov.save_figure(fig, f""{OUTD}/fig6b_hivep2_per_mouse"", inputs=_INPUTS, script=__file__, savefig_kwargs={""bbox_inches"": None}, note=""Figure 7C Hivep2 regulon AUCell per mouse by genotype"")"	pass   # R17: not saved; Figure 7d is drawn by _F6_v4_fig7d_hivep2.py (M12 hook)	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"print(""wrote fig6b_hivep2_per_mouse"")"	"print(""Hivep2 per-mouse panel not saved (Figure 7d has its own script)"")"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"figprov.save_figure(fig, (_HA.heatmap_out or f""{OUTD}/fig6c_regulon_heatmap""),"	"figprov.save_figure(fig, drfig.panel(_HA.heatmap_out or ""v4_fig7b_regulon_heatmap""),"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"f""Figure 7B (trial v4) per-mouse AUCell activity"	"f""Figure 7b (R17, {DR.VARIANT} mirror) per-mouse AUCell activity"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	"ax.set_title(f""Candidate regulons and their targets among the {NPB} pseudo-bulk genes"", fontsize=7)
+ax.axis(""off"")"	"ax.set_title(f""Candidate regulons and their targets among the {NPB} pseudo-bulk genes"", fontsize=7)
+ax.set_xticks([]); ax.set_yticks([])   # R17: hidden ticks sat under the legend in the layout check (as in Figure 7c)
+ax.axis(""off"")"	1
+_F6_panels_PB50.py	Manuscript/Figures/figures_for_final/_F6_panels_PB50.py	ax.set_ylim(-0.75, 1.5); ax.set_xlim(-0.08, 1.08)	"if HL not in tf_with:   # R17: the highlighted regulon has no target in the PB set, so it is not drawn and not in the key
+    leg = leg[1:]; leg[0].set_label(""TF regulon""); print(f""{HL} has no PB target: no highlighted node"")
+ax.set_ylim(-0.75, 1.5); ax.set_xlim(-0.08, 1.08)"	1
+_S3F_per_mouse_pn_counts.py	Manuscript/Figures/figures_for_final/_S3F_per_mouse_pn_counts.py	"SRC = f""{ROOT}/Analysis/2026-04-27_results_inventory/S4_scCODA/S4_PN_L6_Htr2c_per_mouse_counts.csv"""	"SRC = DR.mirror(""2026-04-27_results_inventory/S4_scCODA/S4_PN_L6_Htr2c_per_mouse_counts.csv"")"	1
+_S3F_per_mouse_pn_counts.py	Manuscript/Figures/figures_for_final/_S3F_per_mouse_pn_counts.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/SupFig04/sfig4_per_mouse_pn_counts"""	"OUT = ""v4_s10a_per_mouse_pn_counts"""	1
+_S3F_per_mouse_pn_counts.py	Manuscript/Figures/figures_for_final/_S3F_per_mouse_pn_counts.py	A_ = ap.parse_args()	A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)	1
+_S3F_per_mouse_pn_counts.py	Manuscript/Figures/figures_for_final/_S3F_per_mouse_pn_counts.py	"note=f""Figure S3F per-animal PN_L6_Htr2c counts;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S10A per-animal PN_L6_Htr2c counts (total {sum(sum(v) for v in by.values()):,});"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"S = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server"""	"S = DR.mirror(""2026-09-29_cellwise_primary/results/server"")"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"CANON = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CANON = DR.mirror(DS.F3)	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s10c_cw_vsWT_volcanos"""	"OUT = drfig.panel(""v4_s10c_cw_vsWT_volcanos"")"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"    OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/"" + sys.argv[sys.argv.index(""--out"") + 1]"	"    OUT = drfig.panel(sys.argv[sys.argv.index(""--out"") + 1])"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	assert len(SET136) == 136	"assert len(SET136) == drfig.counts()[""cw_called""]"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"label=f""in the 136 ({int(d.in136.sum())})"")"	"label=f""in the {len(SET136)} ({int(d.in136.sum())})"")"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"note=f""Figure S10C trial v4: cell-wise vs-WT volcanos, 136 definition colored, 136 members edged;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S10B: cell-wise vs-WT volcanos, signature definition colored, {len(SET136)} members edged;"	1
+plot_v4_s10c_cw_vsWT_volcanos.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10c_cw_vsWT_volcanos.py	"ax.legend(loc=""upper right"", frameon=False, fontsize=6.0, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25, handlelength=0.8)"	"ax.legend(loc=""upper right"", frameon=True, facecolor=""white"", edgecolor=""none"", framealpha=1, borderpad=0.15, fontsize=6.0, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25, handlelength=0.8)"	1
+plot_v4_s10e_cw_3set.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10e_cw_3set.py	"S = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server"""	"S = DR.mirror(""2026-09-29_cellwise_primary/results/server"")"	1
+plot_v4_s10e_cw_3set.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10e_cw_3set.py	"CANON = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CANON = DR.mirror(DS.F3)	1
+plot_v4_s10e_cw_3set.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10e_cw_3set.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s10e_cw_3set"""	"OUT = drfig.panel(""v4_s10e_cw_3set"")"	1
+plot_v4_s10e_cw_3set.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10e_cw_3set.py	assert [len(s) for s in sets] == [270, 122, 136]	"print(""set sizes (mdx52 vs WT, mdx23 vs WT, mdx23 vs mdx52):"", [len(s) for s in sets])"	1
+plot_v4_s10e_cw_3set.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10e_cw_3set.py	"note=f""Figure S10E trial v4: overlap of cell-wise calls, sizes 270/122/136;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S10C: overlap of cell-wise calls, sizes {'/'.join(str(len(s)) for s in sets)};"	1
+plot_pair_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_pair_log2fc.py	"S = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server"""	"S = DR.mirror(""2026-09-29_cellwise_primary/results/server"")"	1
+plot_pair_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_pair_log2fc.py	"PB = f""{ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"""	"PB = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+plot_pair_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_pair_log2fc.py	"CANON = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CANON = DR.mirror(DS.F3)	1
+plot_pair_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_pair_log2fc.py	    assert len(genes) == 136	"    assert len(genes) == DS.signature()[1][""called""]"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"CW = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server/cw_full_mdx23_vs_mdx52.csv"""	"CW = DR.mirror(""2026-09-29_cellwise_primary/results/server/cw_full_mdx23_vs_mdx52.csv"")"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"PB = f""{ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"""	"PB = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"CANON = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CANON = DR.mirror(DS.F3)	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s10d_cw_vs_pb_log2fc"""	"OUT = drfig.panel(""v4_s10d_cw_vs_pb_log2fc"")"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	assert len(canon) == 136	"N = len(canon); assert N == DS.signature()[1][""called""]"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"assert df.pbsig.sum() == 40
+"	"print(""pseudo-bulk padj<0.05:"", int(df.pbsig.sum()))
+"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"ax.set_title(""136 genes, PN_L6_Htr2c"", fontsize=7)"	"ax.set_title(f""{N} genes, PN_L6_Htr2c"", fontsize=7)"	1
+plot_v4_s10d_cw_vs_pb_log2fc.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10d_cw_vs_pb_log2fc.py	"note = (f""Figure S10D trial v4: 136 genes, cell-wise vs PB log2FC (mdx52 vs mdx23); Spearman rho={rho:.4f} ""
+        f""(p={p_rho:.2e}, n=136); Down-113 rho={rho_d:.4f}; Up-23 rho={rho_u:.4f}; same sign {same_sign}/136;"	"note = (f""R17 {DR.VARIANT} mirror. Supplementary build key S10D: {N} genes, cell-wise vs PB log2FC (mdx52 vs mdx23); Spearman rho={rho:.4f} ""
+        f""(p={p_rho:.2e}, n={N}); Down rho={rho_d:.4f}; Up rho={rho_u:.4f}; same sign {same_sign}/{N};"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"S = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server"""	"S = DR.mirror(""2026-09-29_cellwise_primary/results/server"")
+NC = drfig.counts(); N = NC[""cw_called""]"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s10f_cw_loo"""	"OUT = drfig.panel(""v4_s10f_cw_loo"")"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	assert (chk.n == 136).all()	assert (chk.n == N).all()	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"label=""Down-113 kept"")"	"label=f""Down-{NC['cw_down']} kept"")"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"label=""Up-23 kept"")"	"label=f""Up-{NC['cw_up']} kept"")"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	ax.set_xlim(0, 142)	ax.set_xlim(0, N * 142 / 136)   # R17: same margin beyond the set size as before (142 for 136)	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	ax.set_xticks([0, 20, 40, 60, 80, 100, 120, 136])	ax.set_xticks([t for t in range(0, N, 20) if N - t >= 10] + [N])	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"ax.set_xlabel(""genes of the 136"", fontsize=6.5)"	"ax.set_xlabel(f""genes of the {N}"", fontsize=6.5)"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"ax.set_title(""136 genes, cell-wise re-run with one animal left out"", fontsize=7)"	"ax.set_title(f""{N} genes, cell-wise re-run with one animal left out"", fontsize=7)"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"note = (f""Figure S10F trial v4: LOO x8 cell-wise;"	"note = (f""R17 {DR.VARIANT} mirror. Supplementary build key S10E: LOO x8 cell-wise;"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	/136; genes kept in 8/8 runs	/{N}; genes kept in 8/8 runs	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"label=f""Down-{NC['cw_down']} kept"")"	"label=f""Down-{NC['cw_down']} called again"")"	1
+plot_v4_s10f_cw_loo.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10f_cw_loo.py	"label=f""Up-{NC['cw_up']} kept"")"	"label=f""Up-{NC['cw_up']} called again"")"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"HERE = f""{ROOT}/Analysis/2026-09-29_cellwise_primary"""	HERE = None	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"CSV = f""{HERE}/results/server/cw_by_celltype_overlap.csv"""	"CSV = DR.mirror(""2026-09-29_cellwise_primary/results/server/cw_by_celltype_overlap.csv"")
+N = drfig.counts()[""cw_called""]"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s10b_celltype_landscape"""	"OUT = drfig.panel(""v4_s10b_celltype_landscape"")"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"    OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/"" + sys.argv[sys.argv.index(""--out"") + 1]"	"    OUT = drfig.panel(sys.argv[sys.argv.index(""--out"") + 1])"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"assert len(ct) == 19 and int(ct.loc[ct.cell_type == ""PN_L6_Htr2c"", ""n_DE""].iloc[0]) == 136"	"assert int(ct.loc[ct.cell_type == ""PN_L6_Htr2c"", ""n_DE""].iloc[0]) == N; print(""cell types with DE genes:"", len(ct))"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"labs = [""PN_L6_Htr2c (the 136)"", ""other excitatory PN"", ""non-PN"", ""same direction as the 136""]"	"labs = [f""PN_L6_Htr2c (the {N})"", ""other excitatory PN"", ""non-PN"", f""same direction as the {N}""]"	1
+plot_v4_s10b_celltype_landscape.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s10b_celltype_landscape.py	"note=""Figure S10B (trial v4): cell-wise DE genes per cell type (SV4), same-direction overlap ""
+                         ""with the 136 darker,"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S10F: cell-wise DE genes per cell type (SV4), {len(ct)} types, same-direction overlap ""
+                         f""with the {N} darker,"	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	"S = f""{ROOT}/Analysis/2026-09-29_cellwise_primary/results/server"""	"S = DR.mirror(""2026-09-29_cellwise_primary/results/server"")
+NC = drfig.counts(); N = NC[""cw_called""]"	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s11d_mixed_model"""	"OUT = drfig.panel(""v4_s11d_mixed_model"")"	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	assert len(mm) == 136 and	assert len(mm) == N and	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	assert (n_sig_d, n_sig_u) == (95, 22) and df.nc.sum() == 1	"print(""q<0.05 Down/Up:"", n_sig_d, n_sig_u, ""not converged:"", int(df.nc.sum()), list(df.index[df.nc]))"	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	"ax.set_title(""136 genes, animal as random effect"", fontsize=7)"	"ax.set_title(f""{N} genes, animal as random effect"", fontsize=7)"	1
+plot_v4_s11d_mixed_model.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s11d_mixed_model.py	"note = (f""Figure S11D trial v4: nebula NBGMM on the 136, mdx23 vs mdx52; q<0.05 (BH within 136) Down {n_sig_d}/113, Up {n_sig_u}/23, ""
+        f""total {n_sig_d + n_sig_u}/136; not converged {list(herc.index)} (q={float(herc.q.iloc[0]):.3g}); same sign cell-wise vs nebula {same_sign}/136; """	"note = (f""R17 {DR.VARIANT} mirror. Supplementary build key S11A: nebula NBGMM on the {N}, mdx23 vs mdx52; q<0.05 (BH within the set) Down {n_sig_d}/{NC['cw_down']}, Up {n_sig_u}/{NC['cw_up']}, ""
+        f""total {n_sig_d + n_sig_u}/{N}; not converged {list(herc.index)}; same sign cell-wise vs nebula {same_sign}/{N}; """	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"PA = f""{ROOT}/Analysis/2026-06-19_additional_9_analyses/passA"""	"PA = DR.mirror(""2026-06-19_additional_9_analyses/passA"")
+N = drfig.counts()[""cw_called""]"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/SupFig12/sfig12_de_method_sensitivity""
+os.makedirs(os.path.dirname(OUT), exist_ok=True)"	"OUT = ""v4_s11_de_method_sensitivity""   # R17: panel folder only"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	FS = tuple(A_.figsize); OUT = A_.out	FS = tuple(A_.figsize); OUT = drfig.panel(A_.out)	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"inset = [r for r in sig if r[""in_set136""] == ""TRUE""]"	"inset = [r for r in sig if r[""in_new_signature""] == ""TRUE""]   # R17: the signature of the mirror"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"labs = [""tested"", ""FDR<0.05\n|log2FC|>0.25"", ""also in the\n136-gene set""]"	"labs = [""tested"", ""FDR<0.05\n|log2FC|>0.25"", f""also in the\n{N}-gene set""]"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"note=""Figure S12. Replaces three outcome claims that STAR Methods carried without saved ""
+         ""output. Analyses run on ncnp-linux 2026-09-01 from seurat_object_withCelltype.rds."")"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S11 panel {A_.panel}: edgeR-QLF, NEBULA and fgsea of L04 ""
+         ""(12 animals, three-level design) on the analysis object of stage 1b."")"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"print(f""A: {len(a1)} tested, {len(sig)} significant, {len(inset)} in the 136-gene set"")"	"print(f""A: {len(a1)} tested, {len(sig)} significant, {len(inset)} in the {N}-gene set; significant genes: {[r['gene'] for r in sig]}"")"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"          fontsize=6, frameon=False, loc=""upper center"", handlelength=1.0, borderaxespad=0.2)"	"          fontsize=6, frameon=False, loc=(""upper left"" if vals[-1] == max(vals) else ""upper center""), handlelength=1.0, borderaxespad=0.2)   # R17: with nearly all genes converged the tallest bar is the last one, under the centred key"	1
+_S12_de_method_sensitivity.py	Manuscript/Figures/figures_for_final/_S12_de_method_sensitivity.py	"ax.set_title(f""NEBULA convergence\n{nfail:,} of {len(a2):,} genes fail ({100*nfail/len(a2):.1f}%)"","	"_pct = 100 * nfail / len(a2); _pct = f""{_pct:.1f}"" if _pct >= 0.1 or nfail == 0 else f""{_pct:.2f}""   # R17: 3 of 9,109 read 0.0%
+ax.set_title(f""NEBULA convergence\n{nfail:,} of {len(a2):,} genes fail ({_pct}%)"","	1
+plot_s12a_cw_qc_corr.py	Analysis/2026-09-29_cellwise_primary/plot_s12a_cw_qc_corr.py	"SETS = [""CW_Down113"", ""CW_Up23"", ""PB_Down31""]; SL = [""Down-113"", ""Up-23"", ""Down-31\n(animal-level)""]"	"SETS = [DS.mod(s) for s in [""CW_Down113"", ""CW_Up23"", ""PB_Down31""]]; SL = [f""Down-{NC['cw_down']}"", f""Up-{NC['cw_up']}"", f""Down-{NC['pb_down']}\n(animal-level)""]"	1
+plot_s12a_cw_qc_corr.py	Analysis/2026-09-29_cellwise_primary/plot_s12a_cw_qc_corr.py	"n = int(t[(t.set == ""CW_Down113"") & (t.covariate == ""log_nCount"")].n_cells.iloc[0]); assert n == 3482"	"n = int(t[(t.set == SETS[0]) & (t.covariate == ""log_nCount"")].n_cells.iloc[0]); assert n == NC[""pn""]"	1
+plot_s12a_cw_qc_corr.py	Analysis/2026-09-29_cellwise_primary/plot_s12a_cw_qc_corr.py	"f""S12A per-cell module-covariate correlations;"	"f""R17 {DR.VARIANT} mirror. S12A per-cell module-covariate correlations (n={n:,});"	1
+plot_s12b_cw_qc_models.py	Analysis/2026-09-29_cellwise_primary/plot_s12b_cw_qc_models.py	"m = m[m.set == ""CW_Down113""]"	"m = m[m.set == DS.mod(""CW_Down113"")]"	1
+plot_s12b_cw_qc_models.py	Analysis/2026-09-29_cellwise_primary/plot_s12b_cw_qc_models.py	"ax.set_title(""Dp140-loss step of the Down-113 module"", fontsize=7, loc=""left"")"	"ax.set_title(f""Dp140-loss step of the Down-{NC['cw_down']} module"", fontsize=7, loc=""left"")"	1
+plot_s12b_cw_qc_models.py	Analysis/2026-09-29_cellwise_primary/plot_s12b_cw_qc_models.py	"f""S12B CW Down-113 covariate models;"	"f""R17 {DR.VARIANT} mirror. S12B CW Down-{NC['cw_down']} covariate models;"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"HERE = f""{ROOT}/Analysis/2026-09-29_cellwise_primary"""	HERE = None	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"OVL = f""{HERE}/results/LB1/vel_overlap.tsv"""	"OVL = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/vel_overlap.tsv"")"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"GEN = f""{HERE}/results/LB1/vel_overlap_genes.tsv"""	"GEN = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/vel_overlap_genes.tsv"")"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s13a_overlap_136"""	"OUT = drfig.panel(""v4_s13a_overlap_136"")
+Q = DS.label(""all136"")"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"r = ov[(ov[""query""] == ""all136"") & (ov[""membership_key""] == ""HGNC_ID"")].iloc[0]"	"r = ov[(ov[""query""] == Q) & (ov[""membership_key""] == ""HGNC_ID"")].iloc[0]"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"gn = gn[gn[""query""] == ""all136""]"	"gn = gn[gn[""query""] == Q]"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	assert k == len(hits) == 2	"assert k == len(hits); print(""hits:"", hits)"	1
+plot_v4_s13a_overlap_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s13a_overlap_136.py	"note=""Figure S13A (trial v4): 136 cell-wise genes vs Velmeshev HTR2C+ ASD DEGs (MGI strict, N=7,687)"")"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S13A: {int(r.n)} cell-wise genes vs Velmeshev HTR2C+ ASD DEGs (MGI strict, N={int(r.N):,}), overlap {k}"")"	1
+plot_s13b_cw_down113_donor.py	Analysis/2026-09-29_cellwise_primary/plot_s13b_cw_down113_donor.py	"d = d[d.set == ""CW_Down113""]"	"d = d[d.set == DS.mod(""CW_Down113"")]; SETN = f""Down-{NC['cw_down']}"""	1
+plot_s13b_cw_down113_donor.py	Analysis/2026-09-29_cellwise_primary/plot_s13b_cw_down113_donor.py	".set_index(""set"").loc[""CW_Down113""]"	".set_index(""set"").loc[DS.mod(""CW_Down113"")]"	1
+plot_s13b_cw_down113_donor.py	Analysis/2026-09-29_cellwise_primary/plot_s13b_cw_down113_donor.py	"ax.set_ylabel(""Down-113 module\n(HTR2C+ L5/6 neurons, per donor)"""	"ax.set_ylabel(f""{SETN} module\n(HTR2C+ L5/6 neurons, per donor)"""	1
+plot_s13b_cw_down113_donor.py	Analysis/2026-09-29_cellwise_primary/plot_s13b_cw_down113_donor.py	"ax.set_title(f""Down-113 module by donor group\n"	"ax.set_title(f""{SETN} module by donor group\n"	1
+plot_s13b_cw_down113_donor.py	Analysis/2026-09-29_cellwise_primary/plot_s13b_cw_down113_donor.py	"f""S13B CW Down-113 per donor;"	"f""R17 {DR.VARIANT} mirror. S13B CW {SETN} per donor;"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"MGI = ""${DMD_ROOT}/Analysis/2026-09-24_mgi_strict_orthology/results"""	"MGI = DR.mirror(""2026-09-24_mgi_strict_orthology/results"")
+if A_.mode != ""strict_keepU"": raise SystemExit(""R17 copy: --mode strict_keepU only (the uppercase mode writes to the original folder)"")"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"CW_CSV = f""{RI}/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	CW_CSV = DR.mirror(DS.F3)	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"PB_CSV = (""${DMD_ROOT}/Analysis/""
+          ""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	"PB_CSV = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"EXPRESSED = set(l.strip() for l in open(""${DMD_ROOT}/Analysis/2026-09-03_full_reaudit/B_expressed_universe/expressed_universe_baseMean5.txt"") if l.strip())"	EXPRESSED = DS.universe5()	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"MATCHED = ""${DMD_ROOT}/Analysis/2026-09-03_full_reaudit/B_expressed_universe/expression_matched_null.csv"""	MATCHED = None   # R17: uppercase mode only (refused in this copy)	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	A_.out = A_.out or FIG_PDF[:-4]	A_.out = drfig.panel(A_.out)	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"    qn = {""cellwise136"": ""136_cellwise_all"", ""PB50"": ""PBcore_padj05_all""};"	"    qn = {DS.label(""cellwise136""): ""136_cellwise_all"", DS.label(""PB50""): ""PBcore_padj05_all""};"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"n_pb_sig = int(h.loc[h[""query""] == ""PB50"", ""n""].iloc[0])"	"n_pb_sig = int(h.loc[h[""query""] == DS.label(""PB50""), ""n""].iloc[0]); NCW = int(h.loc[h[""query""] == DS.label(""cellwise136""), ""n""].iloc[0])"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"assert len(nl) == 4 and (nl[""n_query""] == 136).all(), nl"	"assert len(nl) == 4 and (nl[""n_query""] == NCW).all(), nl"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	# grouped bars: -log10(p)	"LAB_CW = f""{NCW}-gene cell-wise (all)""; LAB_PB = f""{n_pb_sig}-gene pseudo-bulk set (padj<0.05)""   # R17: sizes of the mirror
+# grouped bars: -log10(p)"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"""136-gene cell-wise (all)"""	LAB_CW	2
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"""50-gene pseudo-bulk set (padj<0.05)"""	LAB_PB	2
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"ax.set_title(f""136-gene cell-wise vs {n_pb_sig}-gene pseudo-bulk set (fold labeled)"""	"ax.set_title(f""{NCW}-gene cell-wise vs {n_pb_sig}-gene pseudo-bulk set (fold labeled)"""	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"label=""136-gene set (observed)"")"	"label=f""{NCW}-gene set (observed)"")"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"ax2.set_ylabel(""genes of the 136 annotated to the resource"", fontsize=6.5)"	"ax2.set_ylabel(f""genes of the {NCW} annotated to the resource"", fontsize=6.5)"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"ax2.set_title(""136 vs expression-matched random sets (20 bins; fold, empirical p)"""	"ax2.set_title(f""{NCW} vs expression-matched random sets (20 bins; fold, empirical p)"""	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"note=f""Figure S17 cell-wise sensitivity of gene-set overlaps; mode {A_.mode}"""	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S14{A_.panel}: cell-wise sensitivity of gene-set overlaps; mode {A_.mode}"""	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"        ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
+                f""{fo:.2f}x"", ha=""center"", va=""bottom"", fontsize=6)"	"        _FOLDT.append(ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
+                f""{fo:.2f}x"", ha=""center"", va=""bottom"", fontsize=6))"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"for i, (label, qname) in enumerate(grp.items()):
+    vals, folds = [], []"	"_FOLDT = []
+for i, (label, qname) in enumerate(grp.items()):
+    vals, folds = [], []"	1
+_C1_enrichment_sensitivity.py	Manuscript/Figures/figures_for_final/_C1_enrichment_sensitivity.py	"ax.set_ylim(0, ax.get_ylim()[1] * 1.28); ax.legend(fontsize=6, frameon=False, loc=""upper left"")"	"ax.set_ylim(0, ax.get_ylim()[1] * 1.28); ax.legend(fontsize=6, frameon=False, loc=""upper left"")
+fig.canvas.draw(); _thr = -np.log10(0.05); _inv = ax.transData.inverted()
+for _t in _FOLDT:   # stage 3: a fold label crossed by the dashed p=0.05 line goes just above the line
+    _e = _inv.transform(_t.get_window_extent())
+    if _e[0][1] <= _thr <= _e[1][1]:
+        _t.set_y(_thr + 0.015 * (ax.get_ylim()[1] - ax.get_ylim()[0])); print(""fold label moved above the p=0.05 line:"", _t.get_text())"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"HERE = f""{ROOT}/Analysis/2026-09-29_cellwise_primary"""	HERE = None	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"EDGES = f""{HERE}/results/LB2/S136_edges.tsv"""	"EDGES = DR.mirror(""2026-09-29_cellwise_primary/results/LB2/S136_edges.tsv"")"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"COMPS = f""{HERE}/results/LB2/S136_components.tsv"""	"COMPS = DR.mirror(""2026-09-29_cellwise_primary/results/LB2/S136_components.tsv"")"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"MEM = f""{HERE}/results/LB1/g9_membership_136.tsv"""	"MEM = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/g9_membership_136.tsv"")"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig5c_string_136"""	"OUT = drfig.panel(""v4_fig5c_string_136"")
+N = drfig.counts()[""cw_called""]"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	assert (n_edge_genes, G.number_of_edges()) == (75, 148), (n_edge_genes, G.number_of_edges())	"print(""genes with an edge, edges:"", n_edge_genes, G.number_of_edges())"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"assert int((comps[""size""] == 1).sum()) == 61 and len(mem) == 136"	"assert int((comps[""size""] == 1).sum()) == N - n_edge_genes and len(mem) == N"	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"""STRING interactions among the 136 genes (score ≥ 0.4)"""	"f""STRING interactions among the {N} genes (score ≥ 0.4)"""	1
+plot_v4_fig5c_string_136.py	Analysis/2026-09-29_cellwise_primary/plot_v4_fig5c_string_136.py	"note=""Figure 5C (trial v4): STRING v12 network of the 136 cell-wise genes (75 with an edge drawn, ""
+         ""61 isolates not drawn);"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S14C: STRING v12 network of the {N} cell-wise genes ({n_edge_genes} with an edge drawn, ""
+         f""{N - n_edge_genes} isolates not drawn);"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"AN = f""{ROOT}/Analysis/2026-10-05_scdrs_scz_bd"""	"AN = DR.mirror(""2026-10-05_scdrs_scz_bd"")
+NC = drfig.counts()"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"OUTDIR = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels"""	OUTDIR = drfig.PANELS	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"SRC = json.load(open(f""{AN}/f2_sources.json""))"	"SRC = json.load(open(DR.orig(""2026-10-05_scdrs_scz_bd/f2_sources.json"")))"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	P = lambda t, k: os.path.join(AN, T[t][k])	"_FETCHED = {(""SCZ"", ""random_136""): ""magma/SCZEUR_random_all.gsa.out"", (""SCZ"", ""random_113""): ""magma/SCZEUR_random_down.gsa.out""}
+def P(t, k):
+    p = os.path.join(AN, T[t][k])
+    if not os.path.exists(p) and (t, k) in _FETCHED and not A.scz_dry_run:
+        return drfig.fetched(""T03"", _FETCHED[(t, k)], ""SCZ European random controls; no fetch-map row"")
+    return DR.mirror(os.path.relpath(p, DR.MIRROR))
+MK = (lambda k: k) if DS.replay() else (lambda k: k.rsplit(""_"", 1)[0])   # new data: DP140_loss, DP140_Down, DP140_Up"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	    figprov.save_figure(fig, os.path.join(A.outdir, name),	    figprov.save_figure(fig, drfig.panel(name),	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"note=note + ("" DRY RUN (SCZ primary file)"" if A.scz_dry_run else """"))"	"note=f""R17 {DR.VARIANT} mirror. "" + note + ("" DRY RUN (SCZ primary file)"" if A.scz_dry_run else """"))"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"        for k, lab in ((""DP140_loss_136"", ""136 genes""), (""DP140_Down_113"", ""Down-113""), (""DP140_Up_23"", ""Up-23"")):
+            rows.append((t, lab, m.loc[k, ""NGENES""],"	"        for k, lab in ((""DP140_loss_136"", f""{NC['cw_called']} genes""), (""DP140_Down_113"", f""Down-{NC['cw_down']}""), (""DP140_Up_23"", f""Up-{NC['cw_up']}"")):
+            k = MK(k)
+            rows.append((t, lab, m.loc[k, ""NGENES""],"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"ax.set_title(""MAGMA, 136 genes and arms"", fontsize=FS6, pad=3)"	"ax.set_title(f""MAGMA, {NC['cw_called']} genes and arms"", fontsize=FS6, pad=3)"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"f""S15 MAGMA 136/Down-113/Up-23 for ASD, SCZ, BD,"	"f""S15 MAGMA {NC['cw_called']}/Down-{NC['cw_down']}/Up-{NC['cw_up']} for ASD, SCZ, BD,"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"obs = read_gsa(P(t, ""magma_set"")).loc[""DP140_loss_136""]"	"obs = read_gsa(P(t, ""magma_set"")).loc[MK(""DP140_loss_136"")]"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"ax.set_title(""136 genes vs 1,000 matched random sets"", fontsize=FS6, pad=3)"	"ax.set_title(f""{NC['cw_called']} genes vs {len(rnd):,} matched random sets"", fontsize=FS6, pad=3)"	1
+_S15_scdrs_three_gwas.py	Manuscript/Figures/figures_for_final/_S15_scdrs_three_gwas.py	"f""S15 observed 136-gene MAGMA p"	"f""S15 observed {NC['cw_called']}-gene MAGMA p"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"M, OUT = f""{HERE}/data/matrices"", f""{HERE}/figures/S20""
+os.makedirs(OUT, exist_ok=True)"	"M, OUT = DR.mirror(""2026-09-07_cellchat_rerun/data/matrices""), drfig.PANELS"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"assert VMAX[""count""] == 39 and abs(VMAX[""weight""] - 3.73) < 0.005, VMAX"	"print(""shared scales:"", VMAX)"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"figprov.save_figure(fig, f""{OUT}/S20_{lab}"","	"figprov.save_figure(fig, drfig.panel(f""v4_s17_{lab}""),"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"note=f""Supplementary Figure S20{lab}:"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S17{lab}:"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"figprov.save_figure(fig, f""{OUT}/S20_cbar_{k}"","	"figprov.save_figure(fig, drfig.panel(f""v4_s17_cbar_{k}""),"	1
+plot_S20_diff_heatmap.py	Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py	"note=f""Supplementary Figure S20 color scale,"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S17 color scale,"	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	"K = f""{ROOT}/Analysis/2026-09-03_full_reaudit/K_pb_modules"""	"K = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules"")"	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/Fig03/fig3c_per_mouse_pb_top12"""	OUT = None   # R17: --out required	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	"tiers = pd.read_csv(f""{ROOT}/Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"").set_index(""gene"")"	"tiers = pd.read_csv(DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"")).set_index(""gene"")"	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	"order = [g.strip() for g in open(f""{K}/genesets/PB_top12_by_padj.txt"") if g.strip()]"	"order = [g.strip() for g in open(f""{K}/genesets/{DS.mod('PB_top12_by_padj')}.txt"") if g.strip()]"	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	A_ = ap.parse_args()	A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)	1
+_F3C_per_mouse_PB_top12.py	Manuscript/Figures/figures_for_final/_F3C_per_mouse_PB_top12.py	"note=f""Fig 3C: PB top-12 per-mouse CPM;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S19A: PB top-12 per-mouse CPM {order};"	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"PB = f""{ROOT}/Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"""	"PB = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")"	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"INV = f""{ROOT}/Analysis/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect_136.csv"""	INV = DR.mirror(DS.F3)	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"STEPF = f""{ROOT}/Analysis/2026-09-03_full_reaudit/K_pb_modules/genesets/PB_step17.txt"""	"STEPF = DR.mirror(f""2026-09-03_full_reaudit/K_pb_modules/genesets/{DS.mod('PB_step17')}.txt"")"	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s19a_pb_volcano"""	"OUT = drfig.panel(""v4_s19a_pb_volcano"")"	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	assert sig.sum() == 50 and isDown.sum() + isUp.sum() == 50	assert isDown.sum() + isUp.sum() == sig.sum() == len(DS.pb_sets()[0]), (int(sig.sum()), len(DS.pb_sets()[0]))	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"note=f""Figure S19A trial v4: per-mouse pseudo-bulk volcano,"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S19B: per-mouse pseudo-bulk volcano,"	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	ax.set_xlim(-4.5, 6.2); ax.set_ylim(-0.3, 9.3)	ax.set_xlim(-4.5, 6.2); ax.set_ylim(-0.3, 11.6)   # stage 3: 9.3 -> 11.6, room for the legend above the data	1
+plot_v4_s19a_pb_volcano.py	Analysis/2026-09-29_cellwise_primary/plot_v4_s19a_pb_volcano.py	"ax.legend(loc=""lower right"", frameon=False, fontsize=6, handlelength=1, labelspacing=0.3)"	"ax.legend(loc=""upper center"", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=True, facecolor=""white"", edgecolor=""none"", framealpha=1, borderpad=0.15, fontsize=6, handlelength=0.8, labelspacing=0.3, columnspacing=0.8, handletextpad=0.4, borderaxespad=0.1)
+assert np.nanmax(Y) < 9.3, np.nanmax(Y)   # the legend band is above every point"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"HERE = os.path.dirname(os.path.abspath(__file__)); D = f""{HERE}/data"""	"HERE = None; D = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/data"")
+NC = drfig.counts()
+_RN = {DS.mod(o): o for o in [""PB_Down31"", ""PB_Up19"", ""PB_step17"", ""CW_Down113"", ""CW_Up23""]}   # new -> old column names (identity in the replay mirrors)"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"agg = pd.read_csv(f""{D}/per_animal_celltype_modules.csv"")"	"agg = pd.read_csv(f""{D}/per_animal_celltype_modules.csv"").rename(columns=_RN)"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"pd.DataFrame(rows).to_csv(f""{HERE}/pn_per_animal_modules.csv"", index=False)"	pass   # R17: no table written (M02p owns it)	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"ct.to_csv(f""{HERE}/celltype_step_effects.csv"", index=False)"	pass   # R17: no table written	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"pm = pd.read_csv(f""{D}/PN_L6_Htr2c_subclusters_markers_modules.csv"")"	"pm = pd.read_csv(f""{D}/PN_L6_Htr2c_subclusters_markers_modules.csv"").rename(columns=_RN)"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"mk.to_csv(f""{HERE}/subcluster_marker_scores.csv""); frac[key].to_csv(f""{HERE}/subcluster_marker_fractions.csv"")"	pass   # R17: no table written	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"sb = pd.DataFrame(sub_rows); sb.to_csv(f""{HERE}/subcluster_genotype_steps.csv"", index=False)"	sb = pd.DataFrame(sub_rows)   # R17: no table written	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	A_ = ap.parse_args()	"A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)
+if A_.set_name == ""auto"": A_.set_name = f""Down-{NC['pb_down']}""   # R17: set size of the mirror"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"FIGD = ""${DMD_ROOT}/Manuscript/Figures/figures_for_final/Fig03"""	FIGD = None   # R17: --out required	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"note=f""Fig 3D {NAME}{QUAL} per animal;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S19C {NAME}{QUAL} per animal;"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"note=f""Fig 3E Dp140-loss and Dp427-only steps by cell type ({NAME}{QUAL});"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S19D Dp140-loss and Dp427-only steps by cell type ({NAME}{QUAL}, {len(ctp)} types);"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"    ax.axvline(0, color=""black"", lw=0.6); ax.tick_params(labelsize=6)
+"	"    ax.axvline(0, color=""black"", lw=0.6); ax.tick_params(labelsize=6)
+    G4F = DR.mirror(""2026-09-29_cellwise_primary/results/LA/G4_celltype_steps.tsv""); _g4 = pd.read_csv(G4F, sep=""\t"")
+    _pb = _g4[_g4.set == DS.mod(""PB_Down31"")].set_index(""celltype"").loc[list(ctp.celltype)]
+    assert np.allclose(_pb.step140, ctp.PB_Down31_step140) and np.allclose(_pb.step427, ctp.PB_Down31_step427)
+    assert np.allclose(_pb.step140_LOO_min, _lo[:, 0]) and np.allclose(_pb.step140_LOO_max, _hi[:, 0]) and np.allclose(_pb.step427_LOO_min, _lo[:, 1]) and np.allclose(_pb.step427_LOO_max, _hi[:, 1])
+    _pair = _g4[_g4.set.isin([DS.mod(""CW_Down113""), DS.mod(""PB_Down31"")])]; assert _pair.set.nunique() == 2
+    lo_ = min(0, _pair.step140_LOO_min.min(), _pair.step427_LOO_min.min(), _pair.step140.min(), _pair.step427.min())
+    hi_ = max(0, _pair.step140_LOO_max.max(), _pair.step427_LOO_max.max(), _pair.step140.max(), _pair.step427.max())
+    ax.set_xlim(lo_ - 0.05 * (hi_ - lo_), hi_ + 0.05 * (hi_ - lo_)); ax.set_ylim(-1.168, len(ctp) + 0.168)   # the range of Figure 4d (same rule)
+"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"fig3e_dp140step_by_celltype""),
+                        inputs=[f""{D}/per_animal_celltype_modules.csv""],"	"fig3e_dp140step_by_celltype""),
+                        inputs=[f""{D}/per_animal_celltype_modules.csv"", G4F],"	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"open(f""{HERE}/RESULTS.md"", ""w"").write(""\n"".join(out) + ""\n"")"	pass   # R17: RESULTS.md not written (M02p owns it)	1
+analysis_pb_modules_panels.py	Analysis/2026-09-03_full_reaudit/K_pb_modules/analysis_pb_modules.py	"    ax.set_title((f""{NAME} per animal\nWelch p={r.welch_p_23_vs_52:.2g}\nexact p={r.exact_p_23_vs_52:.2g}"" if FS[0] < 2.0 else
+                  f""Mean expression of the 31 down genes,\none point per animal (PN_L6_Htr2c)\nWelch p={r.welch_p_23_vs_52:.2g}, exact p={r.exact_p_23_vs_52:.2g}""), fontsize=7)"	"    _p2 = lambda p: f""{float(p):#.2g}"" if 0.001 <= float(p) < 1 else f""{float(p):.2g}""   # stage 3: two significant digits, trailing zero kept
+    ax.set_title((f""{NAME} per animal\nWelch p={_p2(r.welch_p_23_vs_52)}\nexact p={_p2(r.exact_p_23_vs_52)}"" if FS[0] < 2.0 else
+                  f""Mean expression of the 31 down genes,\none point per animal (PN_L6_Htr2c)\nWelch p={_p2(r.welch_p_23_vs_52)}, exact p={_p2(r.exact_p_23_vs_52)}""), fontsize=7)"	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	"IN = f""{ROOT}/Analysis/2026-09-24_mgi_strict_orthology/results/class_tests_A_matched_draws20000.tsv"""	"IN = DR.mirror(""2026-09-24_mgi_strict_orthology/results/class_tests_A_matched_draws20000.tsv"")"	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	"OUT = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_s20a_pa_class_shift_universe"""	"OUT = ""v4_s20a_pa_class_shift_universe"""	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	A_ = ap.parse_args(); FS = tuple(A_.figsize)	A_ = ap.parse_args(); FS = tuple(A_.figsize); A_.out = drfig.panel(A_.out); NU = len(DS.universe5())	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	assert len(d) == 12 and (d.universe == 7687).all()	assert len(d) == 12 and (d.universe == NU).all()	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	"sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pfmt import"	"sys.path.insert(0, os.path.join(DR.DMD_ROOT, ""Manuscript/Figures/figures_for_final""))   # R17: _pfmt.py of the original folder
+from _pfmt import"	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	"note=(f""Figure S20A build key (final S14A), R6:"	"note=(f""R17 {DR.VARIANT} mirror. Supplementary build key S20A:"	1
+_F4A_ranked_shift_universe_primary.py	Manuscript/Figures/figures_for_final/_F4A_ranked_shift_universe_primary.py	against all expressed genes (mode {MODE}, universe 7,687)	against all expressed genes (mode {MODE}, universe {NU:,})	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	_A = _ap.parse_args()	_A = _ap.parse_args(); _A.out = drfig.panel(_A.out)	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"OUT = f""{ROOT}/Manuscript/Figures/figures_for_final/Fig04/fig4b_pb50_membership"""	OUT = None   # R17: --out required	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"TIERS = f""{ROOT}/Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"""	"TIERS = DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"")"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"ax_b.set_title(f""{n_ann} of 50 genes in at least one resource,"	"ax_b.set_title(f""{n_ann} of {len(DIR)} genes in at least one resource,"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"note=""Figure 4A rebuilt as a database-intersection plot. The retired version was an 80-row ""
+         ""membership matrix; this shows the same 80 genes as 15 combinations and names the eight ""
+         ""flagged by all four resources."")"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S20B: membership of the {len(DIR)} PB genes in SFARI 1+2, SynGO, GenCC and the G2P DD panel (MGI strict one-to-one ortholog, HGNC ID key: the g9 rule of Figure 5b); {n_ann} annotated in {len(order)} combinations."")"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"up = lambda s: {str(x).strip().upper() for x in s.dropna() if str(x).strip()}
+sf = pd.read_csv(f""{RI}/public_gene_lists/SFARI/sfari_gene_20260428.csv"")
+SFARI = up(sf.loc[sf[""gene-score""].isin([1, 2]), ""gene-symbol""])
+SYNGO = up(pd.read_excel(f""{RI}/public_gene_lists/SynGO_extracted/genes.xlsx"")[""hgnc_symbol""])
+gc = pd.read_csv(f""{RI}/public_gene_lists/GENCC/gencc_submissions_20260428.csv"", low_memory=False)
+GENCC = up(gc.loc[gc[""disease_title""].str.contains(
+    ""neurodevelopmental|intellectual|autism|developmental delay|epilep"", case=False, na=False),
+    ""gene_symbol""])
+G2P = up(pd.read_csv(f""{RI}/public_gene_lists/DDG2P/G2P_all_2026-04-28.csv"",
+                     low_memory=False)[""gene symbol""])
+"	"# stage 3 (2026-10-22): membership by the g9 rule of Figure 5b (LB1 analysis_g9_memberships.py): SFARI Score 1+2, SynGO, GenCC
+# (neurodevelopmental titles) and the Gene2Phenotype developmental-disorder (DD) panel, matched on the HGNC ID of the MGI strict
+# one-to-one human ortholog. The sets below hold the uppercase symbols (the keys of pb_tiers.csv) of the members.
+sys.path.insert(0, DR.script_dir(""06_gene_sets_genetics/mgi_strict_orthology""))
+from analysis_01_reference_sets import hgnc_sets, HGNC as HGNC_TXT, PGL
+PBT = DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")
+ORTHO = DR.mirror(""2026-09-24_mgi_strict_orthology/results/orthology_map.tsv"")
+G9 = DR.mirror(""2026-09-29_cellwise_primary/results/LB1/g9_membership_136.tsv"")          # check only
+COMP = DR.mirror(""2026-09-24_mgi_strict_orthology/results/composition_50.tsv"")           # check only
+HS = hgnc_sets()
+_om = pd.read_csv(ORTHO, sep=""\t"", dtype=str, keep_default_na=False).set_index(""gene"")
+MOUSE = {g.upper(): g for g in pd.read_csv(PBT).drop_duplicates(""gene"").gene.astype(str)}
+_hk = {G: (_om.at[g, ""strict_human_hgnc""] if g in _om.index else """") for G, g in MOUSE.items()}
+_mem = lambda key: {G for G, h in _hk.items() if h and h in HS[key]}
+SFARI, SYNGO, GENCC, G2P, G2P_ALL = _mem(""SFARI""), _mem(""SynGO""), _mem(""GENCC""), _mem(""G2P_DD""), _mem(""G2P_all"")
+"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"REFS = [(""SFARI"", SFARI), (""SynGO"", SYNGO), (""GenCC"", GENCC), (""G2P"", G2P)]"	"assert set(DIR) <= set(MOUSE), sorted(set(DIR) - set(MOUSE))
+# stage 3: the g9 rule reproduced (Figure 5b table for the shared genes; composition_50.tsv strict_keepU for the PB set)
+_g9 = pd.read_csv(G9, sep=""\t"", dtype=str, keep_default_na=False).set_index(""gene"")
+_sh = [MOUSE[G] for G in DIR if MOUSE[G] in _g9.index]
+assert _sh
+for _S, _c in ((SFARI, ""SFARI""), (SYNGO, ""SynGO""), (GENCC, ""GENCC""), (G2P, ""G2P_DD""), (G2P_ALL, ""G2P_all"")):
+    assert [g.upper() in _S for g in _sh] == [_g9.at[g, _c] == ""True"" for g in _sh], _c
+_cp = pd.read_csv(COMP, sep=""\t"").set_index(""mode"").loc[""strict_keepU""]
+assert [sum(G in _S for G in DIR) for _S in (SFARI, SYNGO, GENCC, G2P_ALL)] == [int(_cp[c]) for c in (""SFARI_n"", ""SynGO_n"", ""GENCC_n"", ""G2P_all_n"")]
+print(f""g9 rule checked: {len(_sh)} PB genes shared with the cell-wise table; G2P DD {sum(G in G2P for G in DIR)}, G2P all panels {sum(G in G2P_ALL for G in DIR)}"")
+REFS = [(""SFARI"", SFARI), (""SynGO"", SYNGO), (""GenCC"", GENCC), (""G2P DD"", G2P)]   # stage 3: the G2P DD panel, labeled as in Figure 5b"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	ax_b.set_ylim(0, max(combos.values()) * 1.28)	"ax_b.set_ylim(0, max(combos.values()) * 1.28)
+import matplotlib.ticker as _mt; ax_b.yaxis.set_major_locator(_mt.MaxNLocator(nbins=3, integer=True, steps=[1, 2, 5, 10]))   # stage 3: integer ticks for gene counts"	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	ax_s.set_xlim(max(tot) * 1.28, 0)	ax_s.set_xlim(max(tot) * 1.45, 0)   # stage 3: as Figure 5b	1
+_F4B_membership_PB50.py	Manuscript/Figures/figures_for_final/_F4B_membership_PB50.py	"    inputs=[TIERS,
+            f""{RI}/public_gene_lists/SFARI/sfari_gene_20260428.csv"",
+            f""{RI}/public_gene_lists/SynGO_extracted/genes.xlsx"",
+            f""{RI}/public_gene_lists/GENCC/gencc_submissions_20260428.csv"",
+            f""{RI}/public_gene_lists/DDG2P/G2P_all_2026-04-28.csv""],"	"    inputs=[TIERS, PBT, ORTHO, HGNC_TXT,   # stage 3: the g9 rule (orthology map of the mirror, HGNC table, the four public lists)
+            f""{PGL}/SFARI/sfari_gene_20260428.csv"",
+            f""{PGL}/SynGO_extracted/genes.xlsx"",
+            f""{PGL}/GENCC/gencc_submissions_20260428.csv"",
+            f""{PGL}/DDG2P/G2P_all_2026-04-28.csv""],"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	_A = _ap.parse_args()	_A = _ap.parse_args(); _A.out = drfig.panel(_A.out)	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"TIERS=ROOT/""Analysis/2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv"""	"TIERS=pathlib.Path(DR.mirror(""2026-09-03_full_reaudit/J_pseudobulk_primary/pb_tiers.csv""))"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"OUT=ROOT/""Manuscript/Figures/figures_for_final/Fig04/fig4c_STRING_PB50_network"""	OUT=None   # R17: --out required	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"JOUT=ROOT/""Analysis/2026-09-03_full_reaudit/K_pb_modules/string_pb50_network.json"""	"JOUT=pathlib.Path(DR.mirror(""2026-09-29_cellwise_primary/results/LB2/PB50_edges.tsv"")); APIJ=DR.mirror(""2026-09-29_cellwise_primary/results/LB2/api_reference.json"")"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"_pb=_pd.read_csv(ROOT/""Analysis/2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"").drop_duplicates(""gene"")"	"_pb=_pd.read_csv(DR.mirror(""2026-06-12_server_analysis/results/01_DESeq2_PB_mdx23_vs_mdx52.csv"")).drop_duplicates(""gene"")"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"PPIJ=ROOT/""Analysis/2026-09-03_full_reaudit/K_pb_modules/string_pb50.json""   # frozen 2026-09-03 query (edges, expected, p)
+if JOUT.exists() and PPIJ.exists():   # redraw from the frozen query; delete the two files to re-query STRING live
+    net=json.load(open(JOUT)); _q=json.load(open(PPIJ))[""PB50""]
+    ppi={""number_of_edges"":_q[""edges""],""expected_number_of_edges"":_q[""expected""],""p_value"":_q[""p""]}
+else:
+    ppi=requests.post(f""{base}/json/ppi_enrichment"",data={""identifiers"":ids,""species"":10090},timeout=60).json()[0]
+    net=requests.post(f""{base}/json/network"",data={""identifiers"":ids,""species"":10090},timeout=120).json()
+    json.dump(net,open(JOUT,""w""))"	"# R17: edges and PPI enrichment of the LB2 STRING v12 query of the mirror (no live query, nothing written)
+_api=json.load(open(APIJ)); assert _api[""PB""][""n_query""]==len(genes), (_api[""PB""][""n_query""], len(genes))
+ppi=_api[""PB""][""ppi_enrichment""]
+net=[{""preferredName_A"":r[""gene_A""],""preferredName_B"":r[""gene_B""],""score"":r[""combined_score""]} for r in csv.DictReader(open(JOUT), delimiter=""\t"")]"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"ax.set_title(f""STRING, 50 pseudo-bulk genes (score ≥ 0.4)"	"ax.set_title(f""STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	inputs=[str(TIERS),str(JOUT)]	inputs=[str(TIERS),str(JOUT),APIJ]	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"note=""Figure 5C STRING (v12, mouse, score >= 0.4) network of the 50 pseudo-bulk genes, frozen query"")"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S20C: STRING (v12, mouse, score >= 0.4) network of the {len(genes)} pseudo-bulk genes, LB2 query"")"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"PTS = f""{HERE}/results/paired_points.tsv"""	"PTS = DR.mirror(""2026-10-13_dp140_gradient_vs_decline/results/paired_points.tsv"")"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"COR = f""{HERE}/results/correlations.tsv"""	"COR = DR.mirror(""2026-10-13_dp140_gradient_vs_decline/results/correlations.tsv"")"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"PANELS = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels"""	"PANELS = drfig.PANELS
+NDOWN = drfig.counts()[""cw_down""]"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"STEPLAB = {""step140"": ""Dp140-loss step of Down-113\n(mdx23 − mdx52)"", ""step427"": ""Dp427-only step of Down-113\n(WT − mdx23)""}"	"STEPLAB = {""step140"": f""Dp140-loss step of Down-{NDOWN}\n(mdx23 − mdx52)"", ""step427"": f""Dp427-only step of Down-{NDOWN}\n(WT − mdx23)""}"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	YLIM = (-0.07, 0.38)	"_mm = pts[(pts.version == ""many-to-one"") & pts.set.isin(list(SETLAB))]
+YLIM = (min(-0.07, float(np.floor((min(_mm.step140.min(), _mm.step427.min()) - 0.02) * 100) / 100)), max(0.38, float(np.ceil((max(_mm.step140.max(), _mm.step427.max()) + 0.06) * 100) / 100)))   # R17: as before (-0.07, 0.38) unless the data pass it
+print(""YLIM"", YLIM)"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"    assert len(m) == 15
+    c12, c15 = stat(key, ""collapsed"", step), stat(key, ""many-to-one"", step)
+    assert c12.n == 12 and c15.n == 15"	"    c12, c15 = stat(key, ""collapsed"", step), stat(key, ""many-to-one"", step)
+    assert len(m) == c15.n; print(key, step, ""classes"", int(c12.n), ""types"", int(c15.n))"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"    st = ax.text(0.02, 0.99, f""12 classes: Spearman ρ = {r2(c12.r)}, {p2(c12.p_perm)}\n""
+                        f""15 types: ρ = {r2(c15.r)}, {p2(c15.p_perm)}"","	"    st = ax.text(0.02, 0.99, f""{int(c12.n)} classes: Spearman ρ = {r2(c12.r)}, {p2(c12.p_perm)}\n""
+                        f""{int(c15.n)} types: ρ = {r2(c15.r)}, {p2(c15.p_perm)}"","	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"note=f""Figure S22 build key:"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S22:"	1
+plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"points = 15 mouse types (many-to-one), text = Spearman over 12 classes (collapsed, primary) and 15 types"""	"points = {int(c15.n)} mouse types (many-to-one), text = Spearman over {int(c12.n)} classes (collapsed, primary) and {int(c15.n)} types"""	1
+plot_s8_brainspan_cw_module.py	Analysis/2026-09-29_cellwise_primary/plot_s8_brainspan_cw_module.py	"(""Down_MGIstrict"", ""#E69F00"", ""Down-113, LOWESS""), (""Up_MGIstrict"", ""#009E73"", ""Up-23, LOWESS"")"	"(""Down_MGIstrict"", ""#E69F00"", f""Down-{NC['cw_down']}, LOWESS""), (""Up_MGIstrict"", ""#009E73"", f""Up-{NC['cw_up']}, LOWESS"")"	1
+plot_s8_brainspan_cw_module.py	Analysis/2026-09-29_cellwise_primary/plot_s8_brainspan_cw_module.py	"f""S8 CW Down-113 / Up-23 BrainSpan module;"	"f""R17 {DR.VARIANT} mirror. S8C CW Down-{NC['cw_down']} / Up-{NC['cw_up']} BrainSpan module;"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"ROOT = ""${DMD_ROOT}""; SRC = f""{ROOT}/Analysis/2026-09-03_full_reaudit/L_panel_data/data/mouse_umap.csv"""	"ROOT = None; SRC = DR.mirror(""2026-09-03_full_reaudit/L_panel_data/data/mouse_umap.csv"")
+META = DR.mirror(""2026-04-27_results_inventory/S4_scCODA/L01_nuclei_metadata.csv.gz"")   # placed by M00_place_fetched.py (fetch-map row, stage 3 B1)"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"OUTD = f""{ROOT}/Manuscript/Figures/figures_for_final/SupFig02"""	OUTD = None   # R17: panel folder only	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	d = pd.read_csv(SRC).sample(frac=1, random_state=0); figprov.apply_arial()	"d = pd.read_csv(SRC).sample(frac=1, random_state=0); figprov.apply_arial()
+_m = pd.read_csv(META, usecols=[""barcode"", ""UMAP_1"", ""UMAP_2"", ""umap_source"", ""cell_type""]).set_index(""barcode"")
+assert len(_m) == len(d) == DR.manifest()[""nuclei""][""all_total""] and set(_m.index) == set(d.cell), ""L01 metadata and mouse_umap.csv differ""
+assert np.allclose(_m.loc[d.cell, ""UMAP_1""].values, d.UMAP_1.values) and np.allclose(_m.loc[d.cell, ""UMAP_2""].values, d.UMAP_2.values), ""UMAP coordinates differ""
+d[""reinstated""] = (_m.loc[d.cell, ""umap_source""].values == ""transferred"")
+print(""nuclei"", len(d), ""reinstated (transferred coordinates)"", int(d.reinstated.sum()), ""without cell type"", int(d.celltype.isna().sum()))"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"    ax.scatter(dd.UMAP_1, dd.UMAP_2, s=0.4, c=[PAL[c] for c in dd[col]], edgecolor=""none"", rasterized=True)"	"    _na = d[d[col].isna()]   # R17: nuclei without a cell type (unassigned or pending), drawn first in grey
+    if len(_na): ax.scatter(_na.UMAP_1, _na.UMAP_2, s=0.4, c=""#d0d0d0"", edgecolor=""none"", rasterized=True)
+    ax.scatter(dd.UMAP_1, dd.UMAP_2, s=0.4, c=[PAL[c] for c in dd[col]], edgecolor=""none"", rasterized=True)"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	    # Same limits as the partner panel of this pair, by the same rule	"    _r = d[d.reinstated]   # R17: reinstated nuclei at their transferred coordinates, on top in both panels
+    ax.scatter(_r.UMAP_1, _r.UMAP_2, s=1.0, c=""black"", edgecolor=""none"", rasterized=True, zorder=4)
+    from matplotlib.lines import Line2D as _L2
+    _extra = ([_L2([0], [0], marker=""o"", ls="""", ms=2.4, color=""#d0d0d0"", label=f""no type ({len(_na):,})"")] if len(_na) else []) + [_L2([0], [0], marker=""o"", ls="""", ms=2.4, color=""black"", label=f""reinstated ({len(_r):,})"")]
+    # Same limits as the partner panel of this pair, by the same rule"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	ax.set_ylim(d.UMAP_2.min() - _py, d.UMAP_2.max() + _py)	ax.set_ylim(d.UMAP_2.min() - _py, d.UMAP_2.max() + 2.2 * _py)   # R17: room above the cloud for the flag key; the x range sets the scale under the equal aspect, so the cloud keeps its size (same rule in A and B)	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	labelspacing=0.28, borderaxespad=0, handlelength=0.6)	"labelspacing=0.28, borderaxespad=0, handlelength=0.6)
+    ax.add_artist(ax.get_legend())   # R17: the flag entries go in a second key in the empty upper-left corner (beside the 20-type key they ran off the page)
+    ax.legend(handles=_extra, fontsize=6, frameon=False, loc=""upper left"", handletextpad=0.15, borderaxespad=0.05, labelspacing=0.1, handlelength=0.6)"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"ax.set_title(""by animal"" if col == ""Sample"" else ""by cell type (20 types)"", fontsize=7)"	"ax.set_title(f""by animal (n={len(d):,})"" if col == ""Sample"" else f""by cell type ({len(cats)} types)"", fontsize=7)"	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"figprov.save_figure(fig, f""{OUTD}/{out}"", inputs=[SRC], script=__file__, note=f""S2{name} redrawn locally; figsize={FS}"","	"figprov.save_figure(fig, drfig.panel(out), inputs=[SRC, META], script=__file__, note=f""R17 {DR.VARIANT} mirror. Supplementary build key S9{name}: {len(d):,} nuclei, {int(d.reinstated.sum())} reinstated at transferred coordinates (black), {int(d.celltype.isna().sum())} without a cell type; figsize={FS}"","	1
+_S2_mouse_umaps.py	Manuscript/Figures/figures_for_final/_S2_mouse_umaps.py	"(""A"", ""Sample"", plt.cm.tab20, ""sfig2a_umap_by_sample"", PAIR), (""B"", ""celltype"", plt.cm.tab20, ""sfig2b_umap_by_ident"", PAIR)"	"(""A"", ""Sample"", plt.cm.tab20, ""v4_s9a_umap_by_sample"", PAIR), (""B"", ""celltype"", plt.cm.tab20, ""v4_s9b_umap_by_celltype"", PAIR)"	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"F3 = (""${DMD_ROOT}/Analysis/""
+      ""2026-04-27_results_inventory/F3_DP140_effect_genes/""
+      ""F3_v5_DP140_effect_136.csv"")"	"F3 = DR.mirror(DS.F3)
+NCW = drfig.counts()[""cw_called""]"	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"OUT_CSV = os.path.join(ANALYSIS_DIR, ""A6_Gandal_cross_disorder.csv"")"	OUT_CSV = None   # R17: the table is not written (an original analysis folder)	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"FIG_DIR = (""${DMD_ROOT}/Manuscript/""
+           ""Figures/figures_for_final/Fig04"")
+os.makedirs(FIG_DIR, exist_ok=True)"	FIG_DIR = None   # R17: --out required	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	sys.path.insert(0, MGI_DIR)	"sys.path.insert(0, DR.script_dir(""06_gene_sets_genetics/mgi_strict_orthology""))   # R17: the retargeted copies (orthology map of the mirror)"	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"out_csv.to_csv(OUT_CSV, index=False)
+print(f""\nWrote {OUT_CSV}"")"	pass   # R17: no table written	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"panels = [(""136-gene cell-wise signature (n=136)"", full_stats),"	"panels = [(f""{NCW}-gene cell-wise signature (n={NCW})"", full_stats),"	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	EXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q)); assert round(EXP_ASD, 1) == 64.1, EXP_ASD	EXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q))   # R17: old assert 64.1 is of the old set	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"pdf = A_.out or os.path.join(FIG_DIR, ""fig4_supp_Gandal_concordance"")"	pdf = drfig.panel(A_.out)	1
+_A6_gandal_crossdisorder.py	Manuscript/Figures/figures_for_final/_A6_gandal_crossdisorder.py	"note=f""Figure S16 Gandal 2018 cross-disorder"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S16 Gandal 2018 cross-disorder"	1
+_S10AB_LR_dotplots.py	Manuscript/Figures/figures_for_final/_S10AB_LR_dotplots.py	"ROOT = ""${DMD_ROOT}""; R = f""{ROOT}/Analysis/2026-06-19_additional_9_analyses/results/results_S11"""	"ROOT = None; R = DR.mirror(""2026-06-19_additional_9_analyses/results/results_S11"")"	1
+_S10AB_LR_dotplots.py	Manuscript/Figures/figures_for_final/_S10AB_LR_dotplots.py	"OUTA = f""{ROOT}/Manuscript/Figures/figures_for_final/Fig07/sfig11_LR_dotplot_genotype""; OUTB = f""{ROOT}/Manuscript/Figures/figures_for_final/SupFig11/S11_ligand_dotplot_by_celltype"""	OUTA = OUTB = None   # R17: --out required	1
+_S10AB_LR_dotplots.py	Manuscript/Figures/figures_for_final/_S10AB_LR_dotplots.py	A_ = ap.parse_args()	A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)	1
+_S10AB_LR_dotplots.py	Manuscript/Figures/figures_for_final/_S10AB_LR_dotplots.py	"note=f""Figure S10A LR genes in PN_L6_Htr2c by genotype;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S18A LR genes in PN_L6_Htr2c by genotype;"	1
+_S10AB_LR_dotplots.py	Manuscript/Figures/figures_for_final/_S10AB_LR_dotplots.py	"note=f""Figure S10B ligand genes by cell type in WT;"	"note=f""R17 {DR.VARIANT} mirror. Supplementary build key S18B ligand genes by cell type in WT;"	1
+_S13S14S15_supp_panels.py	Manuscript/Figures/figures_for_final/_S13S14S15_supp_panels.py	A_ = ap.parse_args(); figprov.apply_arial()	"A_ = ap.parse_args(); figprov.apply_arial(); A_.out = drfig.panel(A_.out)
+if A_.panel != ""S15A"": raise SystemExit(""R17 copy: --panel S15A only (the mouse rows of Figure 3d); the other panels are human"")"	1
+_S13S14S15_supp_panels.py	Manuscript/Figures/figures_for_final/_S13S14S15_supp_panels.py	    mou = np.array([[98, np.nan, 5, 0, 6], [84, np.nan, 1, 0, 0], [79, np.nan, 8, 0, 1], [3, np.nan, 67, 0, 3]])	"    import pandas as _pd   # R17: mouse rows from the mirror (Figure 3c table), sc3 to sc0; HTR2C not shown for mouse, as before
+    _EX = DR.mirror(""2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_extra_genes.csv""); _ex = _pd.read_csv(_EX)
+    mou = np.array([[np.nan if g == ""HTR2C"" else round(100 * float((_ex.loc[_ex.subcluster.astype(str) == str(i), g[0] + g[1:].lower()] > 0).mean())) for g in HG] for i in [3, 2, 1, 0]])
+    print(""mouse rows sc3..sc0 (TSHZ2, HTR2C, RORB, SYT6, FEZF2):"", mou.tolist())"	1
+_S13S14S15_supp_panels.py	Manuscript/Figures/figures_for_final/_S13S14S15_supp_panels.py	"         ""S15 human and mouse deep-layer sub-cluster correspondence"", [f""{N}/data/subcluster/FCtx_L56_subclusters.csv""], FS)"	"         f""R17 {DR.VARIANT} mirror. Figure 3d human and mouse deep-layer sub-cluster correspondence; mouse rows {mou.tolist()}"", [f""{N}/data/subcluster/FCtx_L56_subclusters.csv"", _EX], FS)"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"ap.add_argument(""--auc"", default=""${DMD_ROOT}/Analysis/2026-04-27_results_inventory/F6_SCENIC/F6C_per_mouse_AUC.csv"","	"ap.add_argument(""--auc"", default=DR.mirror(""2026-04-27_results_inventory/F6_SCENIC/F6C_per_mouse_AUC.csv""),"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"ap.add_argument(""--limma"", default=""${DMD_ROOT}/Analysis/2026-04-27_results_inventory/F6_SCENIC/F6_limma_dp140_regulon_stats.csv"","	"ap.add_argument(""--limma"", default=DR.mirror(""2026-04-27_results_inventory/F6_SCENIC/F6_limma_dp140_regulon_stats.csv""),"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"ap.add_argument(""--out"", default=""${DMD_ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels/v4_fig7d_hivep2_per_mouse"")"	"ap.add_argument(""--out"", default=""v4_fig7d_hivep2_per_mouse"")"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"OUT = A.out
+"	"OUT = drfig.panel(A.out)
+"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"[(""p"", ""italic""), (f""={hp:.3f}, BH "", ""normal""), (""q"", ""italic""), (f""={hq:.2f}"", ""normal"")],"	"[(""p"", ""italic""), (f""={hp:#.2g}, BH "", ""normal""), (""q"", ""italic""), (f""={hq:#.2g}"", ""normal"")],   # stage 3: two significant digits as in the legend"	1
+_F6_v4_fig7d_hivep2.py	Manuscript/Figures/figures_for_final/_F6_v4_fig7d_hivep2.py	"note=(f""Figure 7d (trial v4) Hivep2 regulon AUCell per mouse;"	"note=(f""R17 {DR.VARIANT} mirror (stage 3 copy). Figure 7d Hivep2 regulon AUCell per mouse; title p and q to two significant digits;"	1

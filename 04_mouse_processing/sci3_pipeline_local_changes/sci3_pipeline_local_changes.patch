@@ -1,0 +1,375 @@
+diff --git a/.gitignore b/.gitignore
+old mode 100644
+new mode 100755
+diff --git a/README.md b/README.md
+old mode 100644
+new mode 100755
+diff --git a/RT_barcode_embryo_information.csv b/RT_barcode_embryo_information.csv
+old mode 100644
+new mode 100755
+diff --git a/gene_count_processing_sciRNAseq.R b/gene_count_processing_sciRNAseq.R
+old mode 100644
+new mode 100755
+diff --git a/sci3_main.sh b/sci3_main.sh
+old mode 100644
+new mode 100755
+index 350bee8..ce3fbbc
+--- a/sci3_main.sh
++++ b/sci3_main.sh
+@@ -178,7 +178,7 @@ input_folder=$all_output_folder/sam_splitted
+ script=$script_path/sciRNAseq_count.py
+ sample_ID=$all_output_folder/barcode_samples.txt
+ echo "Start the gene count...."
+-$python_path/python $script $gtf_file $input_folder $sample_ID $core
++python2.7 $script $gtf_file $input_folder $sample_ID $core
+ 
+ echo "Make the output folder and transfer the files..."
+ mkdir -p $output_folder
+diff --git a/sciRNAseq3.Rproj b/sciRNAseq3.Rproj
+old mode 100644
+new mode 100755
+diff --git a/script_folder/RT_384_bc.txt b/script_folder/RT_384_bc.txt
+old mode 100644
+new mode 100755
+diff --git a/script_folder/UMI_barcode_attach_gzipped_with_dic.py b/script_folder/UMI_barcode_attach_gzipped_with_dic.py
+old mode 100644
+new mode 100755
+index 4ab64ee..6b143eb
+--- a/script_folder/UMI_barcode_attach_gzipped_with_dic.py
++++ b/script_folder/UMI_barcode_attach_gzipped_with_dic.py
+@@ -62,8 +62,11 @@ def UMI_attach_read2_barcode_list(sample, input_folder, output_folder, ligation_
+                 second_line = f2.readline()
+                 f3.write(second_line)
+ 
+-                third_line = f2.readline()
+-                f3.write(third_line)
++		# The third line should be the same as the first line
++		_ = f2.readline()
++		third_line = "+" + first_line[1:]
++
++		f3.write(third_line)
+ 
+                 four_line = f2.readline()
+                 f3.write(four_line)
+@@ -150,4 +153,4 @@ if __name__ == "__main__":
+     ligation_barcode_file = sys.argv[4]
+     RT_barcode_file = sys.argv[5]
+     core=sys.argv[6]
+-    attach_UMI_files(input_folder, sampleID, output_folder, ligation_barcode_file, RT_barcode_file, core)
+\ No newline at end of file
++    attach_UMI_files(input_folder, sampleID, output_folder, ligation_barcode_file, RT_barcode_file, core)
+diff --git a/script_folder/combined_384_bc.txt b/script_folder/combined_384_bc.txt
+old mode 100644
+new mode 100755
+diff --git a/script_folder/filter_UMI_attached_R2_RT_bc.py b/script_folder/filter_UMI_attached_R2_RT_bc.py
+old mode 100644
+new mode 100755
+diff --git a/script_folder/filter_trimmed_R2_RT_bc.py b/script_folder/filter_trimmed_R2_RT_bc.py
+old mode 100644
+new mode 100755
+diff --git a/script_folder/filter_trimmed_R2_RT_bc.sh b/script_folder/filter_trimmed_R2_RT_bc.sh
+old mode 100644
+new mode 100755
+diff --git a/script_folder/generate_RT_lig_pickle.py b/script_folder/generate_RT_lig_pickle.py
+old mode 100644
+new mode 100755
+diff --git a/script_folder/ligation_384_bc.txt b/script_folder/ligation_384_bc.txt
+old mode 100644
+new mode 100755
+diff --git a/script_folder/rm_dup_barcode_UMI.py b/script_folder/rm_dup_barcode_UMI.py
+old mode 100644
+new mode 100755
+index 0556f77..e1ca937
+--- a/script_folder/rm_dup_barcode_UMI.py
++++ b/script_folder/rm_dup_barcode_UMI.py
+@@ -7,106 +7,65 @@ per duplication number
+ '''
+ from Levenshtein import distance
+ import sys
+-import matplotlib as mpl
+-import numpy as np
+-mpl.use('Agg')
+ import matplotlib.pyplot as plt
+ import pandas as pd
+-sys.setrecursionlimit(1000000)
++import numpy as np
++
+ def rm_dup_samfile(samfile, output_file, mismatch):
+-    f1 = open(samfile)
+-    f2 = open(output_file, 'w')
+-    f3 = open(output_file+'.csv', 'w')
+-    pre_barcode = []
+-    pre_line = []
+-    unique_id = []
+-    pre_chrom = 0
+-    pre_site = 0
+-    dup = False
+     mismatch=int(mismatch)
+     
+-    pre_dup_num = 0
+-    cur_dup_num = 0
+-    
+-    for line in f1:
+-        
+-        if (line[0] == '@'):
+-            f2.write(line)
+-        else:
+-            name = (((line.split('\t'))[0]).split(','))
++    with open(samfile) as f1, open(output_file, 'w') as f2, open(output_file+'.csv', 'w') as f3:
++        pre_barcode = set()
++        pre_line = []
++        pre_chrom = 0
++        pre_site = 0
++        cur_dup_num = 1
++
++        for line in f1:
++            if line.startswith('@'):
++                f2.write(line)
++                continue
++
++            split_line = line.split('\t')
++            name = split_line[0].split(',')
+             barcode_UMI = name[0] + name[1]
+-            chrom_num = (line.split('\t'))[2]
+-            start_site = (line.split('\t'))[3]
+-            
+-            if ((start_site == pre_site) and (chrom_num == pre_chrom)):
+-                if (barcode_UMI in pre_barcode):
+-                    cur_dup_num += 1
+-                else:
+-                    pre_barcode.append(barcode_UMI)
+-                    pre_line.append(line)
+-                '''
+-                dup = False
+-                for each_barcode in pre_barcode:
+-                    edit_dis = distance(each_barcode, barcode_UMI)
+-                    if edit_dis <= mismatch:
+-                        dup = True
+-                        break
+-                
+-                if dup == False:
+-                    pre_dup_num = cur_dup_num
+-                    cur_dup_num = 1
+-                    f2.write(line)
++            chrom_num = split_line[2]
++            start_site = split_line[3]
++
++            if start_site == pre_site and chrom_num == pre_chrom:
++                if barcode_UMI not in pre_barcode:
+                     pre_barcode.add(barcode_UMI)
+-                    f3.write('%d' %(pre_dup_num))
+-                    f3.write('\n')
++                    pre_line.append(line)
+                 else:
+                     cur_dup_num += 1
+-                    if edit_dis == 0:
+-                        continue
+-                    else:
+-                        pre_barcode.add(barcode_UMI)
+-    '''
+             else:
+-                if (pre_barcode != []):
+-                    unique_id = index_unique(pre_barcode, mismatch)
++                if pre_barcode:
++                    unique_id = index_unique(list(pre_barcode), mismatch)
+                     for i in unique_id:
+                         f2.write(pre_line[i])
+-                    cur_dup_num = cur_dup_num + len(pre_barcode) - len(unique_id)
+-                
++                    cur_dup_num += len(pre_barcode) - len(unique_id)
++    
++
+                 pre_dup_num = cur_dup_num
+                 cur_dup_num = 1
+-                unique_id = []
+-                pre_barcode = []
++                pre_barcode = set()
+                 pre_line = []
+                 pre_chrom = chrom_num
+                 pre_site = start_site
+-                
+-                pre_barcode.append(barcode_UMI)
++
++                pre_barcode.add(barcode_UMI)
+                 pre_line.append(line)
+-                if (pre_dup_num != 0):
+-                    f3.write("%d" % (pre_dup_num))
+-                    f3.write('\n')
+-    
+-    # also count for the last reads
+-    if (pre_barcode != []):
+-        unique_id = index_unique(pre_barcode, mismatch)
+-        for i in unique_id:
+-            f2.write(pre_line[i])
+-        cur_dup_num = cur_dup_num + len(pre_barcode) - len(unique_id)
+     
+-    f1.close()
+-    f2.close()
+-    f3.close()
++
++                if pre_dup_num > 1:
++                    f3.write("%d\n" % (pre_dup_num))
+     
+-    '''
+-    #plot the histogram for the read duplication number
+-    dups = (pd.read_csv(output_file+'.csv', header=None))[0]
+-    fig = plt.figure()
+-    plt.hist(dups, bins=100)
+-    plt.xlabel("Duplication number")
+-    plt.ylabel("Read number")
+-    fig.savefig(output_file + '.png')
+-    '''
++        if pre_barcode:
++            unique_id = index_unique(pre_barcode, mismatch)
++            for i in unique_id:
++                f2.write(pre_line[i])
++            cur_dup_num += len(pre_barcode) - len(unique_id)
++
+ 
+ def index_unique(barcodes_list, cutoff_value):
+     # first I am going to create a matrix that include all the pairs of barcodes
+@@ -152,4 +111,4 @@ if __name__ == "__main__":
+     samfile = sys.argv[1]
+     output_file = sys.argv[2]
+     mismatch = sys.argv[3]
+-    rm_dup_samfile(samfile, output_file, mismatch)
+\ No newline at end of file
++    rm_dup_samfile(samfile, output_file, mismatch)
+diff --git a/script_folder/rm_dup_barcode_UMI_no_mismatch.py b/script_folder/rm_dup_barcode_UMI_no_mismatch.py
+old mode 100644
+new mode 100755
+diff --git a/script_folder/sam_split.py b/script_folder/sam_split.py
+old mode 100644
+new mode 100755
+index c6dbd0b..fceea0a
+--- a/script_folder/sam_split.py
++++ b/script_folder/sam_split.py
+@@ -70,10 +70,7 @@ def split_samfile(sam_file, barcode_file, output_folder, cutoff):
+     #print barcode_filtered    
+     #generate the output sam file and sample_list file
+     sample_list_file = open(output_folder + '/' + plot_name + '.' + 'sample_list.txt', 'w')
+-    output_files = {}
+     for barcode in barcode_filtered:
+-        output_file = output_folder + '/' + plot_name + '.' + barcode + '.sam'
+-        output_files[barcode] = open(output_file, 'w')
+         sample_list_file.write(plot_name + '.' + barcode + '\n')
+     
+     # output the each read to the output sam file
+@@ -81,17 +78,16 @@ def split_samfile(sam_file, barcode_file, output_folder, cutoff):
+     for line in sam:
+         if (line[0] == '@'):
+             for barcode in barcode_filtered:
+-                output_files[barcode].write(line)
++                with open(output_folder + '/' + plot_name + '.' + barcode + '.sam', 'a') as output_file:
++                    output_file.write(line)
+         else:
+             barcode = (((line.split('\t'))[0]).split(','))[0]
+             if barcode in barcode_filtered:
+-                output_files[barcode].write(line)
+-    
+-    #close the files:
+-    sample_list_file.close()
++                with open(output_folder + '/' + plot_name + '.' + barcode + '.sam', 'a') as output_file:
++                    output_file.write(line)
+     sam.close()
+-    for barcode in barcode_filtered:
+-        output_files[barcode].close()
++
++    sample_list_file.close()
+ 
+ if __name__ == '__main__':
+     sam_file = sys.argv[1]
+diff --git a/script_folder/sci3_bash_input_ID_output_core.R b/script_folder/sci3_bash_input_ID_output_core.R
+old mode 100644
+new mode 100755
+diff --git a/script_folder/sci3_filter.sh b/script_folder/sci3_filter.sh
+old mode 100644
+new mode 100755
+diff --git a/script_folder/sci3_rmdup.sh b/script_folder/sci3_rmdup.sh
+old mode 100644
+new mode 100755
+index e6e6a1b..aae474c
+--- a/script_folder/sci3_rmdup.sh
++++ b/script_folder/sci3_rmdup.sh
+@@ -4,11 +4,11 @@ sample=$2
+ output_folder=$3
+ mismatch=$4
+ 
+-python="/net/shendure/vol1/home/cao1025/anaconda2/bin/python2.7"
+-python_script="/net/shendure/vol1/home/cao1025/analysis_script/sci3/rm_dup_barcode_UMI.py"
++
++python_script="/mnt/NAS/shared_app/sci-RNA-seq3_pipeline/script_folder/rm_dup_barcode_UMI.py"
+ 
+ echo Filtering sample: $sample
+ 
+-$python $python_script $input_folder/$sample.sam $output_folder/$sample.sam $mismatch
++python2.7 $python_script $input_folder/$sample.sam $output_folder/$sample.sam $mismatch
+ 
+-echo Filtering $sample done.
+\ No newline at end of file
++echo Filtering $sample done.
+diff --git a/script_folder/sci3_rmdup_nomismatch.sh b/script_folder/sci3_rmdup_nomismatch.sh
+old mode 100644
+new mode 100755
+index dcd493e..fccdf6f
+--- a/script_folder/sci3_rmdup_nomismatch.sh
++++ b/script_folder/sci3_rmdup_nomismatch.sh
+@@ -4,11 +4,11 @@ sample=$2
+ output_folder=$3
+ mismatch=$4
+ 
+-python="/net/shendure/vol1/home/cao1025/anaconda2/bin/python2.7"
+-python_script="/net/shendure/vol1/home/cao1025/analysis_script/sci3/rm_dup_barcode_UMI_no_mismatch.py"
++
++python_script="/mnt/NAS/shared_app/sci-RNA-seq3_pipeline/script_folder/rm_dup_barcode_UMI_no_mismatch.py"
+ 
+ echo Filtering sample: $sample
+ 
+-$python $python_script $input_folder/$sample.sam $output_folder/$sample.sam $mismatch
++python2.7 $python_script $input_folder/$sample.sam $output_folder/$sample.sam $mismatch
+ 
+-echo Filtering $sample done.
+\ No newline at end of file
++echo Filtering $sample done.
+diff --git a/script_folder/sci3_split.sh b/script_folder/sci3_split.sh
+old mode 100644
+new mode 100755
+index 6ab4beb..ec89a9b
+--- a/script_folder/sci3_split.sh
++++ b/script_folder/sci3_split.sh
+@@ -6,8 +6,8 @@ barcode_file=$4
+ cutoff=$5
+ 
+ mismatch=1
+-python="/net/shendure/vol1/home/cao1025/anaconda2/bin/python2.7"
+-python_script="/net/shendure/vol1/home/cao1025/analysis_script/sci3/sam_split.py"
+ 
+-$python $python_script $input_folder/$sample.sam $barcode_file $output_folder $cutoff
+-echo splitting sample done: $sample
+\ No newline at end of file
++python_script="/mnt/NAS/shared_app/sci-RNA-seq3_pipeline/script_folder/sam_split.py"
++
++python2.7 $python_script $input_folder/$sample.sam $barcode_file $output_folder $cutoff
++echo splitting sample done: $sample
+diff --git a/script_folder/sci3_trim.sh b/script_folder/sci3_trim.sh
+old mode 100644
+new mode 100755
+index 41dbc2b..825e19b
+--- a/script_folder/sci3_trim.sh
++++ b/script_folder/sci3_trim.sh
+@@ -3,10 +3,6 @@ input_folder=$1
+ sample=$2
+ output_folder=$3
+ 
+-module load python/2.7.3
+-module load cutadapt/1.8.3
+-module load trim_galore/0.4.1
+ echo Trimming sample: $sample
+ trim_galore $input_folder/$sample*.gz -a AAAAAAAA --three_prime_clip_R1 1 -o $output_folder
+-module unload python/2.7.3
+-echo Trimming $sample done.
+\ No newline at end of file
++echo Trimming $sample done.
+diff --git a/script_folder/sciRNAseq_count.py b/script_folder/sciRNAseq_count.py
+old mode 100644
+new mode 100755

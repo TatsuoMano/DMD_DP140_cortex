@@ -1,0 +1,14 @@
+name: Figure3
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 12
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure 3, trial v4 round 5b (2026-10-05, author's request: three mouse-counterpart panels side by side). A design schematic at full width (v4_fig3a_design_full_wide); B UMAP of the 3,482 PN_L6_Htr2c nuclei by sub-cluster (v4_fig3b_subcluster_umap, embedding computed on ncnp-trx40); C sub-cluster markers without the PN_L6_CT row; D human-mouse marker correspondence (formerly Figure S7D)."
+rows:
+  - - {file: panels/v4_fig3a_design_full_wide.pdf, cell: 12x4, label: A}
+  - - {file: panels/v4_fig3b_subcluster_umap.pdf, cell: 4x4, label: B}
+    - {file: panels/v4_fig3b_subcluster_markers.pdf, cell: 4x4, label: C}
+    - {file: panels/v4_fig3d_human_mouse_correspondence.pdf, cell: 4x4, label: D}

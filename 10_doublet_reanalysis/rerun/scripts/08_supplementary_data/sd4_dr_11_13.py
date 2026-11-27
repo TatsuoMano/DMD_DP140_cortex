@@ -1,0 +1,138 @@
+"""Build keys 11 (final Supplementary Data 15 or by first citation: datasets and resources) and 13 (curated gene sets) for the
+doublet rerun (stage 3, B1; 2026-10-22).
+
+Both files describe external resources; only a few cells depend on the mouse data:
+  key 11  'Cross-disorder cortical expression' (genes of the signature located in the cortical table) and 'MGI homology and
+          marker lists' (expressed genes resolved to current symbols). The other cells are those of the v4 build of 2026-10-15
+          (sd4_f2.build11, read from candidate/supplementary_data_v4.bak_before_DR/, the copy made before this rebuild); the two
+          cells are recomputed from the mirror (gandal_gene_table.tsv, orthology_map_summary.json of M07).
+  key 13  the two columns 'Expressed in PN_L6_Htr2c ...' are recomputed with the code of v3/build_supp_data_B.sd13 on the expressed
+          universe and the orthology map of the mirror (M06, M07); the other columns are the v3 cells (source lists, versions,
+          definitions), re-read from the public gene lists where the code of sd13 computes them.
+"""
+from sd4_common import *
+import collections
+sys.path.insert(0, DR.script_dir("06_gene_sets_genetics/mgi_strict_orthology"))
+import analysis_01_reference_sets as ar   # noqa: E402  (retargeted copy)
+
+NR_ = os.path.join(DR.DMD_ROOT, "Manuscript", "Reviews", "nc_rebuild_2026-09-28")
+BAK = os.path.join(NR_, "candidate", "supplementary_data_v4.bak_before_DR")
+MGIR = f"{A}/2026-09-24_mgi_strict_orthology"
+PGL = f"{ORIG}/2026-04-27_results_inventory/public_gene_lists"
+NC = drsupp.counts()
+
+
+def _read(path):
+    wb = openpyxl.load_workbook(path)
+    readme = [tuple("" if x is None else str(x) for x in r) for r in wb["README"].iter_rows(min_row=2, values_only=True)]
+    sheets = {}
+    for name in wb.sheetnames[1:]:
+        rows = list(wb[name].iter_rows(values_only=True))
+        sheets[name] = pd.DataFrame(rows[1:], columns=[str(h) for h in rows[0]], dtype=object)
+    return readme, sheets
+
+
+def _cols(readme, sheet, df):
+    d = {r[1].split(": ", 1)[1]: r[2] for r in readme if r[0] == "Column" and r[1].startswith(sheet + ": ")}
+    return [(c, d[c]) for c in df.columns]
+
+
+def build11():
+    ck = Check("SD11")
+    readme, S = _read(f"{BAK}/Supplementary_Data_11.xlsx"); df = S["Datasets and resources"].copy()
+    ck.eq("template rows", len(df), 17, src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
+    g = pd.read_csv(f"{MGIR}/results/gandal_gene_table.tsv", sep="\t"); g = g[g["mode"] == "strict/hybrid"]
+    ck.eq("gandal gene rows = signature", len(g), NC["cw"], src="gandal_gene_table.tsv")
+    vc = g.join_route.value_counts()
+    loc = [int(vc.get(k, 0)) for k in ("ensembl", "entrez", "symbol")]; nless = len(g) - sum(loc)
+    i = df.index[df["Dataset or resource"] == "Cross-disorder cortical expression"][0]
+    df.at[i, "Size"] = f"{loc[0]}, {loc[1]}, and {loc[2]} of the {NC['cw']} genes located by Ensembl gene identifier, Entrez Gene identifier, and current or former HGNC symbol"
+    df.at[i, "Labels and notes"] = (f"{nless} gene{'s have' if nless != 1 else ' has'} no row. Each located gene matches a single row of the table, so no duplicate records are combined")
+    om = json.load(open(f"{MGIR}/results/orthology_map_summary.json"))["expressed_baseMean5"]
+    ck.eq("orthology summary universe = mirror", int(om["n"]), NC["univ"], src="orthology_map_summary.json")
+    j = df.index[df["Dataset or resource"] == "MGI homology and marker lists"][0]
+    old = str(df.at[j, "Size"]); assert "resolved to current symbols" in old, old
+    df.at[j, "Size"] = f"{om['renamed_resolved']} of the {NC['univ']:,} expressed genes resolved to current symbols (for example Pak7 to Pak5), {om['dropped_unresolved_or_ambiguous']} unresolved"
+    # R17m (2026-10-26): the Methods no longer say how the short-read matrices were made (review record R17m); the FCtx row says it
+    import r17m_notes
+    k = df.index[df["Dataset or resource"] == "Human frontal cortex single-nucleus isoform RNA sequencing (donors FCtx1 and FCtx2)"]
+    ck.eq("FCtx row", len(k), 1, src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
+    df.at[k[0], "Labels and notes"] = r17m_notes.fctx_cell(str(df.at[k[0], "Labels and notes"]))
+    title = [r[2] for r in readme if r[0] == "Title"][0]
+    sh = dict(name="Datasets and resources", df=df, columns=_cols(readme, "Datasets and resources", df), description=[r[2] for r in readme if r[0] == "Sheet"][0],
+              unit="Not applicable (list of resources).", tests=["None"], sources=[f"{BAK}/Supplementary_Data_11.xlsx", f"{MGIR}/results/gandal_gene_table.tsv", f"{MGIR}/results/orthology_map_summary.json"], notes=[])
+    notes = [r[2] for r in readme if r[0] == "Note"]
+    # R17m (2026-10-26): the template README already holds the CC2 notes, which finish() appends again (Notes 2-5 were repeated as
+    # 6-9); the template copies are dropped so that each CC2 note appears once, in its finish() form
+    # (the template holds them as written on 2026-10-15, before the counts of the mirror; compared after the same rewrite)
+    cc2 = cc2_readme_notes(11)
+    tpl = [drsupp.drtext(x, "key 11: CC2 notes") for x in notes]
+    ck.eq("template notes = Note 1 + the CC2 notes", tpl[1:], cc2, src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx; v4/supp_additions_CC2.json")
+    notes = [x for x, t in zip(notes, tpl) if t not in cc2]
+    abbrev = [r[2] for r in readme if r[0] == "Abbreviations"][0]
+    finish(11, title, [sh], "Not applicable (list of resources).", [("None", "Descriptive table.")], abbrev, notes, ck,
+           ["One sheet (17 rows); the cells on the signature genes in the cortical table and on the expressed genes resolved by MGI are recomputed from the rerun; the other cells are those of the 2026-10-15 build."],
+           extra=dict(dr_variant=DR.VARIANT, template=f"{BAK}/Supplementary_Data_11.xlsx"))
+
+
+def build13():
+    ck = Check("SD13")
+    v3 = read_v3(13); e3 = v3_manifest_entry(13); base = v3["sheets"]["Gene sets"]["df"].copy()
+    U = set(open(f"{A}/2026-09-03_full_reaudit/B_expressed_universe/expressed_universe_baseMean5.txt").read().split())
+    ck.eq("universe = mirror", len(U), NC["univ"], src="expressed_universe_baseMean5.txt")
+    mp = pd.read_csv(f"{MGIR}/results/orthology_map.tsv", sep="\t", dtype=str, keep_default_na=False)
+    mp = mp[mp.uppercase.isin(U)]
+    ck.eq("universe rows in the map", mp.uppercase.nunique(), NC["univ"], src="orthology_map.tsv")
+    hs = dict(ar.hgnc_sets())
+    ann = pd.read_excel(f"{PGL}/SynGO_extracted/annotations.xlsx"); ont = pd.read_excel(f"{PGL}/SynGO_extracted/ontologies.xlsx")
+    kids = collections.defaultdict(list)
+    for p_, c_ in zip(ont.parent_id, ont.id):
+        kids[p_].append(c_)
+
+    def desc(t, seen=None):
+        seen = set() if seen is None else seen
+        if t in seen:
+            return seen
+        seen.add(t)
+        for c_ in kids.get(t, []):
+            desc(c_, seen)
+        return seen
+    term = lambda go: ar.split_semicolons(ann.loc[ann.go_id.isin(desc(go)), "hgnc_id"].dropna())
+    hs["SynGO_AZ"] = term("GO:0048786"); hs["SynGO_SV"] = term("GO:0008021")
+    expr_strict = {k: sum(1 for h in mp.strict_human_hgnc if h and h in v) for k, v in hs.items()}
+    mem = pd.read_csv(f"{MGIR}/audit/results/reference_memberships.tsv", sep="\t")
+    expr_upper = {k: len(set(gg.human_symbol) & U) for k, gg in mem.groupby("reference")}
+    ct = pd.read_csv(f"{A}/2026-09-29_cellwise_primary/results/LD/G2_class_tests_all.tsv", sep="\t"); ct = ct[(ct.setting == "main") & ct.contrast.str.startswith("Dp140")].set_index("set")
+    for k in ["SFARI", "SynGO", "SynGO_post_only", "GENCC", "G2P_DD"]:
+        ck.eq(f"strict expressed {k} = class test of the mirror", expr_strict[k], int(ct.loc[k, "n_in"]), src="LD/G2_class_tests_all.tsv")
+    KEY = {"SFARI Gene Score 1 and Score 2": "SFARI", "SynGO synapse-annotated genes": "SynGO", "SynGO synapse organization": "SynGO_org", "SynGO postsynaptic-only": "SynGO_post_only",
+           "SynGO presynaptic-only": "SynGO_pre_only", "SynGO presynaptic active zone": "SynGO_AZ", "SynGO synaptic vesicle": "SynGO_SV", "Gene2Phenotype, all panels": "G2P_all",
+           "Gene2Phenotype, developmental-disorder panel": "G2P_DD", "GenCC neurodevelopmental-disorder genes": "GENCC", "ASD HTR2C+ sub-cluster differentially expressed genes": "Velmeshev"}
+    ck.eq("v3 gene-set rows", list(base["Gene set"]), list(KEY), src="v3 Supplementary_Data_13.xlsx")
+    cs, cu = "Expressed in PN_L6_Htr2c, MGI strict one-to-one ortholog in the set (n)", "Expressed in PN_L6_Htr2c, uppercase symbol in the set (n)"
+    for k in base.index:
+        kk = KEY[base.at[k, "Gene set"]]
+        ck.eq(f"{kk}: genes with an HGNC identifier = v3 cell (resource unchanged)", int(base.at[k, "Genes with an HGNC identifier (n)"]), len(hs[kk]), src="analysis_01_reference_sets.hgnc_sets")
+        base.at[k, cs] = expr_strict[kk]
+        base.at[k, cu] = expr_upper.get(kk) if base.at[k, cu] is not None else None
+    for c in base.columns:
+        if c.endswith("(n)"):
+            base[c] = [None if v is None or (isinstance(v, float) and math.isnan(v)) else int(v) for v in base[c]]
+    sh0 = e3["sheets"][0]
+    sh = dict(name="Gene sets", df=base.astype(object).where(base.notna(), None), columns=[(c["name"], c["definition"]) for c in sh0["columns"]], numfmt=v3["sheets"]["Gene sets"]["numfmt"], widths=v3["sheets"]["Gene sets"]["widths"],
+              description=[r[2] for r in v3["readme"] if r[0] == "Sheet"][0], unit=sh0["unit"], tests=sh0["tests"],
+              sources=list(sh0["sources"]) + [f"{A}/2026-09-03_full_reaudit/B_expressed_universe/expressed_universe_baseMean5.txt", f"{MGIR}/results/orthology_map.tsv", f"{MGIR}/audit/results/reference_memberships.tsv"], notes=sh0.get("notes", []))
+    notes = [r[2] for r in v3["readme"] if r[0] == "Note"]
+    # stage-3 audit (2026-10-22): the v3 note counts the universe genes without a strict one-to-one ortholog (311 of the 7,687);
+    # the count of the rerun universe, from the same map (and = n - strict_1to1 of orthology_map_summary.json)
+    n_no = int((mp.strict_human_hgnc == "").sum())
+    osum = json.load(open(f"{MGIR}/results/orthology_map_summary.json"))["expressed_baseMean5"]
+    ck.eq("universe genes without a strict ortholog = n - strict_1to1", (int(osum["n"]), n_no), (NC["univ"], int(osum["n"]) - int(osum["strict_1to1"])), src="orthology_map_summary.json")
+    a311 = "and the 311 of them without a one-to-one human ortholog"
+    assert sum(a311 in x for x in notes) == 1, notes
+    notes = [x.replace(a311, f"and the {n_no:,} of them without a one-to-one human ortholog") for x in notes]
+    abbrev = [r[2] for r in v3["readme"] if r[0] == "Abbreviations"][0]
+    tests = [(r[1], r[2]) for r in v3["readme"] if r[0] == "Test"]
+    unit = [r[2] for r in v3["readme"] if r[0] == "Independent unit"][0]
+    finish(13, v3["title"], [sh], unit, tests, abbrev, notes, ck,
+           [f"One sheet (11 rows); the two columns of expressed genes are recomputed on the {NC['univ']:,} expressed genes of the rerun; the source-list columns are unchanged."], extra=dict(dr_variant=DR.VARIANT))

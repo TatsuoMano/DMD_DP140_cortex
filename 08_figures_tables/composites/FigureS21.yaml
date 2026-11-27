@@ -1,0 +1,13 @@
+name: FigureS21
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+width_mm: 119
+cols: 2
+gutter_mm: 3
+label_style: lower
+label_pos: inside     # single panel without a letter: no label band above it
+row_height: cell
+out_dir: .
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S21, trial v4 (2026-09-29, FD3): candidate master-regulator targets within the 50 pseudo-bulk genes (formerly Figure 7B), a single panel without a letter. 119 mm page (width_mm override) with a 2x1 cell so the panel is 119 x 58 mm, the size of Figure 7B; the page's left edge is the panel's left edge."
+rows:
+  - - {file: panels/v4_s21_master_regulators.pdf, cell: 2x1}

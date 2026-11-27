@@ -1,0 +1,16 @@
+name: Figure2
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 12
+row_height: cell
+note: "Figure 2, reflowed 2026-09-25 to the journal page: two rows of 4 units on the 12-column grid (162.9 mm). C and E are the same embedding and take the same cell and axes rect (key under the plot in C)."
+rows:
+  - - {file: ../figures_for_final/Fig02/fig2f_brainspan_2col.pdf, cell: 6x4, label: A}
+    - {file: ../figures_for_final/Fig02/fig2c_dp140_by_timepoint.pdf, cell: 2x4, label: B}
+    - {file: ../figures_for_final/Fig02/fig2a_umap_final.pdf, cell: 4x4, label: C}
+  - - {file: ../figures_for_final/Fig02/fig2b_marker_dotplot.pdf, cell: 5x4, label: D}
+    - {file: ../figures_for_final/Fig02/fig2_pair_dp140.pdf, cell: 4x4, label: E}
+    - {file: ../figures_for_final/Fig02/fig2d_newbornn_vs_others.pdf, cell: 3x4, label: F}

@@ -1,0 +1,487 @@
+{
+ "written": "2026-10-21 16:04:25 +0900",
+ "pyenv": "${SERVER_HOME}/anaconda3/envs/pyscenic_env",
+ "usersite": "${SERVER_HOME}/.local/lib/python3.10/site-packages",
+ "cutoff": "2026-04-28 14:58",
+ "site_packages": [
+  "${SERVER_HOME}/anaconda3/envs/pyscenic_env/lib/python3.1/site-packages",
+  "${SERVER_HOME}/anaconda3/envs/pyscenic_env/lib/python3.10/site-packages"
+ ],
+ "n_entries": 46,
+ "digest": "f198cf393bd608f5f20914153f5758d53919a588a68f5e21c7d0cec97fa9ce58",
+ "python": "3.10.20",
+ "entries": [
+  {
+   "name": "Cython",
+   "kind": "dir",
+   "target": null,
+   "n_files": 324,
+   "bytes": 10567565,
+   "sha256": "0ed48863d72c766c479b2674ac3b38bfb79f40dcd953167219f1a7c7d2214dfb"
+  },
+  {
+   "name": "_distutils_hack",
+   "kind": "dir",
+   "target": null,
+   "n_files": 2,
+   "bytes": 3732,
+   "sha256": "aadf6aeb8aae4e8756a8aaa4730f67bb41e2454db62138715b98027f844aefa5"
+  },
+  {
+   "name": "contourpy",
+   "kind": "dir",
+   "target": null,
+   "n_files": 20,
+   "bytes": 981978,
+   "sha256": "33cf2dc0d9c091687744212e0c79f30f43010c0f46d414f667a762a22e8cb088"
+  },
+  {
+   "name": "contourpy-1.3.2.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 5,
+   "bytes": 10082,
+   "sha256": "a90d2c1e17935fc2f5f63138a26e4c053c7fa881db6aa4dbaffc99a24e11e903"
+  },
+  {
+   "name": "cycler",
+   "kind": "dir",
+   "target": null,
+   "n_files": 2,
+   "bytes": 16709,
+   "sha256": "3321141e731111e108d6d421e970712975e7c0755f7d4d607c736e078a64c302"
+  },
+  {
+   "name": "cycler-0.12.1.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 6,
+   "bytes": 6051,
+   "sha256": "e3c65b1177667c11c64ca93bcd1ec80160ad6e92da76031de707dbf96cc97503"
+  },
+  {
+   "name": "cython-3.2.4.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 45454,
+   "sha256": "e64641c64c1df2f394b0b5463b7c9385df1d304b1f15ef50cb013d4fcb814ed1"
+  },
+  {
+   "name": "cython.py",
+   "kind": "file",
+   "target": null,
+   "n_files": 1,
+   "bytes": 632,
+   "sha256": "3932423f417f7de71058cb0638f243b8553b6eb33549c2400131fa7a4f7c868e"
+  },
+  {
+   "name": "dateutil",
+   "kind": "dir",
+   "target": null,
+   "n_files": 19,
+   "bytes": 428136,
+   "sha256": "d5dd8baa4c5ad11d0b7c5ba3bb5c21bd22152271948ecef6b4c95c192806d910"
+  },
+  {
+   "name": "et_xmlfile",
+   "kind": "dir",
+   "target": null,
+   "n_files": 3,
+   "bytes": 39648,
+   "sha256": "d6f9fa6a52c01477f72f38bf916d07439c14e366e1226e2044fe8dd06580fee6"
+  },
+  {
+   "name": "et_xmlfile-2.0.0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 8,
+   "bytes": 19820,
+   "sha256": "a0294efad07d6150f297cdd0d5d4a9afddeee7ac15add45d9b48610c71216220"
+  },
+  {
+   "name": "fontTools",
+   "kind": "dir",
+   "target": null,
+   "n_files": 346,
+   "bytes": 20601541,
+   "sha256": "88c12418fad3cc0af575cff648ec27fbdfec76cca4e6674e3dd22ef68cada7ee"
+  },
+  {
+   "name": "fonttools-4.62.1.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 8,
+   "bytes": 190328,
+   "sha256": "c8aaed88e0ed29854e1fb76eda8044c0dc773d4c57fe3a46c8df3a4e828ba4e8"
+  },
+  {
+   "name": "gprofiler",
+   "kind": "dir",
+   "target": null,
+   "n_files": 3,
+   "bytes": 13686,
+   "sha256": "cb0b132f2be17f2647cedab6ff95d7cf0b204d10819b645f87d8958ccdd4596c"
+  },
+  {
+   "name": "gprofiler_official-1.0.0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 13758,
+   "sha256": "dfde5563aca1ce0542892ac9775a875cccc369cffb38867310088ca7c5f2c309"
+  },
+  {
+   "name": "kiwisolver",
+   "kind": "dir",
+   "target": null,
+   "n_files": 5,
+   "bytes": 6676544,
+   "sha256": "b67ed2ef13e375f03dfcb25128c590bb0eb854787ff7346664c437c8f49b4bca"
+  },
+  {
+   "name": "kiwisolver-1.5.0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 6,
+   "bytes": 9590,
+   "sha256": "536cd41e2a449708ff96a50f25f3c5fadb51904acf540ef0f64da67985686d75"
+  },
+  {
+   "name": "matplotlib",
+   "kind": "dir",
+   "target": null,
+   "n_files": 549,
+   "bytes": 21384781,
+   "sha256": "e1eea453f3e50f9a855407a8f672433af83d8a4b660099b577bac609e1b2ce1d"
+  },
+  {
+   "name": "matplotlib-3.10.8.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 6,
+   "bytes": 166759,
+   "sha256": "6da8bbf3b2ddac18e15b2bebb9c5884969078c7fa17355213a37300b41571c33"
+  },
+  {
+   "name": "matplotlib_venn",
+   "kind": "dir",
+   "target": null,
+   "n_files": 15,
+   "bytes": 129688,
+   "sha256": "5aa3ce7320b0b4db61eed328032086e42cdcddd112e88bb09489c39b7448d990"
+  },
+  {
+   "name": "matplotlib_venn-1.1.2.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 8,
+   "bytes": 13435,
+   "sha256": "9d57dcab0c54de191a0f3eab65011aa19919cad28364c250cc1b1adc83df7b63"
+  },
+  {
+   "name": "mpl_toolkits",
+   "kind": "dir",
+   "target": null,
+   "n_files": 40,
+   "bytes": 618808,
+   "sha256": "113cee1c9d067839279c327c4fd1acf05b37c9761562bee56199c10140b74b3d"
+  },
+  {
+   "name": "openpyxl",
+   "kind": "dir",
+   "target": null,
+   "n_files": 190,
+   "bytes": 843554,
+   "sha256": "aff27cb29f4d516cc8a7cd3834f378e73beff9f6f3d47d2ea506341f292a88f3"
+  },
+  {
+   "name": "openpyxl-3.1.5.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 31511,
+   "sha256": "030c75e238f25d300f9a48ec22e193bf60d235d3ba30c8ddb9a1ca7e7ff50d6d"
+  },
+  {
+   "name": "packaging",
+   "kind": "dir",
+   "target": null,
+   "n_files": 18,
+   "bytes": 259868,
+   "sha256": "c68379cea4abfcea14a5d09067765430a38b810a94d64f5a87af6026c838c06d"
+  },
+  {
+   "name": "packaging-26.0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 18028,
+   "sha256": "2c0cf36d7c92fa7656010543c2ed0a22643fdee3aecaff81e9d9475ce1bfd05e"
+  },
+  {
+   "name": "pip",
+   "kind": "dir",
+   "target": null,
+   "n_files": 445,
+   "bytes": 5354928,
+   "sha256": "5efa772e63ee280058d9a7977b187e612990d9ffd859606a496046255c1ee3a5"
+  },
+  {
+   "name": "pip-26.0.1.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 29,
+   "bytes": 149620,
+   "sha256": "a8f6423424327d5da8eda5f0c7e97ec8ffcdffd3cc5a734784d8c9a6739df671"
+  },
+  {
+   "name": "pkg_resources",
+   "kind": "dir",
+   "target": null,
+   "n_files": 17,
+   "bytes": 461424,
+   "sha256": "3578cab08fe4b91d5fb22386344383f55e5da86f6596a7d4cbf9b125cc1eaf1a"
+  },
+  {
+   "name": "pylab.py",
+   "kind": "file",
+   "target": null,
+   "n_files": 1,
+   "bytes": 110,
+   "sha256": "cd45d4d25edeec2e639834896ccd062d0c41ba7df1cee5cd7f5b6ea19600e979"
+  },
+  {
+   "name": "pyparsing",
+   "kind": "dir",
+   "target": null,
+   "n_files": 19,
+   "bytes": 455213,
+   "sha256": "4255993cea23ccaf4439c9fdca24642d0fc8209bf9bff5aef48486a03d466caf"
+  },
+  {
+   "name": "pyparsing-3.3.2.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 5,
+   "bytes": 9833,
+   "sha256": "e013aaf7ca205735cde05c685ac075b003904fdadf53d8d4e3f71a6f712d82bc"
+  },
+  {
+   "name": "pysam",
+   "kind": "dir",
+   "target": null,
+   "n_files": 496,
+   "bytes": 66695648,
+   "sha256": "1a59a83905f850dbbf2b43b19a0206a31f1ff743598180d95c163879f4a30a72"
+  },
+  {
+   "name": "pysam-0.23.3.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 8,
+   "bytes": 54220,
+   "sha256": "2f13c4c842eff3109cffa47c4aeb7ff1528c736a055c74e84b80486f69814c42"
+  },
+  {
+   "name": "pysam.libs",
+   "kind": "dir",
+   "target": null,
+   "n_files": 24,
+   "bytes": 10762664,
+   "sha256": "5bcca5efbf389a54ecefdfc8d72ebdb84c8f62b33ce7051b667deabcf46ee157"
+  },
+  {
+   "name": "python_dateutil-2.9.0.post0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 14492,
+   "sha256": "84d6047526c5970e01f13a5f633f504f7042ba648c66bd6d13d74b4dddfcf111"
+  },
+  {
+   "name": "pyximport",
+   "kind": "dir",
+   "target": null,
+   "n_files": 3,
+   "bytes": 24291,
+   "sha256": "a54994374bcd1516a05125dc3dc9e574891ba7334959ea64204f79d96b41d743"
+  },
+  {
+   "name": "scipy",
+   "kind": "dir",
+   "target": null,
+   "n_files": 1415,
+   "bytes": 92131270,
+   "sha256": "0a7c52531b4395c89c607ef985e2275c7a592bb4b1feccc39aa61a0bf3976399"
+  },
+  {
+   "name": "scipy-1.15.3.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 6,
+   "bytes": 302615,
+   "sha256": "00f3129caaa5defdc29f5a7248b2f4f16cdac34d0176c757a96550c39c845550"
+  },
+  {
+   "name": "scipy.libs",
+   "kind": "dir",
+   "target": null,
+   "n_files": 5,
+   "bytes": 28230117,
+   "sha256": "f59333510eaf30a9a635cae8c242b6d5906a85d8f639bdcfe546698ad2cb738f"
+  },
+  {
+   "name": "setuptools",
+   "kind": "dir",
+   "target": null,
+   "n_files": 130,
+   "bytes": 2008496,
+   "sha256": "ee1a9a402c661e4e8ed569a775017d83868192dd59f8ce923b83c8250fce0910"
+  },
+  {
+   "name": "setuptools-57.5.0.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 8,
+   "bytes": 32122,
+   "sha256": "3ec26124a8bc5535463619e4344975aea31597efb504e739a99d09b68972e177"
+  },
+  {
+   "name": "tzdata",
+   "kind": "dir",
+   "target": null,
+   "n_files": 627,
+   "bytes": 516314,
+   "sha256": "6a37de0ea878877b61bb24d8ef7c2f7a1041e8719ba734b4e70515d5b4a6a51d"
+  },
+  {
+   "name": "tzdata-2025.3.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 70249,
+   "sha256": "dc0b22cdcc8a66c3b18302894a4f51763f6f8003712ba30f9e4971c5d918cdae"
+  },
+  {
+   "name": "wheel",
+   "kind": "dir",
+   "target": null,
+   "n_files": 14,
+   "bytes": 82604,
+   "sha256": "0ff0b3a23a54e2be4efaac2dac16e9992908fdacbc431587487954595f050aae"
+  },
+  {
+   "name": "wheel-0.46.3.dist-info",
+   "kind": "dir",
+   "target": null,
+   "n_files": 7,
+   "bytes": 6187,
+   "sha256": "d5d2541d6a114a85737499d1583c10366f32dc09b2d3c434246d01fd4b049a9a"
+  }
+ ],
+ "dists_env": {
+  "pysocks": "1.7.1",
+  "aiohappyeyeballs": "2.6.1",
+  "aiohttp": "3.13.5",
+  "aiosignal": "1.4.0",
+  "arboreto": "0.1.6",
+  "async-timeout": "5.0.1",
+  "attrs": "26.1.0",
+  "backports.zstd": "1.3.0",
+  "bokeh": "3.9.0",
+  "boltons": "25.0.0",
+  "brotli": "1.2.0",
+  "cached-property": "1.5.2",
+  "certifi": "2026.4.22",
+  "charset-normalizer": "3.4.7",
+  "click": "8.3.3",
+  "cloudpickle": "3.1.2",
+  "contourpy": "1.3.2",
+  "ctxcore": "0.2.0",
+  "cytoolz": "1.1.0",
+  "dask": "2023.4.1",
+  "dill": "0.4.1",
+  "distributed": "2023.4.1",
+  "frozendict": "2.4.7",
+  "frozenlist": "1.7.0",
+  "fsspec": "2026.3.0",
+  "h2": "4.3.0",
+  "h5py": "3.16.0",
+  "hpack": "4.1.0",
+  "hyperframe": "6.1.0",
+  "idna": "3.13",
+  "importlib-metadata": "8.8.0",
+  "interlap": "0.2.7",
+  "jinja2": "3.1.6",
+  "joblib": "1.5.3",
+  "llvmlite": "0.47.0",
+  "locket": "1.0.0",
+  "loompy": "3.0.8",
+  "lz4": "4.4.5",
+  "markupsafe": "3.0.3",
+  "msgpack": "1.1.2",
+  "multidict": "6.7.1",
+  "narwhals": "2.20.0",
+  "networkx": "3.4",
+  "numba": "0.65.1",
+  "numexpr": "2.14.1",
+  "numpy": "1.23.5",
+  "numpy-groupies": "0.11.3",
+  "packaging": "26.2",
+  "pandas": "1.5.3",
+  "partd": "1.4.2",
+  "pillow": "12.2.0",
+  "pip": "26.0.1",
+  "propcache": "0.3.1",
+  "psutil": "7.2.2",
+  "pyarrow": "24.0.0",
+  "pynndescent": "0.5.13",
+  "pyscenic": "0.12.1",
+  "python-dateutil": "2.9.0.post0",
+  "pytz": "2026.1.post1",
+  "pyyaml": "6.0.3",
+  "requests": "2.33.1",
+  "scikit-learn": "1.7.2",
+  "scipy": "1.15.2",
+  "setuptools": "82.0.1",
+  "six": "1.17.0",
+  "sortedcontainers": "2.4.0",
+  "tabulate": "0.10.0",
+  "tblib": "3.2.2",
+  "threadpoolctl": "3.6.0",
+  "toolz": "1.1.0",
+  "tornado": "6.5.5",
+  "tqdm": "4.67.3",
+  "typing-extensions": "4.15.0",
+  "tzdata": "2026.2",
+  "umap-learn": "0.5.12",
+  "urllib3": "2.6.3",
+  "wheel": "0.47.0",
+  "xyzservices": "2026.3.0",
+  "yarl": "1.23.0",
+  "zict": "3.0.0",
+  "zipp": "3.23.1"
+ },
+ "dists_user": {
+  "contourpy": "1.3.2",
+  "cycler": "0.12.1",
+  "cython": "3.2.4",
+  "et-xmlfile": "2.0.0",
+  "fonttools": "4.62.1",
+  "gprofiler-official": "1.0.0",
+  "kiwisolver": "1.5.0",
+  "matplotlib": "3.10.8",
+  "matplotlib-venn": "1.1.2",
+  "openpyxl": "3.1.5",
+  "packaging": "26.0",
+  "pip": "26.0.1",
+  "pyparsing": "3.3.2",
+  "pysam": "0.23.3",
+  "python-dateutil": "2.9.0.post0",
+  "scipy": "1.15.3",
+  "setuptools": "57.5.0",
+  "tzdata": "2025.3",
+  "wheel": "0.46.3"
+ }
+}

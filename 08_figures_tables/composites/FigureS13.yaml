@@ -1,0 +1,12 @@
+name: FigureS13
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 6
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S13, trial v4 (2026-09-29): human ASD data; A overlap of the 136 genes with Velmeshev HTR2C+ DEGs (v4_s13a), B cell-wise Down-113 donor means (v4_s13b). Cells as composite/FigureS13.yaml."
+rows:
+  - - {file: panels/v4_s13a_overlap_136.pdf, cell: 3x2, label: A}
+    - {file: panels/v4_s13b_cw_down113_donor.pdf, cell: 3x2, label: B}

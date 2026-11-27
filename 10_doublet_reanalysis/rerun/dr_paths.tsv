@@ -1,0 +1,76 @@
+# Path table of the local rerun (RERUN_PLAN.md section 3-2). One row per mouse-dependent prefix, relative to $DMD_ROOT/Analysis/.
+# A retargeted script reads a path under one of these prefixes from the mirror of its variant ($DR_VARIANT: main -> rerun/,
+# others -> rerun_<variant>/), never from the original folder (rerun/lib/drpaths.py enforces this at run time). Paths not
+# listed here (human data, public gene lists, MGI and HGNC downloads) are read from the original folder, read only.
+# scope: wave1 = read or written by a script retargeted and verified by replay in wave 1; planned = listed from RERUN_PLAN.md
+# section 5 for the later local steps, not yet used by a retargeted script; wave2 = read or written by a wave-2 script and
+# verified by its replay (CellChat L10/M11, AUCell L11/M12: review record stage2_wave2_cellchat_aucell). w2 (local rest, rerun/w2_local_rest/spec.py) means the same as wave2.
+prefix	producer	scope	note
+2026-06-12_server_analysis/results/	L03	wave1	per-animal pseudo-bulk DESeq2 (pipeline.R step 1); human results are in fctx_results/ and stay original
+2026-09-29_cellwise_primary/results/server/	L02,L05a-d	wave1	cell-wise Wilcoxon tables and the sv2-sv5 outputs
+2026-09-29_cellwise_primary/results/LA/	M02	wave1	module tests per animal (G3a written in wave 1; G3b, G4, G5, G6 planned)
+2026-09-29_cellwise_primary/results/LD/	M03,M07	wave1	cell-wise class tests (G2 written in wave 1); G16 planned
+2026-09-29_cellwise_primary/results/LB1/	M08	w2
+2026-09-29_cellwise_primary/results/LB2/	M08	w2
+2026-09-29_cellwise_primary/results/LC/	M12	wave2	cell-wise regulon tests (G11a, analysis_lc_regulon_cellwise.py copy; C1 item 7 reference) from the L11 tables of the mirror; replayed in wave 2 (stage2_wave2_cellchat_aucell.md)
+2026-04-27_results_inventory/F3_DP140_effect_genes/	L02w	wave1	in a new-data mirror the file keeps the old name F3_v5_DP140_effect_136.csv but holds the re-derived signature; the frozen old 136 is read through DR.frozen
+2026-04-27_results_inventory/S4_scCODA/	L01	planned
+2026-04-27_results_inventory/F6_SCENIC/	L11,M12	wave2	per-animal AUCell (F6C_per_mouse_AUC.csv), Fig. 7 limma (F6_limma_dp140_regulon_stats.csv; C1 item 7), L11_aucell_run.json, L11_loom.json; read by M12 and the Fig. 7d hook
+2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv	M11	wave2	file-level prefix (audit stage-2 core review F08, 2026-10-21): the receiver delta table of PN_L6_Htr2c that M11 writes (07_communication_regulons/lookup/L15_delta_vs_rerun.py with the CSV writer added, GAPS 26) from the L10 CellChat outputs fetched by M00 (L10 -> M00 -> M11 -> this file, all in the mirror); read by C1 item 6 as the new side (c1_comparison/inputs_main_template.tsv). The old table is read only through c1_comparison/inputs_frozen_old and is never placed here as a stand-in
+2026-09-03_full_reaudit/K_pb_modules/	L06,L07,L08,L09,M02	wave1	gene sets (L06), module scores (L07); pn_per_animal_modules.csv is a local M02 output
+2026-09-03_full_reaudit/B_expressed_universe/expressed_universe_baseMean5.txt	M06	wave1	file-level since wave 2 (local rest): the expressed universe written by M06u; the folder also holds the public GO BP gmt (m5.go.bp.v2023.2.Mm.symbols.gmt, read by M08 g13 from the original folder) and old outputs listed below
+2026-09-03_full_reaudit/B_expressed_universe/GO_BP_by_universe.csv	local_ref	w2	old output; reproduction reference of M08 g13 (replay mirrors only)
+2026-09-03_full_reaudit/B_expressed_universe/GO_BP_expression_matched_null.csv	local_ref	w2	old output; reproduction reference of M08 g13 (replay mirrors only)
+2026-09-03_full_reaudit/B_expressed_universe/expression_matched_null.csv	local_ref	w2	old output; reproduction reference of M07i analysis_03 (replay mirrors only)
+2026-09-03_full_reaudit/B_expressed_universe/expression_matched_null_robustness.csv	none	w2	old output of the 136 set; not read by any retargeted script (listed so that it is never read from the original folder)
+2026-09-03_full_reaudit/B_expressed_universe/enrichment_by_universe.csv	none	w2	old output of the 136 set; not read by any retargeted script
+2026-09-03_full_reaudit/J_pseudobulk_primary/	M05	w2	M05a analysis_pseudobulk_primary.py and M05b analysis_ranked_control_contrasts.py (N2; sources in the project folder, not in the package); read by analysis_02 check_uppercase
+2026-09-03_full_reaudit/audit_pb/	M04	w2	M04 analysis_audit_pb.py (data/); read by analysis_02 check_uppercase and M03a G16
+2026-09-03_full_reaudit/L_panel_data/data/mouse_umap.csv	L01	planned	file-level prefix; fctx_umap_htr2c.csv in the same folder is human and stays original
+2026-09-24_mgi_strict_orthology/results/	M07	wave1	orthology map (built from the DESeq2 gene list), class tests A, B, C
+2026-09-24_mgi_strict_orthology/audit/results/	M07	w2	run_analysis.py (reference memberships, PB50 memberships, universe sizes)
+2026-09-27_r4_recompute/results/bh5_	M07	wave1	file-level prefix: bh5_main.tsv, bh5_sweep.tsv; the human UMI and Gandal tables of the same folder stay original
+2026-09-01_enrichment_rebuild/results/	M07	wave1	output folder named by the exec'd definition block (not written by it); the full script is planned
+2026-06-19_additional_9_analyses/passA/	L04	planned
+2026-06-19_additional_9_analyses/results/results_S11/	L10	wave2	ligand/receptor dot-plot data of S11_cellchat_LR_dotplot.R (L10)
+2026-09-07_cellchat_rerun/data/	L10,M11	wave2	CellChat tables/ and matrices/ of L10 (fetched by M00), L10_types.tsv and L10_run.json; M11 writes M11_pathway_table_PN_L6_Htr2c.tsv and M11_receiver_delta_summary.json here
+2026-09-15_pt_ct_markers/results/	L09	planned
+2026-09-28_r4_unverifiable/data/mouse_auc_matrix_with_loom_counts.csv.gz	L11	wave2	file-level prefix (wave 2): the per-nucleus AUCell table of L11 (read by M12 and analysis_regulon_depth.py); the other files of the folder (organoid, Hardwick, scDRS depth, the sci3 log) are not this table and stay original
+2026-10-05_htr2c_subcluster_umap/data/	T01	planned
+2026-10-15_mouse_substrain_check/results/allele_pileup_part	L14	w2	file-level (wave 2): per-animal allele pileups at the B10/6NJ sites (allele_pileup_part*.vcf.gz)
+2026-10-15_mouse_substrain_check/results/pb_	L14	w2	file-level: pseudo-bulk counts and DESeq2 of all nuclei and of PN_L6_Htr2c (pb_counts_*.tsv.gz, pb_all_*.tsv)
+2026-10-15_mouse_substrain_check/results/snp_	M14	w2	file-level: outputs of analysis_snp_background.py and analysis_snp_segments.py (and analysis_snp_origin.py, not retargeted)
+2026-10-15_mouse_substrain_check/results/genes136_vs_segments.tsv	M14	w2	file-level: output of analysis_136_vs_segments.py
+2026-10-15_mouse_substrain_check/results/segment_cis_test.tsv	M14	w2	file-level: output of analysis_segment_cis_test.py
+2026-10-15_mouse_substrain_check/results/class_tests_	M14	w2	file-level: outputs of analysis_class_tests_without_segments.py
+2026-10-15_mouse_substrain_check/results/substrain_markers	none	w2	file-level: old marker tables of the reads (not read by a retargeted script)
+2026-10-15_mouse_substrain_check/results/positional_windows.tsv	none	w2	file-level: old output of analysis_positional_clusters.py (not retargeted)
+# wave 2, local rest (rerun/w2_local_rest/spec.py PATH_ROWS; 2026-10-21)
+2026-09-25_celltype_proportions/	M01	w2	cell-type proportions per animal (M01a)
+2026-06-19_additional_9_analyses/results/A5_per_mouse_modules.csv	local_ref	w2	file-level; old per-animal module table (A4_A5.R, 2026-06-19, not in the package, N1): read as the module input of M04/M05 in the replay mirrors only, where it must equal the PN_L6_Htr2c rows of the L07 per-animal table; new-data mirrors use those L07 rows
+2026-09-03_full_reaudit/L_panel_data/data/velmeshev_L56_modules.csv	T04	w2	file-level; human Velmeshev 2019 L5/6 nuclei scored with the mouse gene sets (part 3 of extract_panel_data.R on ncnp-trx40): mouse-set dependent, so read from the mirror. Stage 3 (D3, 2026-10-22): T04 rescores them with the L06 sets of the variant (new sets, and the frozen old sets as _old); the replay mirror holds the 2026-09-04 table (old_rel), which T04 replay reproduces byte for byte; read by M07h (S13B) and M08e (G6)
+2026-09-03_full_reaudit/L_panel_data/data/velmeshev_L56_gene_presence.tsv	T04	w2	file-level; T04 per set and gene: upper-cased symbol and presence in the Velmeshev L5/6 object (read by M08e G6)
+2026-09-03_full_reaudit/L_panel_data/data/velmeshev_L56_features.txt	T04	w2	file-level; T04: the rownames of the Velmeshev L5/6 object (read by M08e G6 for the strict-ortholog symbols)
+2026-09-03_full_reaudit/audit/data/downstream_gandal_tests.csv	local_ref	w2	file-level; old Gandal tests (audit_downstream_recompute.py); reproduction reference of M07j (replay mirrors only)
+2026-09-01_enrichment_rebuild/results/A5_	M07k	w2	file-level: the outputs of the full enrichment-family script (A5_enrichment_BH_family_rebuilt.csv, A5_synGO_polarity.csv)
+2026-09-01_enrichment_rebuild/results/synGO_compartment_focused.csv	M07k	w2	file-level: output of the full enrichment-family script
+2026-09-27_r4_recompute/results/gandal_rules.tsv	local_ref	w2	file-level; old Gandal join-rule table of the 136 set; reproduction reference of M08c g19 (replay mirrors only)
+2026-09-03_full_reaudit/audit/data/brainspan_136_module_	M09a	w2	file-level: the four outputs of audit_brainspan_136_module.py (samples, symbol mapping, periods, summary)
+2026-06-19_additional_9_analyses/B2_BrainSpan_persample.csv	local_ref	w2	file-level; old Figure S9 module table; reproduction reference of M09a (replay mirrors only)
+2026-10-13_dp140_gradient_vs_decline/	M10	w2	results/ and figures/ of analysis_dp140_gradient_vs_decline.py (mouse steps from M02c and L09 against human detection)
+2026-09-24_scdrs_magma_mgi/results/	T02,T03	w2	ASD scDRS group table, top-500 gene set and MAGMA set tests with the MHC region (2026-09-24 run); T02/T03 outputs on ncnp-trx40
+2026-10-05_scdrs_scz_bd/results/	T02,T03	w2	SCZ/BD scDRS and MAGMA with MHC; also the GWAS gene tables SCZ_gene.genes.out, BD_gene.genes.out (not mouse-dependent, reused by T03)
+2026-10-05_scdrs_scz_bd/results_noMHC/	T02,T03,M13	w2	scDRS and MAGMA without MHC (T02/T03) and the M13a/M13b summaries
+2026-10-05_scdrs_scz_bd/results_scz_eur/	T02,T03	w2	SCZ European-ancestry scDRS and MAGMA without MHC
+2026-10-05_scdrs_scz_bd/ctrl/	T03,M13	w2	MAGMA control sets with MHC (T03) and the M13c summary
+2026-10-05_scdrs_scz_bd/ctrl_noMHC/	T03,M13	w2	MAGMA control sets without MHC (T03) and the M13d summary
+# stage 2 wave 2, DE extras (review record stage2_wave2_de_extras_local_patch section A; merged 2026-10-21 by the wave-2 integration)
+2026-09-29_cellwise_primary/results/server_old136/	L05a-d_old136	wave2	frozen old 136 tracking runs of sv2-sv5 on the variant (steps L05a_old136-L05d_old136, stage 2 wave 2): the same file names as results/server/, plus L05*_set_used.json; RERUN_PLAN 5-1 L05 (tracking with DR_SET_FILE = DR_CANON_OLD)
+2026-06-19_additional_9_analyses/passA_old8_tracking/	L04old8	wave2	old 8-animal edgeR and NEBULA design on the variant (addendum 1 A6 D-h, RERUN_PLAN 11-4): *_8animals_counts.csv and *_8animals_dataAsOld.csv, L04old8_summary.tsv, L04old8_manifest.json; for Supplementary Data 15 only, never placed in passA/ (the main L04 slots)
+# wave-2 fixes (2026-10-21, audit F10): mirror slot of the L15 cluster markers (no old local copy: the 2025-10-15 table lives in R_output/Plots/ClusterMarkers/ on ncnp-linux)
+2025-10-15_cluster_markers/	L15	w2	cluster markers of the display clusters (L15): Supplementary Data 4 cluster-markers sheet (B1); fetched by M00 from downstream/<variant>/L15
+# stage 3, M12 rest (2026-10-22, review record stage3_regulon_followups): regulon follow-up tests on the L11 AUCell of the mirror
+2026-09-01_scenic_power/results/	M12c	w2	pre-specified 13-factor test, p-value distribution and detection limit (analysis_scenic_power.py copy) from the L11 limma table of the mirror
+2026-09-28_regulon_depth/results/	M12d	w2	depth-adjusted regulon tests and leave-one-animal-out (analysis_regulon_depth.py copy) from the L11 per-nucleus and per-animal tables of the mirror
+2026-09-28_regulon_depth/data/	none	w2	old local copies of the three L11-type inputs (2026-09-28); the copy reads the mirror's L11 tables instead, so this folder is never read
+2026-09-01_crossspecies_mgi/results/	M12e2	w2	MGI 1:1 cross-species comparison (analysis_mgi_crossspecies.py copy) from the L11 limma table and M12e1's C2 of the mirror; the human C3 from rerun/inputs_frozen/

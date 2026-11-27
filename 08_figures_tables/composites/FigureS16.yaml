@@ -1,0 +1,13 @@
+name: FigureS16
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 3
+gutter_mm: 3
+label_style: lower
+row_height: cell
+allow_short_rows: true
+out_dir: .
+note: "R17 (2026-10-22): mouse panels redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main), new v4 panel names; the earlier composite stays in Figures/composite/. Before: Supplementary S15"
+rows:
+- - file: panels/v4_s16_gandal_concordance.pdf
+    cell: 3x1

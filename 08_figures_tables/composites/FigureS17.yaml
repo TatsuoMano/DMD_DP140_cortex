@@ -1,0 +1,25 @@
+name: FigureS17
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 10
+gutter_mm: 2
+label_style: lower
+label_pos: gutter
+row_height: fit
+out_dir: .
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Build key S17 = Supplementary Figure S20 (author decision 2026-10-14: differential heatmaps replace the CellChat circle plots of composite/FigureS17). A-C interaction count and D-F interaction weight for mdx23 - WT, mdx52 - WT and mdx52 - mdx23; one shared color scale per row. Panels: Analysis/2026-09-07_cellchat_rerun/plot_S20_diff_heatmap.py."
+rows:
+  - - gap_mm: 1
+      group:
+        - {file: panels/v4_s17_A.pdf, cell: 4x3, label: A}
+        - {file: panels/v4_s17_B.pdf, cell: 3x3, label: B}
+        - {file: panels/v4_s17_C.pdf, cell: 3x3, label: C}
+      colorbar: {file: panels/v4_s17_cbar_count.pdf, edge: right, size_mm: 9}
+      scale: {cmap: RdBu_r, vmin: -40.0, vmax: 40.0}
+  - - gap_mm: 1
+      group:
+        - {file: panels/v4_s17_D.pdf, cell: 4x4, label: D}
+        - {file: panels/v4_s17_E.pdf, cell: 3x4, label: E}
+        - {file: panels/v4_s17_F.pdf, cell: 3x4, label: F}
+      colorbar: {file: panels/v4_s17_cbar_weight.pdf, edge: right, size_mm: 9}
+      scale: {cmap: RdBu_r, vmin: -3.78434790282299, vmax: 3.78434790282299}

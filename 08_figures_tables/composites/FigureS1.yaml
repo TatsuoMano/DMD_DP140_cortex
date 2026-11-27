@@ -1,0 +1,14 @@
+name: FigureS1
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 8
+row_height: cell
+note: "Figure S1, reflowed 2026-09-25 to the journal page: three rows of 2 units on the 8-column grid (168.4 mm). A and B share the cell."
+rows:
+  - - {file: ../figures_for_final/SupFig16/sfig16a_fctx_umap.pdf, cell: 8x2, label: A}
+  - - {file: ../figures_for_final/SupFig16/sfig2_all_dp140.pdf, cell: 8x2, label: B}
+  - - {file: ../figures_for_final/SupFig16/sfig2_celltype_rate.pdf, cell: 4x2, label: C}
+    - {file: ../figures_for_final/SupFig16/sfig16b_dp140_zoom.pdf, cell: 4x2, label: D}

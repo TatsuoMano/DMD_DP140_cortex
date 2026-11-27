@@ -1,0 +1,14 @@
+name: FigureS3
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 8
+row_height: cell
+note: "Figure S3, manuscript build relettered 2026-09-29 to first-citation order (new<-old: A<-A, B<-C, C<-D, D<-B). Same cells as composite/FigureS3.yaml; the DP140-split coverage track moves to the bottom row. A and D share the 8x2 cell."
+rows:
+  - - {file: ../figures_for_final/SupFig01/sfig1a_dmd_coverage_by_celltype.pdf, cell: 8x2, label: A}
+  - - {file: ../figures_for_final/SupFig01/sfig1d_isoform_composition.pdf, cell: 3x2, label: B}
+    - {file: ../figures_for_final/SupFig01/sfig1c_isoform_rate_by_celltype.pdf, cell: 5x2, label: C}
+  - - {file: ../figures_for_final/SupFig01/sfig1b_dmd_coverage_by_dp140.pdf, cell: 8x2, label: D}

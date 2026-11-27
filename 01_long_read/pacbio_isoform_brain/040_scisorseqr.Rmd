@@ -1,0 +1,36 @@
+---
+title: "Untitled"
+output: html_document
+date: "2023-06-29"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(reticulate)
+use_python(python = "~/anaconda3/bin/python3")
+library(scisorseqr)
+library(tidyr)
+library(dplyr)
+dir.create("long-read/output")
+sample_list <- c("FCtx1", "FCtx2")
+for (sample in sample_list){
+    fqFolder <- paste0("long-read/", sample,"/fastq/")
+    bc <- paste0("sample_list/",sample,"_barcode_celltype_assignments.txt")
+    outputFolder <- paste0("long-read/output/", sample)
+    dir.create(outputFolder)
+    GetBarcodes(fqFolder = fqFolder, # fastq.gz is required. NOT fastq!
+                BCClustAssignFile = bc, 
+                numProcesses = 96,
+                chemistry = "v2", 
+                concatenate = TRUE, 
+                filterReads = FALSE, 
+                outputFolder = outputFolder)
+}
+```
+```{r}
+
+```
+

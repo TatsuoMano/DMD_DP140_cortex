@@ -1,0 +1,12 @@
+name: FigureS12
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 3
+row_height: cell
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S12, trial v4 (2026-09-29): covariate sensitivity of the cell-wise Down-113 module; A per-cell correlations (v4_s12a), B covariate models (v4_s12b). Cells as composite/FigureS12.yaml."
+rows:
+  - - {file: panels/v4_s12a_cw_qc_corr.pdf, cell: 1x1, label: A}
+    - {file: panels/v4_s12b_cw_qc_models.pdf, cell: 2x1, label: B}

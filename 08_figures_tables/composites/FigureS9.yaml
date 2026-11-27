@@ -1,0 +1,16 @@
+name: FigureS9
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 6
+gutter_mm: 3
+label_style: lower
+row_height: cell
+rows:
+- - file: panels/v4_s9a_umap_by_sample.pdf
+    cell: 3x2
+    label: A
+  - file: panels/v4_s9b_umap_by_celltype.pdf
+    cell: 3x2
+    label: B
+note: "R17 (2026-10-22): mouse panels redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main), new v4 panel names; the earlier composite stays in Figures/composite/. Before: Figure S9. One embedding under two colourings, side by side, each key beside its own plot so the two plots are the same size. Counts per group are in the legend."
+

@@ -1,0 +1,14 @@
+name: FigureS4
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 6
+gutter_mm: 3
+label_style: lower
+row_height: cell
+out_dir: .
+note: "DMD locus coverage in each of the four long-read datasets. one panel per composite label; the letters are no longer drawn into the artwork"
+rows:
+  - - {file: ../figures_for_final/SupFig17/sfig17_coverage_A.pdf, cell: 6x1, label: A}
+  - - {file: ../figures_for_final/SupFig17/sfig17_coverage_B.pdf, cell: 6x1, label: B}
+  - - {file: ../figures_for_final/SupFig17/sfig17_coverage_C.pdf, cell: 6x1, label: C}
+  - - {file: ../figures_for_final/SupFig17/sfig17_coverage_D.pdf, cell: 6x1, label: D}

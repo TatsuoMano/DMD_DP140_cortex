@@ -1,0 +1,26 @@
+# Source Data from a mirror of the doublet rerun (stage 3 B1, 2026-10-22)
+
+The v4 Source Data builder (`Manuscript/Reviews/nc_rebuild_2026-09-28/v4/build_source_data_v4.py`) is not edited. This folder
+holds a copy that reads a mirror of the rerun, and the scripts around it. Report: `review record stage3_source_data`.
+
+| File | Role |
+|---|---|
+| `run_b1.sh VARIANT` | Runs the three steps below; log in `rerun/_run_logs/B1_source_data_<variant>_<time>.log`. |
+| `make_copy.py` | Writes `build_source_data_v4.py` (the copy) from the original: `_drsd` preamble plus exact replacements, each logged to `SD_EDITS.tsv` (columns of `rerun/EDITS.tsv`: script, line_in_source, matches, kind, before, after, reason). |
+| `build_parts_dr.py` | Mouse blocks of the v3 layout, rebuilt from the mirror with the code of `v3/build_source_data_a.py`, `_b.py`, `_c.py`, from the inputs the R17 panels read. Writes `candidate/source_data_v4/parts_DR/` (12 parts, `source_data_manifest_DR.json`, `report_parts_DR.md`). |
+| `build_source_data_v4.py` | The copy (generated). `--mirror VARIANT` is required. Copies the human v3 blocks as before and the mouse blocks from the DR parts; new blocks read the mirror; old counts in text are replaced by the mirror's (`drlabel`) and the written workbook is scanned for old counts. Writes `candidate/source_data_v4/Source_Data.xlsx`, `v4/source_data_manifest_v4.json`, `v4/report_source_data_v4.md`. |
+| `f2_inputs_dr.py` | Mirror version of `v4/f2_inputs.py` (scDRS and MAGMA inputs of T02, T03, M13; T02 class tests and summaries from `_fetched/` after the sha256 check). |
+| `_drsd.py` | `--mirror` handling, drpaths guard with the write rule widened to the Source Data outputs only, `fixed()` (md5-checked frozen regulons), `fetched()` (sha256-checked `_fetched/` files without a fetch-map row). |
+| `verify_sd.py` | Read-only checks: R17 sidecar inputs against the Source Data inputs per panel, human sheets unchanged against `candidate/source_data_v4.bak_before_DR/`, rows per panel, spot checks against R17_figures_report.md section 4. Writes `rerun/_run_logs/B1_verify_<variant>.json`. |
+
+Before the first run the outputs were copied to `candidate/source_data_v4.bak_before_DR/` (workbook, manifest, report).
+The next steps of RERUN_PLAN 5-4 B1 (`assemble_candidate_v4.py`, `finalize_supp_files_v4.py`) read `candidate/source_data_v4/Source_Data.xlsx` as before.
+
+Stage 3, 2026-10-22 (`review record stage3_supp_data_final`): the S20B blocks (v3 Fig. 5b of `build_parts_dr.py`) take the
+resources and the membership rule of Fig. 5B, as the redrawn panel does: SFARI Score 1+2, SynGO, GenCC and the Gene2Phenotype
+developmental-disorder (DD) panel, matched on the HGNC ID of the MGI strict one-to-one ortholog (the g9 rule of LB1; was uppercase
+symbols and Gene2Phenotype all panels). The column G2P became G2P_DD. `verify_sd.py` lists the new inputs of the panel and compares
+the annotated genes and combinations with the panel's sidecar note.
+
+Wording pass (2026-10-22, `review record stage3_supp_data_tone`): the Supplementary Fig. 9 flag column "reinstated nucleus (black
+overlay)" is now "nucleus labeled by transfer (black overlay)" (two header cells; values unchanged; verify_sd.py follows the name).

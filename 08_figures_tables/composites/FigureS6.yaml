@@ -1,0 +1,13 @@
+name: FigureS6
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+cols: 3
+gutter_mm: 3
+label_style: lower
+row_height: cell
+allow_short_rows: true
+out_dir: .
+note: Supplementary S5
+rows:
+- - file: ../figures_for_final/Fig01/sfig12_htr2c_subclass_allen.pdf
+    cell: 3x1

@@ -1,0 +1,13 @@
+name: FigureS8
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 8
+row_height: fit
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S8 (BrainSpan), trial v4 (2026-09-29): composite_nc_trial/FigureS8.yaml with the pseudo-bulk module panel (C) replaced by the cell-wise Down-113 / Up-23 module panel (v4_s8_brainspan_cw_module, 180 x 47.5 mm, same page and axes rectangle as s8c). Letters as in the v3 trial."
+rows:
+  - - {file: ../composite_nc_trial/panels/s8a_brainspan_dmd_total.pdf, cell: 8x3, label: A}
+  - - {file: ../composite_nc_trial/panels/s8b_brainspan_exon_profile.pdf, cell: 8x3, label: B}
+  - - {file: panels/v4_s8_brainspan_cw_module.pdf, cell: 8x3, label: C}

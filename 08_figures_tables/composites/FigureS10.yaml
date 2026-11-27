@@ -1,0 +1,16 @@
+name: FigureS10
+figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
+target: journal:nature-communications
+gutter_mm: 3
+label_style: lower
+out_dir: .
+cols: 16
+row_height: fit
+note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Figure S10, trial v4 (2026-09-29), panels lettered by first citation in the text (v4/relabel_map_v4_applied.json; build letters A, C, E, D, F, B are now A to F): A nuclei per animal; B vs-WT cell-wise volcanos (redrawn 99.9 mm wide, plot_v4_s10c_cw_vsWT_volcanos.py --width-in 3.934); C 3-contrast overlap; D cell-wise vs pseudo-bulk log2FC; E leave-one-out; F cell-type landscape (redrawn 88.5 mm wide, plot_v4_s10b_celltype_landscape.py --width-in 3.484). Rows A|B 7|9, C|D 8|8, E|F 8|8, every panel at scale 1. The build-letter composite is in _before_relabel/."
+rows:
+  - - {file: panels/v4_s10a_per_mouse_pn_counts.pdf, cell: 7x4, label: A}
+    - {file: panels/v4_s10_cw_vsWT_volcanos_w100.pdf, cell: 9x4, label: B}
+  - - {file: panels/v4_s10e_cw_3set.pdf, cell: 8x4, label: C}
+    - {file: panels/v4_s10d_cw_vs_pb_log2fc.pdf, cell: 8x4, label: D}
+  - - {file: panels/v4_s10f_cw_loo.pdf, cell: 8x4, label: E}
+    - {file: panels/v4_s10_celltype_landscape_w88.pdf, cell: 8x4, label: F}
