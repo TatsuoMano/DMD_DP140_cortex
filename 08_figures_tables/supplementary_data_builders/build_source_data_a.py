@@ -494,97 +494,100 @@ chk(F, "a", "period mean late fetal", "0.4", pp.loc[("DP140 first exon", "late f
 post = p2a[(p2a.exon_set == "DP140 first exon") & p2a.period.isin(["infancy 0-1 yr", "childhood 2-11 yr", "adolescence 13-19 yr", "adult 21-40 yr"])]
 chk(F, "a", "postnatal period means (min-max)", "0.08-0.23", f"{post.mean_RPKM.min():.2f}-{post.mean_RPKM.max():.2f}", where="Source Data description")
 
-# ---- organoid
-ORG = f"{A}/2026-09-03_full_reaudit/L_panel_data/data/organoid_umap_coords.csv"
+# ---- organoid (rebuilt 2026-12-08 without 28126_D84, excluded as non-telencephalic; values checked against a summary document of the reanalysis, not included)
+NOD = f"{A}/2026-12-07_organoid_D84_regional"
+F2N = f"{NOD}/F2_noD84"
+ORG = f"{F2N}/organoid_umap_coords.csv"
+FACTS = open(f"{NOD}/organoid_reanalysis_summary.md", encoding="utf-8").read()   # a summary document of the reanalysis (not included)
 og = pd.read_csv(ORG)
 og["DP140"] = (og.DP140_label == "DP140+").astype(int)
 og["isoform_data"] = (og.days != 89).astype(int)
-STAGE_LINE = {84: "28126", 137: "19101", 145: "21792"}     # _F2C_dp140_by_timepoint.py DATA (hard-coded)
+assert set(og.days) == {89, 137, 145} and int(og[og.days == 89].DP140.sum()) == 0
+STAGE_LINE = {137: "19101", 145: "21792"}     # iPSC line of the organoid at each profiled stage (runs 19101_D137, 21792_D145)
+assert og[og.days == 137]["sample"].eq("SRR23933210").all() and og[og.days == 145]["sample"].eq("SRR25656344").all()
+BT = pd.read_csv(f"{F2N}/F2_DP140_by_timepoint.csv").set_index("days")
 rows2b = []
-for dday in [84, 137, 145]:
+for dday in [137, 145]:
     s = og[og.days == dday]; k, n = int(s.DP140.sum()), len(s); lo, hi = wilson(k, n)
     rows2b.append(dict(stage=f"D{dday}", days_after_induction=dday, iPSC_line=STAGE_LINE[dday], cells=n, DP140_positive_cells=k,
                        DP140_rate_percent=100 * k / n, Wilson_CI95_low_percent=lo, Wilson_CI95_high_percent=hi))
+    assert (k, n) == (int(BT.n_DP140[dday]), int(BT.n_isoform[dday])), dday            # re-run table
 d2b = pd.DataFrame(rows2b)
-assert [(r.stage, r.DP140_positive_cells, r.cells) for r in d2b.itertuples()] == [("D84", 17, 9018), ("D137", 36, 4383), ("D145", 33, 6588)]   # == script DATA
-assert int(og[og.days == 89].DP140.sum()) == 0
+assert [(r.stage, r.DP140_positive_cells, r.cells) for r in d2b.itertuples()] == [("D137", 36, 4383), ("D145", 33, 6588)]   # summary document of the reanalysis
+assert "D137 36/4,383（0.82%" in FACTS and "D145 33/6,588（0.50%）" in FACTS
 sc_, ins = P(F, "b")
-panel_meta(F, "b", "One row per profiled stage: DP140+ cells, cells, rate and 95% Wilson CI", sc_, [ORG],
-           hard_coded=["iPSC line per stage (28126, 19101, 21792) from the DATA constant of _F2C_dp140_by_timepoint.py; the per-cell export carries no line column"],
-           notes="The panel script hard-codes (stage, line, DP140+, cells). DP140+ and cells are recomputed from the per-cell export (organoid_umap_coords.csv) and asserted equal. D89 (no long-read data) is not drawn.")
+panel_meta(F, "b", "One row per profiled stage: DP140+ cells, cells, rate and 95% Wilson CI", sc_, [ORG, f"{F2N}/F2_DP140_by_timepoint.csv"],
+           hard_coded=["iPSC line per stage (19101, 21792) from the run of each stage (SRR23933210, SRR25656344); the per-cell export carries the run, not the line"],
+           notes="DP140+ and cells are computed from the per-cell export of the analysis without 28126_D84 (organoid_umap_coords.csv) and asserted equal to F2_DP140_by_timepoint.csv and the summary document of the reanalysis. D89 (no long-read data) is not drawn.")
 block(F, "b", "Fig. 2b. DP140 detection rate per organoid stage (all clusters), 95% Wilson CI", d2b,
       {"stage": "collection stage", "days_after_induction": "days after induction", "iPSC_line": "iPSC line of the single organoid at the stage",
        "cells": "cells of the Iso-Seq-profiled organoid (denominator)", "DP140_positive_cells": "cells with a DP140 isoform call",
        "DP140_rate_percent": "bar height", "Wilson_CI95_low_percent": "lower 95% Wilson limit (error bar)",
        "Wilson_CI95_high_percent": "upper 95% Wilson limit (error bar)"})
-chk(F, "b", "cells of the three profiled organoids", 19989, int(d2b.cells.sum()))
-for r, v in zip(d2b.itertuples(), ["0.19", "0.82", "0.50"]):
+chk(F, "b", "cells of the two profiled organoids", 10971, int(d2b.cells.sum()))
+for r, v in zip(d2b.itertuples(), ["0.82", "0.50"]):
     chk(F, "b", f"{r.stage} rate (%)", v, r.DP140_rate_percent)
-    chk(F, "b", f"{r.stage} DP140+/cells", {"D84": "17/9018", "D137": "36/4383", "D145": "33/6588"}[r.stage], f"{r.DP140_positive_cells}/{r.cells}")
+    chk(F, "b", f"{r.stage} DP140+/cells", {"D137": "36/4383", "D145": "33/6588"}[r.stage], f"{r.DP140_positive_cells}/{r.cells}")
 
 types = sorted(og.celltype.unique(), key=str.lower)
 KEY = {t: i for i, t in enumerate(types, start=1)}
 sc_, ins = P(F, "c")
 panel_meta(F, "c", "One row per cell: embedding coordinates, stage (run), Seurat cluster and cell type", sc_, ins + [ORG],
-           notes="Key numbers follow the panel script (cell types sorted case-insensitively).")
+           notes="Key numbers follow the panel script (cell types sorted case-insensitively). Cells of the three runs of the analysis (21792_D89, 19101_D137, 21792_D145); 28126_D84 is excluded.")
 d2c = pd.DataFrame({"cell_barcode": og.barcode, "UMAP_1": og.UMAP_1, "UMAP_2": og.UMAP_2, "stage_days": og.days,
                     "seurat_cluster": og.seurat_clusters, "cell_type": og.celltype, "key_number": og.celltype.map(KEY),
                     "cell_category": og.cell_category})
 block(F, "c", "Fig. 2c. One row per organoid cell: embedding coordinates, stage, Seurat cluster, and cell type", d2c,
       {"cell_barcode": "cell barcode with run suffix", "UMAP_1": "UMAP coordinate 1", "UMAP_2": "UMAP coordinate 2",
-       "stage_days": "collection stage (days after induction); each stage is one run", "seurat_cluster": "Seurat cluster (resolution 0.7; 0-17)",
+       "stage_days": "collection stage (days after induction); each stage is one run", "seurat_cluster": f"Seurat cluster (resolution 0.7; 0-{int(og.seurat_clusters.max())})",
        "cell_type": "final cell-type annotation (color)", "key_number": "number of the cell type in the panel key (on the embedding)",
        "cell_category": "broad category in the per-cell export"})
-chk(F, "c", "organoid cells", 22310, len(og), where="legend header")
-chk(F, "c", "Seurat clusters", 18, int(og.seurat_clusters.nunique()))
-chk(F, "c", "cell types in the key", 16, len(types))
-chk(F, "c", "NewbornN_DeepPN key number", 11, KEY["NewbornN_DeepPN"])
+chk(F, "c", "organoid cells", 13292, len(og), where="legend header")
+chk(F, "c", "Seurat clusters", 19, int(og.seurat_clusters.nunique()))
+chk(F, "c", "cell types in the key", 18, len(types))
+chk(F, "c", "NewbornN_DeepPN key number", 12, KEY["NewbornN_DeepPN"])
 chk(F, "c", "NewbornN_DeepPN Seurat cluster", "1", ",".join(map(str, sorted(og[og.celltype == "NewbornN_DeepPN"].seurat_clusters.unique()))))
-chk(F, "c", "runs (stages)", 4, int(og.days.nunique()))
+chk(F, "c", "runs (stages)", 3, int(og.days.nunique()))
+assert "NewbornN_DeepPN（12 番目）" in FACTS and "19 クラスタ、18 の細胞型" in FACTS
 
-DOT = f"{A}/2026-09-03_full_reaudit/L_panel_data/data/organoid_marker_dotplot_recovered.csv"
-DOTX = f"{NC}/candidate/source_data/_inputs/organoid_marker_dotplot_direct_export.csv"   # item E: DotPlot()$data exported on ncnp-linux (v3/server_scripts/export_organoid_dotplot.R)
-AVG = f"{A}/2026-04-27_results_inventory/F2_organoid_annotation/F2_avgexpr_per_cluster.csv"
-rec = pd.read_csv(DOT)
+DOTX = f"{F2N}/organoid_marker_dotplot_direct_export.csv"   # DotPlot()$data of the analysis object (rerun_noD84_step2.R)
+AVG = f"{F2N}/F2_avgexpr_per_cluster.csv"
 dx = pd.read_csv(DOTX, dtype={"gene": str})
 avg = pd.read_csv(AVG, index_col=0)
 cl2t = og.groupby("seurat_clusters").celltype.agg(lambda s: s.value_counts().index[0])
 GENES2D = ["HES1", "HES5", "FABP7", "SOX2", "HOPX", "ASPM", "MKI67", "EOMES", "NEUROD2", "NEUROD6", "CUX2", "SATB2", "POU3F2", "LHX2", "RORB",
-           "FEZF2", "BCL11B", "FOXP2", "HTR2C", "GAD1", "GAD2", "DLX1", "GFAP", "AQP4", "SLC1A3", "OLIG1", "PDGFRA", "CLDN5", "TTR", "RELN"]
-assert len(dx) == 540 and set(dx.gene) == set(GENES2D) and set(dx.cluster) == set(range(18)) and not dx.duplicated(["gene", "cluster"]).any()
-# drawn genes and clusters only (all 30 x 18 are drawn), in the order of the previous block: panel gene order, then cluster 0-17
-dx = dx[dx.gene.isin(GENES2D) & dx.cluster.isin(range(18))].copy()
+           "FEZF2", "BCL11B", "FOXP2", "HTR2C", "GAD1", "GAD2", "DLX1", "GFAP", "AQP4", "SLC1A3", "OLIG1", "PDGFRA", "CLDN5", "TTR", "RELN",
+           "FOXG1", "LHX1", "CA8", "SKOR2"]                            # the 30 cortical markers, then the four regional markers
+NCL2D = int(og.seurat_clusters.nunique())
+assert len(dx) == len(GENES2D) * NCL2D == 646 and set(dx.gene) == set(GENES2D) and set(dx.cluster) == set(range(NCL2D)) and not dx.duplicated(["gene", "cluster"]).any()
 dx["gi"] = dx.gene.map({g: i for i, g in enumerate(GENES2D)})
 dx = dx.sort_values(["gi", "cluster"]).reset_index(drop=True)
 d2d = pd.DataFrame({"gene": dx.gene.astype(str), "seurat_cluster": dx.cluster, "cell_type": dx.cluster.map(cl2t),
                     "percent_expressing": dx.pct_expressed, "average_expression": dx.avg_exp, "scaled_mean_expression": dx.avg_exp_scaled})
-# difference from the values recovered from the PDF geometry (the previous block)
-cmp2d = dx.merge(rec, on=["gene", "cluster"], how="left", validate="one_to_one")
-assert cmp2d.pct_expressed_y.notna().all()
-D2D_DIFF = dict(max_abs_diff_percent_expressing=float((cmp2d.pct_expressed_x - cmp2d.pct_expressed_y).abs().max()),
-                max_abs_diff_scaled_mean=float((cmp2d.avg_exp_scaled - cmp2d.scaled_mean).abs().max()),
-                mean_abs_diff_percent_expressing=float((cmp2d.pct_expressed_x - cmp2d.pct_expressed_y).abs().mean()),
-                mean_abs_diff_scaled_mean=float((cmp2d.avg_exp_scaled - cmp2d.scaled_mean).abs().mean()),
-                pairs_compared=int(len(cmp2d)))
+# the DotPlot average expression equals AverageExpression() of the same object for the genes of the marker-panel table
 av = np.array([avg.loc[g, str(c)] if g in avg.index else np.nan for g, c in zip(dx.gene, dx.cluster)])
-D2D_DIFF["max_abs_diff_avg_exp_vs_AverageExpression"] = float(np.nanmax(np.abs(dx.avg_exp.values - av)))
-D2D_DIFF["genes_in_AverageExpression_table"] = int(np.isfinite(av).sum())
-print("Fig2d direct export vs PDF recovery:", D2D_DIFF)
+D2D_DIFF = dict(source="direct export of DotPlot()$data from the analysis object without 28126_D84 (rerun_noD84_step2.R)", pairs=int(len(dx)),
+                max_abs_diff_avg_exp_vs_AverageExpression=float(np.nanmax(np.abs(dx.avg_exp.values - av))),
+                genes_in_AverageExpression_table=int(len(set(dx.gene) & set(avg.index))))
+assert D2D_DIFF["max_abs_diff_avg_exp_vs_AverageExpression"] < 1e-9, D2D_DIFF
+# NEUROD6 and BCL11B are highest in NewbornN_DeepPN (cluster 1) of the 19 clusters (a summary document of the reanalysis, not included)
+for g_ in ("NEUROD6", "BCL11B"):
+    assert int(dx[dx.gene == g_].set_index("cluster").avg_exp.idxmax()) == 1, g_
+assert "NEUROD6 と BCL11B が 19 クラスタで最高" in FACTS
+print("Fig2d direct export:", D2D_DIFF)
 sc_, ins = P(F, "d")
-panel_meta(F, "d", "One row per marker and cluster (30 markers x 18 clusters): percentage expressing, average expression and scaled mean expression", sc_,
-           [DOTX] + ins,
-           notes=("Values are the direct export of Seurat DotPlot()$data from combined_seurat_FINAL.rds on ncnp-linux "
-                  "(v3/server_scripts/export_organoid_dotplot.R; candidate/source_data/_inputs/organoid_marker_dotplot_direct_export.csv, 540 rows). "
-                  "All 30 genes and 18 clusters are drawn; rows follow the panel gene order and cluster 0-17. "
-                  f"Against the values the panel script recovered from the vector geometry of the R DotPlot PDF (organoid_marker_dotplot_recovered.csv, not used here), "
-                  f"the largest absolute difference is {D2D_DIFF['max_abs_diff_percent_expressing']:.2f} percentage points for percent expressing and "
-                  f"{D2D_DIFF['max_abs_diff_scaled_mean']:.3f} for the scaled mean (540 pairs)."))
+panel_meta(F, "d", f"One row per marker and cluster ({len(GENES2D)} markers x {NCL2D} clusters): percentage expressing, average expression and scaled mean expression", sc_,
+           [DOTX, AVG] + ins,
+           notes=(f"Values are the direct export of Seurat DotPlot()$data from the analysis object without 28126_D84 on ncnp-linux "
+                  f"(Analysis/2026-12-07_organoid_D84_regional/scripts/rerun_noD84_step2.R; F2_noD84/organoid_marker_dotplot_direct_export.csv, {len(dx)} rows). "
+                  f"Rows follow the panel gene order (30 cortical markers, then FOXG1, LHX1, CA8, SKOR2) and cluster 0-{NCL2D - 1}. "
+                  f"The average expression equals AverageExpression() of the same object (F2_avgexpr_per_cluster.csv) for the {D2D_DIFF['genes_in_AverageExpression_table']} genes it holds."))
 block(F, "d", "Fig. 2d. One row per marker and Seurat cluster: percentage expressing (dot size) and scaled mean expression (color)", d2d,
       {"gene": "marker gene (x-axis, panel order)", "seurat_cluster": "Seurat cluster (y-axis)", "cell_type": "cell type of the cluster (majority label of its cells)",
        "percent_expressing": "percentage of the cluster's cells with expression > 0 (dot size; Seurat DotPlot pct.exp)",
        "average_expression": "mean of the non-log normalized expression in the cluster (Seurat DotPlot avg.exp); not plotted",
-       "scaled_mean_expression": "average expression scaled across the 18 clusters and clipped to -2.5 to 2.5 (color; Seurat DotPlot avg.exp.scaled)"})
-chk(F, "d", "markers x clusters", "30x18", f"{d2d.gene.nunique()}x{d2d.seurat_cluster.nunique()}", where="panel")
+       "scaled_mean_expression": f"average expression scaled across the {NCL2D} clusters and clipped to -2.5 to 2.5 (color; Seurat DotPlot avg.exp.scaled)"})
+chk(F, "d", "markers x clusters", "34x19", f"{d2d.gene.nunique()}x{d2d.seurat_cluster.nunique()}", where="panel")
 
 sc_, ins = P(F, "e")
 panel_meta(F, "e", "One row per cell: embedding coordinates, stage (run) and DP140 call", sc_, ins + [ORG],
@@ -595,10 +598,11 @@ block(F, "e", "Fig. 2e. One row per organoid cell: embedding coordinates, stage,
       {"cell_barcode": "cell barcode with run suffix", "UMAP_1": "UMAP coordinate 1", "UMAP_2": "UMAP coordinate 2",
        "stage_days": "collection stage (days after induction)", "isoform_data": "1 = the cell's run has Iso-Seq data; 0 = D89 run, no long-read data",
        "DP140_call": "1 = DP140 isoform call (red); 0 = no call (gray)"})
-chk(F, "e", "cells with a DP140 call", 86, int(og.DP140.sum()))
+chk(F, "e", "cells with a DP140 call", 69, int(og.DP140.sum()))
+chk(F, "e", "cells with isoform data", 10971, int(og.isoform_data.sum()))
 
 rows2f, t2f = [], []
-for dday in [84, 137, 145]:
+for dday in [137, 145]:
     s = og[og.days == dday]
     a_ = s[s.celltype == "NewbornN_DeepPN"]; b_ = s[s.celltype != "NewbornN_DeepPN"]
     for grp, g in [("NewbornN_DeepPN", a_), ("all other clusters", b_)]:
@@ -609,29 +613,32 @@ for dday in [84, 137, 145]:
     t2f.append(dict(stage=f"D{dday}", test="two-sided Fisher exact, NewbornN_DeepPN vs all other clusters", sample_odds_ratio=float(orS),
                     conditional_MLE_odds_ratio=float(r_.statistic), exact_CI95_low=float(ci.low), exact_CI95_high=float(ci.high), p_value=float(pF)))
 d2f = pd.DataFrame(rows2f); tf2 = pd.DataFrame(t2f)
-# the panel script hard-codes the bar heights and annotations; they must equal the recomputation
-HC_NB = [0.0, 3.006, 2.020]; HC_OT = [0.202, 0.541, 0.293]
-nb = d2f[d2f.group == "NewbornN_DeepPN"].DP140_rate_percent.values; ot = d2f[d2f.group != "NewbornN_DeepPN"].DP140_rate_percent.values
-assert np.allclose(nb, HC_NB, atol=6e-4) and np.allclose(ot, HC_OT, atol=6e-4), (nb, ot)
-assert _match("5.7", tf2.sample_odds_ratio[1]) and _match("3.2e-6", tf2.p_value[1]) and _match("7.0", tf2.sample_odds_ratio[2]) and _match("2.6e-7", tf2.p_value[2])
+# the re-run's Fisher table (R fisher.test): counts, rates, conditional OR and p equal the recomputation
+FT = pd.read_csv(f"{F2N}/F2_fisher_newbornN_deepPN.csv").set_index("subset")
+for i, st in enumerate(["D137", "D145"]):
+    g = d2f[d2f.stage == st].set_index("group")
+    assert (int(g.loc["NewbornN_DeepPN", "DP140_positive_cells"]), int(g.loc["NewbornN_DeepPN", "cells"]), int(g.loc["all other clusters", "DP140_positive_cells"]), int(g.loc["all other clusters", "cells"])) == \
+           (int(FT.nb_pos[st]), int(FT.nb_n[st]), int(FT.rest_pos[st]), int(FT.rest_n[st])), st
+    assert abs(g.loc["NewbornN_DeepPN", "DP140_rate_percent"] - FT.pct_nb[st]) < 6e-4 and abs(g.loc["all other clusters", "DP140_rate_percent"] - FT.pct_rest[st]) < 6e-4, st
+    assert abs(tf2.conditional_MLE_odds_ratio[i] - FT.OR[st]) <= 0.005 + 1e-9 and float(f"{tf2.p_value[i]:.3g}") == float(FT.p[st]), st
+    assert abs(tf2.exact_CI95_low[i] - FT.CI_low[st]) <= 0.01 and abs(tf2.exact_CI95_high[i] - FT.CI_high[st]) <= 0.01, st
+assert all(x in FACTS for x in ("D137 16/479（3.3%）対 20/3,904（0.51%）OR 6.71（3.22–13.73）p=2.96×10⁻⁷", "D145 15/767（2.0%）対 18/5,821（0.31%）OR 6.43（3.00–13.57）p=1.17×10⁻⁶"))
 sc_, ins = P(F, "f")
-panel_meta(F, "f", "One row per stage and cluster group: DP140+ cells, cells and rate; odds ratio, 95% CI and p per stage", sc_, [ORG],
-           notes="The panel script hard-codes the bar heights (0.0, 3.006, 2.020; 0.202, 0.541, 0.293) and the annotations 'OR=5.7', 'OR=7.0' with their p; all are recomputed here from the per-cell export and asserted equal. The 95% CI of the legend is the conditional exact interval (scipy odds_ratio, kind='conditional'); the odds ratio printed is the sample odds ratio (identical to one decimal with the conditional MLE).")
+panel_meta(F, "f", "One row per stage and cluster group: DP140+ cells, cells and rate; odds ratio, 95% CI and p per stage", sc_, [ORG, f"{F2N}/F2_fisher_newbornN_deepPN.csv"],
+           notes="Bar heights, odds ratios, intervals and p values are computed here from the per-cell export of the analysis without 28126_D84 and asserted equal to the re-run's Fisher table (F2_fisher_newbornN_deepPN.csv, R fisher.test) and the summary document of the reanalysis. The 95% CI of the legend is the conditional exact interval (scipy odds_ratio, kind='conditional'); the odds ratio printed is the sample odds ratio (identical to one decimal with the conditional MLE).")
 block(F, "f", "Fig. 2f. DP140 detection in NewbornN_DeepPN against all other clusters at each profiled stage", d2f,
       {"stage": "collection stage", "group": "cluster group (bar)", "cells": "cells in the group at the stage", "DP140_positive_cells": "cells with a DP140 call",
        "DP140_rate_percent": "bar height"})
 block(F, "f", "Fig. 2f (continued). Fisher tests per stage", tf2,
       {"stage": "collection stage", "test": "test", "sample_odds_ratio": "sample odds ratio (ad/bc)", "conditional_MLE_odds_ratio": "conditional maximum-likelihood odds ratio",
        "exact_CI95_low": "lower limit of the conditional exact 95% CI", "exact_CI95_high": "upper limit of the conditional exact 95% CI", "p_value": "two-sided Fisher p"})
-for st, (ka, na, kb, nb_), (r1, r2) in zip(["D84", "D137", "D145"], [(0, 621, 17, 8397), (15, 499, 21, 3884), (16, 792, 17, 5796)],
-                                           [("0", "0.20"), ("3.0", "0.54"), ("2.0", "0.29")]):
+for st, (ka, na, kb, nb_), (r1, r2) in zip(["D137", "D145"], [(16, 479, 20, 3904), (15, 767, 18, 5821)], [("3.3", "0.51"), ("2.0", "0.31")]):
     g = d2f[d2f.stage == st].set_index("group")
     chk(F, "f", f"{st} counts", f"{ka}/{na} {kb}/{nb_}", f"{g.loc['NewbornN_DeepPN', 'DP140_positive_cells']}/{g.loc['NewbornN_DeepPN', 'cells']} {g.loc['all other clusters', 'DP140_positive_cells']}/{g.loc['all other clusters', 'cells']}")
     chk(F, "f", f"{st} NewbornN rate (%)", r1, g.loc["NewbornN_DeepPN", "DP140_rate_percent"])
     chk(F, "f", f"{st} other rate (%)", r2, g.loc["all other clusters", "DP140_rate_percent"])
 T = tf2.set_index("stage")
-chk(F, "f", "D84 p", "0.63", T.loc["D84", "p_value"])
-for st, o, lo, hi, p in [("D137", "5.7", "2.7", "11.7", "3.2e-6"), ("D145", "7.0", "3.3", "14.8", "2.6e-7")]:
+for st, o, lo, hi, p in [("D137", "6.7", "3.2", "13.7", "3.0e-7"), ("D145", "6.4", "3.0", "13.6", "1.2e-6")]:
     chk(F, "f", f"{st} OR", o, T.loc[st, "sample_odds_ratio"]); chk(F, "f", f"{st} CI low", lo, T.loc[st, "exact_CI95_low"])
     chk(F, "f", f"{st} CI high", hi, T.loc[st, "exact_CI95_high"]); chk(F, "f", f"{st} p", p, T.loc[st, "p_value"])
 
@@ -1458,7 +1465,8 @@ files = {f: write_fig(f) for f in FIGS}
 # ================================================================================================
 man = dict(generated_by=THIS, note="Main Figures 1-7. Panels from Manuscript/Figures/composite/Figure<N>.yaml; scripts and inputs from each panel's .pdf.prov.json.",
            from_manuscript_text=[], figures=[], legend_checks=CHECKS,
-           missing=[], fig2d_direct_export_vs_pdf_recovery=D2D_DIFF, server_scripts=[f"{NC}/v3/server_scripts/export_organoid_dotplot.R"])
+           missing=[], fig2d_direct_export_vs_pdf_recovery=D2D_DIFF,   # key kept for merge_source_data.py; since 2026-12-08 it holds the checks of the direct export
+           server_scripts=[f"{A}/2026-12-07_organoid_D84_regional/scripts/rerun_noD84_step2.R"])
 for f in FIGS:
     labs = [l for l, _ in PANEL_FILES[f]]
     assert set(labs) == set(PANELS[f]), (f, labs, list(PANELS[f]))
@@ -1486,7 +1494,7 @@ for f in FIGS:
         p = PANELS[f][l]
         if p["schematic"]:
             L.append(f"| {f} | {l} | schematic, no block | {p['notes']} |")
-L.append(f"| Fig2 | d | block built from the direct DotPlot export | largest difference from the PDF-geometry recovery: percent expressing {D2D_DIFF['max_abs_diff_percent_expressing']:.2f}, scaled mean {D2D_DIFF['max_abs_diff_scaled_mean']:.3f} (540 pairs) |")
+L.append(f"| Fig2 | d | block built from the direct DotPlot export of the analysis without 28126_D84 | average expression equals AverageExpression() of the same object (largest difference {D2D_DIFF['max_abs_diff_avg_exp_vs_AverageExpression']:.1e}, {D2D_DIFF['pairs']} pairs) |")
 L += ["", f"## (c) Legend values against the blocks ({len(CHECKS)} checked, {sum(not c['match'] for c in CHECKS)} not matching)", "",
       "| Figure | Panel | Item | Legend / text | Block | Match | Source of the value checked | Note |", "|---|---|---|---|---|---|---|---|"]
 for c in CHECKS:

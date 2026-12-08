@@ -21,7 +21,7 @@ def _panel_axes(n, sel, figsize, **kw):
     return f, [a if i == sel else _plt.figure().add_subplot() for i in range(n)]
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
-from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext (to-do #18)
+from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
 import os, sys, csv, argparse, collections
 import numpy as np
 from scipy import stats

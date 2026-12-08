@@ -11,7 +11,7 @@ import os  # code release: paths read from the environment (EDITS.md)
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
-from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext (to-do #18)
+from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
 import numpy as np
 import pandas as pd
 import matplotlib

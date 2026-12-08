@@ -3,7 +3,8 @@ doublet rerun (stage 3, B1; 2026-10-22).
 
 Both files describe external resources; only a few cells depend on the mouse data:
   key 11  'Cross-disorder cortical expression' (genes of the signature located in the cortical table) and 'MGI homology and
-          marker lists' (expressed genes resolved to current symbols). The other cells are those of the v4 build of 2026-10-15
+          marker lists' (expressed genes resolved to current symbols); since 2026-12-08 also 'Cerebral organoid scISO-seq' (28126_D84
+          excluded from the organoid analysis as not telencephalic; counts from the per-cell export of the analysis without it). The other cells are those of the v4 build of 2026-10-15
           (sd4_f2.build11, read from candidate/supplementary_data_v4.bak_before_DR/, the copy made before this rebuild); the two
           cells are recomputed from the mirror (gandal_gene_table.tsv, orthology_map_summary.json of M07).
   key 13  the two columns 'Expressed in PN_L6_Htr2c ...' are recomputed with the code of v3/build_supp_data_B.sd13 on the expressed
@@ -53,6 +54,32 @@ def build11():
     j = df.index[df["Dataset or resource"] == "MGI homology and marker lists"][0]
     old = str(df.at[j, "Size"]); assert "resolved to current symbols" in old, old
     df.at[j, "Size"] = f"{om['renamed_resolved']} of the {NC['univ']:,} expressed genes resolved to current symbols (for example Pak7 to Pak5), {om['dropped_unresolved_or_ambiguous']} unresolved"
+    # 2026-12-08 (28126_D84 excluded as non-telencephalic; a summary document of the reanalysis, not included): 28126_D84 is not telencephalic and left the
+    # organoid analysis; the row keeps the run and marks it as excluded. Cell counts from the per-cell export of the analysis without it
+    # and from the four-run export (28126_D84); organoid data do not depend on the mouse mirror (original Analysis/ folder).
+    o = df.index[df["Dataset or resource"] == "Cerebral organoid scISO-seq"]
+    ck.eq("organoid row", len(o), 1, src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx"); o = o[0]
+    ck.eq("organoid row of the template (four runs)", (df.at[o, "Files, release, or accession"], df.at[o, "Size"]),
+          ("PRJNA947248; 28126_D84 (SRR23933209), 19101_D137 (SRR23933210), 21792_D89 (SRR25656343), and 21792_D145 (SRR25656344)",
+           "9,018, 4,383, 2,321, and 6,588 cells (22,310 in total)"), src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
+    ck.eq("organoid notes of the template end as expected", str(df.at[o, "Labels and notes"]).endswith(
+          "The source study profiled six organoids and presented four in its main analysis. Counts generated with Cell Ranger 8.0.1 against refdata-gex-GRCh38-2020-A"), True,
+          src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
+    NOD = f"{ORIG}/2026-12-07_organoid_D84_regional"
+    oc = pd.read_csv(f"{NOD}/F2_noD84/organoid_umap_coords.csv", usecols=["days", "sample"])
+    o4 = pd.read_csv(f"{ORIG}/2026-09-03_full_reaudit/L_panel_data/data/organoid_umap_coords.csv", usecols=["days"])
+    on = oc.groupby("days").size(); n84 = int((o4.days == 84).sum())
+    ck.eq("organoid cells per run (D89, D137, D145; excluded D84)", (int(on[89]), int(on[137]), int(on[145]), n84), (2321, 4383, 6588, 9018),
+          src="F2_noD84/organoid_umap_coords.csv; four-run organoid_umap_coords.csv; summary document of the reanalysis")
+    ck.eq("runs of the organoid analysis", {int(d): set(oc[oc.days == d]["sample"]) for d in (89, 137, 145)},
+          {89: {"SRR25656343"}, 137: {"SRR23933210"}, 145: {"SRR25656344"}}, src="F2_noD84/organoid_umap_coords.csv")
+    df.at[o, "Files, release, or accession"] = ("PRJNA947248; analyzed: 21792_D89 (SRR25656343), 19101_D137 (SRR23933210), and 21792_D145 (SRR25656344); "
+                                                "excluded from the analysis as not telencephalic: 28126_D84 (SRR23933209)")
+    df.at[o, "Size"] = f"{int(on[89]):,}, {int(on[137]):,}, and {int(on[145]):,} cells analyzed ({len(oc):,} in total); 28126_D84, {n84:,} cells, excluded"
+    df.at[o, "Labels and notes"] = ("Two iPSC lines in the analysis (21792 at D89 and D145, 19101 at D137). Iso-Seq for 19101_D137 and 21792_D145, and none for 21792_D89. "
+                                    "28126_D84 also had Iso-Seq but was excluded because no cell had a FOXG1 count and most of its cells projected to the fetal cerebellum "
+                                    "or hindbrain (Supplementary Data 2, sheet Regional check). The source study profiled six organoids and presented four in its main analysis. "
+                                    "Counts generated with Cell Ranger 8.0.1 against refdata-gex-GRCh38-2020-A")
     # R17m (2026-10-26): the Methods no longer say how the short-read matrices were made (review record R17m); the FCtx row says it
     import r17m_notes
     k = df.index[df["Dataset or resource"] == "Human frontal cortex single-nucleus isoform RNA sequencing (donors FCtx1 and FCtx2)"]
@@ -60,7 +87,8 @@ def build11():
     df.at[k[0], "Labels and notes"] = r17m_notes.fctx_cell(str(df.at[k[0], "Labels and notes"]))
     title = [r[2] for r in readme if r[0] == "Title"][0]
     sh = dict(name="Datasets and resources", df=df, columns=_cols(readme, "Datasets and resources", df), description=[r[2] for r in readme if r[0] == "Sheet"][0],
-              unit="Not applicable (list of resources).", tests=["None"], sources=[f"{BAK}/Supplementary_Data_11.xlsx", f"{MGIR}/results/gandal_gene_table.tsv", f"{MGIR}/results/orthology_map_summary.json"], notes=[])
+              unit="Not applicable (list of resources).", tests=["None"], sources=[f"{BAK}/Supplementary_Data_11.xlsx", f"{MGIR}/results/gandal_gene_table.tsv", f"{MGIR}/results/orthology_map_summary.json",
+                                                                                f"{NOD}/F2_noD84/organoid_umap_coords.csv", f"{ORIG}/2026-09-03_full_reaudit/L_panel_data/data/organoid_umap_coords.csv"], notes=[])
     notes = [r[2] for r in readme if r[0] == "Note"]
     # R17m (2026-10-26): the template README already holds the CC2 notes, which finish() appends again (Notes 2-5 were repeated as
     # 6-9); the template copies are dropped so that each CC2 note appears once, in its finish() form
@@ -71,7 +99,7 @@ def build11():
     notes = [x for x, t in zip(notes, tpl) if t not in cc2]
     abbrev = [r[2] for r in readme if r[0] == "Abbreviations"][0]
     finish(11, title, [sh], "Not applicable (list of resources).", [("None", "Descriptive table.")], abbrev, notes, ck,
-           ["One sheet (17 rows); the cells on the signature genes in the cortical table and on the expressed genes resolved by MGI are recomputed from the rerun; the other cells are those of the 2026-10-15 build."],
+           ["One sheet (17 rows); the cells on the signature genes in the cortical table and on the expressed genes resolved by MGI are recomputed from the rerun; the organoid row lists 28126_D84 as excluded from the analysis (2026-12-08); the other cells are those of the 2026-10-15 build."],
            extra=dict(dr_variant=DR.VARIANT, template=f"{BAK}/Supplementary_Data_11.xlsx"))
 
 

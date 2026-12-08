@@ -99,4 +99,8 @@ EDITS = [
     ("sd4_dr_12.py", "Parameters, row 'Comparison of human DP140 detection with the Down-104 Dp140-loss step across cell types': v3 text (IN_Cck paired with In_Neuron_ID2; '16 mouse types'; '(12 pairs)', '(15 pairs)'); Tested universe '11 human classes and 15 mouse types'",
      "IN_Cck pairing removed; the mouse endothelial type left unpaired; human classes without a counterpart among the 15 mouse types of Figure 4D (fibroblasts, mural cells, pericytes, In_Neuron_ID2); collapsed and many-to-one pairs from paired_points.tsv (11 and 14); Tested universe '11 human classes and 14 mouse types (11 pairs collapsed, 14 many-to-one); 15 mouse types have a step in Figure 4D'; checks against class_mapping.tsv, excluded_classes.tsv, paired_points.tsv, correlations.tsv and G4_celltype_steps.tsv",
      "R17m-B08 (note 1): the Methods no longer give the pairs; the row had kept the pairing of the 2026-09 mouse types"),
+    # 2026-12-08: organoid analysis without 28126_D84 (28126_D84 excluded as non-telencephalic, 2026-12-08; a summary document of the reanalysis, not included)
+    ("sd4_dr_11_13.py", "key 11 organoid row: four runs (28126_D84, 19101_D137, 21792_D89, 21792_D145), 22,310 cells, 'Three iPSC lines at four collection times'",
+     "three runs analyzed (21792_D89, 19101_D137, 21792_D145; 13,292 cells, counts from F2_noD84/organoid_umap_coords.csv) and 28126_D84 (9,018 cells) listed as excluded, not telencephalic, with a pointer to the Regional check sheet of key 2; two iPSC lines in the analysis; checks of the template cells and of the counts per run",
+     "28126_D84 has no FOXG1-positive cell and 89.8% of its cells projected to the fetal cerebellum or hindbrain (Braun et al. 2023); it was excluded from the organoid analysis"),
 ]

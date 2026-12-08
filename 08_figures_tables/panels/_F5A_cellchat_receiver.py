@@ -43,7 +43,7 @@ ax.set_title("PN_L6_Htr2c as receiver", fontsize=7)
 if _A.panel == "scatter":
     ax.legend(fontsize=6, frameon=False, loc="center left", bbox_to_anchor=(1.04, 0.5), ncol=1, handletextpad=0.3, markerscale=1.2, labelspacing=0.35, title="pathway", title_fontsize=6)
 else:
-    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=4, handletextpad=0.3, columnspacing=0.8, markerscale=1.2, labelspacing=0.25)   # under the axis: inside it the key covered points (r4, 2026-09-25)
+    ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=4, handletextpad=0.3, columnspacing=0.8, markerscale=1.2, labelspacing=0.25)   # under the axis: inside it the key covered points (2026-09-25)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 top = d.sort_values("spec", ascending=False).head(15)
 y = np.arange(len(top))

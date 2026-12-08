@@ -68,7 +68,7 @@ def ggplot_hue(n):
 df = pd.read_csv(CSV)
 types = sorted(df["celltype"].unique(), key=str.lower)   # R/ggplot factor order (locale sort)
 # Lineage families on Okabe-Ito hues (deep-layer PN blue, newborn neurons orange/vermillion, radial glia bluish
-# green, others distinct); the numerals are the primary identifier (r4 PD-r4-387, 2026-09-25: the ggplot hue
+# green, others distinct); the numerals are the primary identifier (2026-09-25: the ggplot hue
 # wheel put red and green types side by side)
 cols = {"CajalRetzius": "#c9b200", "ChoroidPlexus": "#CC79A7", "Cycling_RG": "#004d3a", "DeepPN_immature": "#56B4E9", "DeepPN_L6": "#0072B2", "DeepPN_L6_mature": "#003f63", "Endothelial_Vasc": "#999999", "InhibitoryN": "#6a3d9a", "Mixed_low": "#cccccc", "NewbornN": "#f5c36b", "NewbornN_DeepPN": "#D55E00", "NewbornN_RG_trans": "#E69F00", "outerRG": "#4fc3a1", "RadialGlia": "#009E73", "RadialGlia_early": "#9ee0cb", "RadialGlia_mature": "#007a5a"}
 assert set(cols) == set(types), sorted(set(types) ^ set(cols))

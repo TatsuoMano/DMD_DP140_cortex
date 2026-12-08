@@ -10,7 +10,7 @@ import drfig; DR, DS = drfig.setup()
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
-from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext (to-do #18)
+from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
 import csv, json, collections, pathlib
 import requests, argparse
 _ap = argparse.ArgumentParser(); _ap.add_argument("--figsize", nargs=2, type=float); _ap.add_argument("--out"); _A = _ap.parse_args(); _A.out = drfig.panel(_A.out)

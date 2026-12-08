@@ -13,7 +13,7 @@ Numbers reproduce manuscript Fig 2D legend exactly:
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
-from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext (to-do #18)
+from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np
 from matplotlib import font_manager

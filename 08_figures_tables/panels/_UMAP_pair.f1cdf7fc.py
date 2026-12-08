@@ -35,7 +35,7 @@ ap.add_argument("--panel", choices=["identity", "dp140"], required=True)
 ap.add_argument("--figsize", nargs=2, type=float, default=cell(1, 1))
 ap.add_argument("--out", required=True)
 ap.add_argument("--axes-rect", nargs=4, type=float,
-                help="left bottom width height。相方のパネルと軸枠を揃えるとき指定")
+                help="left bottom width height; set it to align the axes frame with the paired panel")
 A_ = ap.parse_args()
 FS = tuple(A_.figsize)
 

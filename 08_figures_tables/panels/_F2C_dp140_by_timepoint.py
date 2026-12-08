@@ -53,7 +53,7 @@ for xi, (stage, line, k, n), p, h in zip(x, DATA, pct, hi):
     ax.text(xi, h + 0.035, f"{p:.2f}" if NARROW else f"{p:.2f}%\n{k}/{n:,}", ha="center", va="bottom", fontsize=6)
 ax.set_xticks(x)
 ax.set_xticklabels([s if NARROW else f"{s}\n(line {l})" for s, l, _, _ in DATA], fontsize=6); ax.tick_params(axis="y", labelsize=6)
-ax.set_xlabel("Days after\ninduction", fontsize=6.5)   # two lines: one line ran past the 2-unit cell (r4, 2026-09-25)
+ax.set_xlabel("Days after\ninduction", fontsize=6.5)   # two lines: one line ran past the 2-unit cell (2026-09-25)
 ax.set_ylabel("DP140+ cells (%)", fontsize=6.5)
 ax.set_ylim(0, 1.6)
 ax.set_yticks([0, 0.4, 0.8, 1.2, 1.6])

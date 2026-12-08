@@ -12,7 +12,7 @@ after ``figprov.apply_arial()`` or the script's own rcParams (it touches only ma
     ax.text(x, y, pfmt(3.5e-12))          # 'p=' + '$3.5\\times10^{-12}$'
     ax.text(x, y, pfmt(0.0023, prefix=""))  # '0.0023'
 
-Author decision 2026-09-25 (figure to-do #18): every panel that prints a p value uses this.
+Author decision 2026-09-25: every panel that prints a p value uses this.
 """
 import math
 

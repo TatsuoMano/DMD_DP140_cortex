@@ -1,0 +1,96 @@
+Software versions of the organoid reanalysis without 28126_D84 (03_development_organoids/organoid_regional_reanalysis/)
+
+Read on the Linux analysis server (ncnp-linux) on 2026-12-08, after the runs, without writing any file: Python package versions
+with importlib.metadata, the R session with Rscript -e. These are the versions installed on that day. The Python environments
+are those named by the paths in the run logs (composition, summarize and d84 logs: the conda environment; projection log: the
+venv below, whose Census client is installed only there). The R logs do not name the interpreter; the server has one R
+installation (/usr/bin/Rscript). The joint processing and d84_regional_check.py ran on 2026-12-07, the other steps on 2026-12-08.
+
+Python 3.11.16, conda environment "pdpd1"
+  used by joint_six_runs/composition.py, joint_six_runs/summarize.py and d84_regional_check.py
+  scanpy 1.11.5
+  anndata 0.12.19
+  leidenalg 0.12.0
+  igraph (python-igraph) 1.0.0
+  numpy 2.4.6
+  pandas 2.3.3
+  scipy 1.17.1
+  matplotlib 3.11.1 (figure of summarize.py only)
+
+Python 3.11.16, a virtual environment ("venv_census") made from the Python of "pdpd1" with --system-site-packages
+  used by project_to_braun.py; the venv adds the CELLxGENE Census client and scikit-misc (seurat_v3 HVG selection), the other
+  packages are those of "pdpd1"
+  cellxgene-census 1.18.0 (venv)
+  tiledbsoma 2.3.0 (venv)
+  scikit-misc 0.5.3 (venv)
+  scanpy 1.11.5
+  anndata 0.12.19
+  scikit-learn 1.9.0
+  numpy 2.4.6
+  pandas 2.3.3
+  scipy 1.17.1
+  Census data: release 2025-11-08 (the log of the run records that "stable" resolved to it; the script now pins it)
+
+R, used by rerun_noD84_step1.R and rerun_noD84_step2.R
+  sessionInfo() with library(Seurat) and library(dplyr) loaded:
+
+R version 4.3.2 (2023-10-31)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Ubuntu 22.04.3 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.10.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.10.0
+
+locale:
+ [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=ja_JP.UTF-8        LC_COLLATE=en_US.UTF-8    
+ [5] LC_MONETARY=ja_JP.UTF-8    LC_MESSAGES=en_US.UTF-8   
+ [7] LC_PAPER=ja_JP.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=ja_JP.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Asia/Tokyo
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] dplyr_1.2.0        SeuratObject_4.1.3 Seurat_4.3.0.1    
+
+loaded via a namespace (and not attached):
+  [1] deldir_2.0-4           pbapply_1.7-2          gridExtra_2.3         
+  [4] rlang_1.1.7            magrittr_2.0.4         RcppAnnoy_0.0.22      
+  [7] otel_0.2.0             matrixStats_1.5.0      ggridges_0.5.6        
+ [10] compiler_4.3.2         spatstat.geom_3.4-1    png_0.1-8             
+ [13] vctrs_0.7.2            reshape2_1.4.5         stringr_1.6.0         
+ [16] pkgconfig_2.0.3        fastmap_1.2.0          promises_1.5.0        
+ [19] purrr_1.0.4            jsonlite_2.0.0         goftest_1.2-3         
+ [22] later_1.4.8            spatstat.utils_3.1-4   irlba_2.3.5.1         
+ [25] parallel_4.3.2         cluster_2.1.8.1        R6_2.6.1              
+ [28] ica_1.0-3              stringi_1.8.7          RColorBrewer_1.1-3    
+ [31] spatstat.data_3.1-6    reticulate_1.42.0      parallelly_1.45.0     
+ [34] spatstat.univar_3.1-3  lmtest_0.9-40          scattermore_1.2       
+ [37] Rcpp_1.1.1             tensor_1.5.1           future.apply_1.20.0   
+ [40] zoo_1.8-14             sctransform_0.4.2      httpuv_1.6.17         
+ [43] Matrix_1.6-0           splines_4.3.2          igraph_2.1.4          
+ [46] tidyselect_1.2.1       dichromat_2.0-0.1      abind_1.4-8           
+ [49] codetools_0.2-20       spatstat.random_3.4-1  miniUI_0.1.2          
+ [52] spatstat.explore_3.4-3 listenv_0.9.1          lattice_0.22-7        
+ [55] tibble_3.3.1           plyr_1.8.9             shiny_1.13.0          
+ [58] S7_0.2.1               ROCR_1.0-11            Rtsne_0.17            
+ [61] future_1.58.0          survival_3.8-3         polyclip_1.10-7       
+ [64] fitdistrplus_1.2-4     pillar_1.11.1          KernSmooth_2.23-26    
+ [67] plotly_4.11.0          generics_0.1.4         sp_2.2-0              
+ [70] ggplot2_4.0.2          scales_1.4.0           globals_0.18.0        
+ [73] xtable_1.8-8           glue_1.8.0             lazyeval_0.2.2        
+ [76] tools_4.3.2            data.table_1.18.2.1    RANN_2.6.2            
+ [79] leiden_0.4.3.1         cowplot_1.2.0          grid_4.3.2            
+ [82] tidyr_1.3.1            colorspace_2.1-2       nlme_3.1-168          
+ [85] patchwork_1.3.1        cli_3.6.5              spatstat.sparse_3.1-0 
+ [88] viridisLite_0.4.3      uwot_0.2.3             gtable_0.3.6          
+ [91] digest_0.6.39          progressr_0.15.1       ggrepel_0.9.6         
+ [94] htmlwidgets_1.6.4      farver_2.1.2           htmltools_0.5.9       
+ [97] lifecycle_1.0.5        httr_1.4.7             mime_0.13             
+[100] MASS_7.3-60           

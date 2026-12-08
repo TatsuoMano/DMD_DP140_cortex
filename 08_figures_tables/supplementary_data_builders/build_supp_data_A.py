@@ -3,7 +3,8 @@
 
 Every value in the workbooks is read or computed here from the primary analysis outputs under
 Analysis/ (paths in the SOURCES dictionary below and in the manifest). Nothing is typed by hand
-except (i) the category-to-cluster map of the organoid broad categories, (ii) the functional groups
+except (i) the names of the six organoids of the source study and their use in the analysis (Supplementary Data 2,
+Regional check; checked against a summary document of the reanalysis, not included), (ii) the functional groups
 of Supplementary Data 5, which are parsed from the author's sentence in Doc/manuscript.md, and
 (iii) the README text. Values that appear in the manuscript are checked with assert against the
 candidate manuscript (candidate/manuscript_nc_trial_v2.md), the current manuscript (Doc/manuscript.md),
@@ -38,13 +39,14 @@ os.makedirs(OUTDIR, exist_ok=True)
 def _norm(s):
     return re.sub(r"\s+", " ", s)
 DOCS = {
-    "ms": f"{RB}/candidate/manuscript_nc_trial_v2.md",
+    "ms": f"{RB}/candidate/_archive_v1-v3/manuscript_nc_trial_v2.md",   # moved from candidate/ (archive)
     "doc": f"{ROOT}/Manuscript/Doc/manuscript.md",
     "spec": f"{RB}/gen/gen2_supp_package.md",
     "actions": f"{RB}/v3/actions.md",
     "G1": f"{RB}/lookup/found_G1.md", "G2": f"{RB}/lookup/found_G2.md", "G3": f"{RB}/lookup/found_G3.md",
-    "ms3": f"{RB}/candidate/manuscript_nc_trial_v3.md",      # third trial version (handoff of 2026-09-29)
+    "ms3": f"{RB}/candidate/_archive_v1-v3/manuscript_nc_trial_v3.md",      # third trial version (handoff of 2026-09-29; archive)
     "fda": f"{RB}/v3/data_requests.md",                     # handoff list (items 7, 8, 15, 16, 22, 23, D)
+    "facts": f"{ROOT}/Analysis/2026-12-07_organoid_D84_regional/organoid_reanalysis_summary.md",   # a summary document of the reanalysis (not included); organoid re-run without 28126_D84 (2026-12-08)
 }
 TEXT = {k: _norm(open(v, encoding="utf-8").read()) for k, v in DOCS.items()}
 CHECKS = {n: [] for n in range(1, 7)}
@@ -528,206 +530,379 @@ manifest_entry(1, title1, sm1, [
     "README definitions of the call sets and cell-type labels follow the Methods of the candidate manuscript."])
 
 # ==============================================================================================
-# Supplementary Data 2: cerebral organoid DP140 and HTR2C by cluster and stage
+# Supplementary Data 2: cerebral organoid DP140 and HTR2C by cluster and stage, with the regional check
+# Rebuilt on 2026-12-08 without 28126_D84 (excluded as non-telencephalic, 2026-12-08). The values
+# come from the re-run of the analysis on the three remaining runs (Analysis/2026-12-07_organoid_D84_regional/
+# F2_noD84) and are checked against a summary document of the reanalysis (not included) and against the
+# independent tables written by the same re-run. The tables of the four-run analysis are left in place.
 # ==============================================================================================
-S2 = dict(cells=f"{FA}/L_panel_data/data/organoid_umap_coords.csv",
-          htr=f"{RB}/lookup/scripts/out/L9_htr2c_by_cluster_stage.tsv",
-          htr_script=f"{RB}/lookup/scripts/L9_organoid_htr2c_by_cluster_stage.R",
-          label_time=f"{A}/2026-04-27_results_inventory/F2_organoid_annotation/F2_celltype_DP140_by_time.csv")
+NOD = f"{A}/2026-12-07_organoid_D84_regional"
+F2N = f"{NOD}/F2_noD84"
+YC = os.environ["ORGANOID_JOINT_ROOT"] + "/results"   # joint processing of the six runs (03_development_organoids/organoid_regional_reanalysis/joint_six_runs/)
+S2 = dict(cells=f"{F2N}/organoid_umap_coords.csv",
+          cells_4runs=f"{FA}/L_panel_data/data/organoid_umap_coords.csv",
+          anno=f"{F2N}/F2_final_annotation.csv",
+          review=f"{F2N}/F2_noD84_cluster_review.csv",
+          htr=f"{F2N}/L9_htr2c_by_cluster_stage.tsv",
+          htr_script=f"{NOD}/scripts/rerun_noD84_step2.R",
+          step1_script=f"{NOD}/scripts/rerun_noD84_step1.R",
+          label_time=f"{F2N}/F2_celltype_DP140_by_time.csv",
+          by_time=f"{F2N}/F2_DP140_by_timepoint.csv",
+          fisher=f"{F2N}/F2_fisher_newbornN_deepPN.csv",
+          cat_counts=f"{F2N}/F2_category_counts.csv",
+          stage_det=f"{NOD}/results/stage_marker_detection.tsv",
+          region_det=f"{YC}/region_marker_detection_by_sample.tsv",
+          qc=f"{YC}/qc_summary.tsv",
+          proj_cells=f"{NOD}/results/projection/query_cells_projection.tsv.gz",
+          proj_frac=f"{NOD}/results/projection/A_region_by_sample.tsv",
+          proj_genes=f"{NOD}/results/projection/genes_used.tsv",
+          proj_log=f"{NOD}/logs/projection.log",
+          proj_script=f"{NOD}/scripts/project_to_braun.py")
+FACTS_CELLS = "21792_D89（2,321）、19101_D137（4,383）、21792_D145（6,588）の 13,292"
+FACTS_FISHER = ("D137 16/479（3.3%）対 20/3,904（0.51%）OR 6.71（3.22–13.73）p=2.96×10⁻⁷", "D145 15/767（2.0%）対 18/5,821（0.31%）OR 6.43（3.00–13.57）p=1.17×10⁻⁶",
+                "合算 31/1,246 対 38/9,725 OR 6.50（3.90–10.77）p=1.96×10⁻¹²", "前脳に投影された細胞だけ OR 6.09（3.54–10.53）")
+
 org = pd.read_csv(S2["cells"])
-assert len(org) == 22310
+chk(2, "cells of the analysis", len(org), 13292, FACTS_CELLS, src="facts")
 org["pos"] = org.DP140_label.eq("DP140+"); org["iso"] = org.days.ne(89)
-assert not org.loc[~org.iso, "pos"].any()
-STAGE = {84: "D84", 89: "D89", 137: "D137", 145: "D145"}
+assert set(org.days) == {89, 137, 145} and not org.loc[~org.iso, "pos"].any()
+STAGE = {89: "D89", 137: "D137", 145: "D145"}
+RUN_OF = {89: "21792_D89", 137: "19101_D137", 145: "21792_D145"}
+assert org.groupby("days")["sample"].nunique().eq(1).all()
+for dday, n in [(89, 2321), (137, 4383), (145, 6588)]:
+    chk(2, f"cells {RUN_OF[dday]}", int((org.days == dday).sum()), n, FACTS_CELLS, src="facts")
+chk(2, "cells with isoform data", int(org.iso.sum()), 10971, "Iso-Seq のある細胞は D137＋D145 の 10,971", src="facts")
 lab = org.groupby("seurat_clusters").celltype.unique()
 assert all(len(v) == 1 for v in lab); lab = lab.map(lambda v: v[0])
-# broad categories: cluster sums (grouping of Supplementary Note 2 of the current manuscript, lookup L9)
-CATS = [("Radial glia", [7, 11, 14]), ("Outer radial glia", [9, 12]), ("Cycling radial glia", [16]),
-        ("Newborn neurons, including a deep-layer-projection-neuron-biased subset", [1, 2, 8]),
-        ("Immature deep-layer projection neurons", [0]), ("Mature deep-layer projection neurons", [4, 5, 6]),
-        ("Inhibitory neurons", [13]), ("Cajal–Retzius cells", [10]), ("Choroid plexus", [15])]
+CL = sorted(lab.index)
+chk(2, "Seurat clusters", len(CL), 19, "19 クラスタ、18 の細胞型", src="facts")
+chk(2, "cell types", int(org.celltype.nunique()), 18, "19 クラスタ、18 の細胞型", src="facts")
+assert CL == list(range(19))
+# the analysis keeps every cell of the three runs of the four-run object and their DP140 calls (same barcodes, same calls)
+o4 = pd.read_csv(S2["cells_4runs"])
+chk(2, "28126_D84 cells excluded", int((o4.days == 84).sum()), 9018, "28126_D84（SRR23933209、9,018 細胞）", src="facts")
+_k = lambda d: set(zip(d.days, d.barcode.str.replace(r"_\d+$", "", regex=True), d.DP140_label))
+assert _k(o4[o4.days != 84]) == _k(org), "cells or DP140 calls differ from the four-run object at D89, D137, D145"
+# annotation table of the re-run: labels, categories and counts per cluster
+an = pd.read_csv(S2["anno"]).set_index("cluster")
+assert list(an.index) == CL and all(an.final_label[c] == lab[c] for c in CL)
+cc = org.groupby("seurat_clusters").agg(n=("barcode", "size"), k=("pos", "sum"))
+assert (cc.n == an.n).all() and (cc.k == an.n_DP140).all()
+for dday in (89, 137, 145):
+    assert (org[org.days == dday].groupby("seurat_clusters").size().reindex(CL, fill_value=0) == an[f"n_D{dday}"]).all()
+assert all(org[org.seurat_clusters == c].cell_category.eq(an.category[c]).all() for c in CL)
+
+# ---- sheet: Cells per category (categories of the annotation table, in the order of their lowest cluster)
+CATS = []
+for c in CL:
+    if an.category[c] not in [k for k, _ in CATS]:
+        CATS.append((an.category[c], [x for x in CL if an.category[x] == an.category[c]]))
 catrows = []
-for nm, cl in CATS + [("Nine categories together", sum([c for _, c in CATS], [])), ("Mixed cluster", [3]), ("Vascular cluster", [17]),
-                      ("Mixed and vascular clusters together", [3, 17]), ("All cells", list(range(18)))]:
+for nm, cl in CATS + [("All cells", CL)]:
     m = org.seurat_clusters.isin(cl)
-    catrows.append({"Broad category": nm, "Seurat clusters": ", ".join(str(c) for c in sorted(cl)) if len(cl) < 18 else "0–17",
-                    "Cell types": "; ".join(sorted(set(lab[c] for c in cl))) if len(cl) < 10 else "",
-                    "Cells, all four runs (n)": int(m.sum()), "Cells with isoform data (n)": int((m & org.iso).sum()),
+    catrows.append({"Broad category": nm, "Seurat clusters": ", ".join(str(c) for c in cl) if len(cl) < len(CL) else f"0–{CL[-1]}",
+                    "Cell types": "; ".join(sorted(set(lab[c] for c in cl), key=str.lower)) if len(cl) < len(CL) else "",
+                    "Cells, all three runs (n)": int(m.sum()), "Cells with isoform data (n)": int((m & org.iso).sum()),
                     "DP140+ cells (n)": int((m & org.pos).sum())})
 C2a = pd.DataFrame(catrows)
+ccn = pd.read_csv(S2["cat_counts"])       # cell_category x final_celltype counts written by the re-run
+assert int(ccn.n_cells.sum()) == len(org)
+for nm, cl in CATS:
+    assert int(ccn[ccn.cell_category == nm].n_cells.sum()) == int(C2a.set_index("Broad category").loc[nm, "Cells, all three runs (n)"]), nm
 cg = C2a.set_index("Broad category")
-for nm, v in [("Radial glia", 3154), ("Outer radial glia", 1959), ("Cycling radial glia", 614), ("Newborn neurons, including a deep-layer-projection-neuron-biased subset", 5155),
-              ("Immature deep-layer projection neurons", 2185), ("Mature deep-layer projection neurons", 4506), ("Inhibitory neurons", 900),
-              ("Cajal–Retzius cells", 974), ("Choroid plexus", 688)]:
-    chk(2, f"category {nm}", int(cg.loc[nm, "Cells, all four runs (n)"]), v,
-        "RG (n=3,154), oRG (1,959), cycling RG (614), newborn neurons including a deep-PN-biased subset (5,155), immature deep-PN (2,185), mature deep-PN (4,506), inhibitory neurons (900), Cajal-Retzius (974), and choroid plexus (688)", src="doc")
-chk(2, "nine categories", int(cg.loc["Nine categories together", "Cells, all four runs (n)"]), 20135, "Together they accounted for 20,135 of 22,310 cells", src="doc")
-chk(2, "mixed cluster", int(cg.loc["Mixed cluster", "Cells, all four runs (n)"]), 1734, "a mixed cluster (Seurat cluster 3, 1,734 cells)", src="doc")
-chk(2, "vascular cluster", int(cg.loc["Vascular cluster", "Cells, all four runs (n)"]), 441, "a vascular cluster (cluster 17, 441 cells)", src="doc")
-chk(2, "mixed+vascular with isoform data", int(cg.loc["Mixed and vascular clusters together", "Cells with isoform data (n)"]), 2089, "(2,089 of them in the three Iso-Seq-profiled runs, 8 with a DP140 call)", src="doc")
-chk(2, "mixed+vascular DP140+", int(cg.loc["Mixed and vascular clusters together", "DP140+ cells (n)"]), 8, "(2,089 of them in the three Iso-Seq-profiled runs, 8 with a DP140 call)", src="doc")
-chk(2, "all cells with isoform data", int(cg.loc["All cells", "Cells with isoform data (n)"]), 19989, "0.4% of the cells with isoform data (86 of 19,989)")
-chk(2, "all DP140+", int(cg.loc["All cells", "DP140+ cells (n)"]), 86, "0.4% of the cells with isoform data (86 of 19,989)")
+chk(2, "all cells with isoform data", int(cg.loc["All cells", "Cells with isoform data (n)"]), 10971, "Dp140 陽性: 69/10,971（0.63%）", src="facts")
+chk(2, "all DP140+", int(cg.loc["All cells", "DP140+ cells (n)"]), 69, "Dp140 陽性: 69/10,971（0.63%）", src="facts")
+chk(2, "DP140+ rate, all cells with isoform data", 100 * 69 / int(cg.loc["All cells", "Cells with isoform data (n)"]), 0.63, "Dp140 陽性: 69/10,971（0.63%）", src="facts", dec=2)
 
-# DP140 by cluster and stage
+# ---- sheet: DP140 by cluster and stage
 drows = []
 def dprow(rowtype, cl, clname, stage, m):
     n = int(m.sum()); ni = int((m & org.iso).sum()); k = int((m & org.pos).sum())
     no_iso = (ni == 0)
+    note = "" if not no_iso else ("No cell of the cluster at this stage" if n == 0 else "No isoform measurement at D89 (21792_D89 run)")
     drows.append({"Row type": rowtype, "Seurat cluster": cl, "Cell type": clname, "Stage": stage, "Cells (n)": n,
                   "Cells with isoform data (n)": ni, "DP140+ cells (n)": (np.nan if no_iso else k),
-                  "DP140+ (% of cells with isoform data)": (np.nan if no_iso else 100 * k / ni),
-                  "Note": "No isoform measurement at D89 (21792_D89 run)" if no_iso else ""})
-for cl in range(18):
-    for dday in [84, 89, 137, 145]:
+                  "DP140+ (% of cells with isoform data)": (np.nan if no_iso else 100 * k / ni), "Note": note})
+for cl in CL:
+    for dday in (89, 137, 145):
         dprow("Cluster × stage", cl, lab[cl], STAGE[dday], (org.seurat_clusters == cl) & (org.days == dday))
-    dprow("Cluster, profiled stages pooled", cl, lab[cl], "D84, D137, D145", (org.seurat_clusters == cl) & org.iso)
-for dday in [84, 89, 137, 145]:
+    dprow("Cluster, profiled stages pooled", cl, lab[cl], "D137, D145", (org.seurat_clusters == cl) & org.iso)
+for dday in (89, 137, 145):
     dprow("All clusters × stage", np.nan, "All cells", STAGE[dday], org.days == dday)
-dprow("All clusters, profiled stages pooled", np.nan, "All cells", "D84, D137, D145", org.iso)
+dprow("All clusters, profiled stages pooled", np.nan, "All cells", "D137, D145", org.iso)
 D2 = pd.DataFrame(drows)
 g = lambda rt, cl, st: D2[(D2["Row type"] == rt) & ((D2["Seurat cluster"] == cl) if cl is not None else D2["Seurat cluster"].isna()) & (D2.Stage == st)].iloc[0]
-for st, k, n, snip in [("D84", 17, 9018, "in 17 of 9,018 cells at D84"), ("D137", 36, 4383, "36 of 4,383 at D137"), ("D145", 33, 6588, "33 of 6,588 at D145")]:
+for st, k, n, snip in [("D137", 36, 4383, "D137 36/4,383（0.82%"), ("D145", 33, 6588, "D145 33/6,588（0.50%）")]:
     r = g("All clusters × stage", None, st)
-    chk(2, f"stage {st}", f"{int(r['DP140+ cells (n)'])}/{int(r['Cells with isoform data (n)'])}", f"{k}/{n}", snip)
-for st, k, n, snip in [("D84", 0, 621, "At D84, none of its 621 cells carried a call"), ("D137", 15, 499, "(3.0%, 15 of 499, against 0.54%"), ("D145", 16, 792, "(2.0%, 16 of 792, against 0.29%")]:
+    chk(2, f"stage {st}", f"{int(r['DP140+ cells (n)'])}/{int(r['Cells with isoform data (n)'])}", f"{k}/{n}", snip, src="facts")
+    chk(2, f"stage {st} rate", r["DP140+ (% of cells with isoform data)"], float(snip.split("（")[1].rstrip("%）")), snip, src="facts", dec=2)
+bt = pd.read_csv(S2["by_time"]).set_index("days")
+for dday in (137, 145):
+    r = g("All clusters × stage", None, STAGE[dday])
+    assert (int(r["Cells with isoform data (n)"]), int(r["DP140+ cells (n)"])) == (int(bt.n_isoform[dday]), int(bt.n_DP140[dday]))
+assert int(bt.n_isoform[89]) == 0 and int(bt.n[89]) == 2321
+for st, k, n, snip in [("D137", 16, 479, FACTS_FISHER[0]), ("D145", 15, 767, FACTS_FISHER[1])]:
     r = g("Cluster × stage", 1, st)
-    chk(2, f"cluster 1 {st}", f"{int(r['DP140+ cells (n)'])}/{int(r['Cells with isoform data (n)'])}", f"{k}/{n}", snip)
-chk(2, "cluster 1 cells", int(D2[(D2["Seurat cluster"] == 1) & (D2["Row type"] == "Cluster × stage")]["Cells (n)"].sum()), 2128, "(Seurat cluster 1, n=2,128)")
-r = g("Cluster, profiled stages pooled", 4, "D84, D137, D145")
-chk(2, "cluster 4 pooled", f"{int(r['DP140+ cells (n)'])} of {int(r['Cells with isoform data (n)']):,}", "3 of 1,594", "3 of 1,594 cells with isoform data carried a DP140 call (0.19%")
-chk(2, "cluster 4 cells", int(D2[(D2["Seurat cluster"] == 4) & (D2["Row type"] == "Cluster × stage")]["Cells (n)"].sum()), 1642, "DeepPN_L6_mature (Seurat cluster 4) contained 1,642 cells", src="doc")
+    chk(2, f"cluster 1 {st}", f"{int(r['DP140+ cells (n)'])}/{int(r['Cells with isoform data (n)'])}", f"{k}/{n}", snip, src="facts")
+c1n = {STAGE[d]: int(g("Cluster × stage", 1, STAGE[d])["Cells (n)"]) for d in (89, 137, 145)}
+chk(2, "cluster 1 cells", sum(c1n.values()), 1429, "n=1,429（D89 183、D137 479、D145 767）", src="facts")
+chk(2, "cluster 1 cells per stage", f"{c1n['D89']} {c1n['D137']} {c1n['D145']}", "183 479 767", "n=1,429（D89 183、D137 479、D145 767）", src="facts")
+chk(2, "cluster 1 label", lab[1], "NewbornN_DeepPN", "NewbornN_DeepPN（Seurat cluster 1）", src="facts")
+r = g("Cluster, profiled stages pooled", 15, "D137, D145")
+chk(2, "cluster 15 pooled", f"{int(r['DP140+ cells (n)'])} of {int(r['Cells with isoform data (n)'])}", "0 of 163", "Iso-Seq のある 163 細胞に陽性 0", src="facts")
+chk(2, "cluster 15 cells", int(an.n[15]), 191, "PurkinjeLike_nonTel（cluster 15、191 細胞", src="facts")
+chk(2, "cluster 15 label", lab[15], "PurkinjeLike_nonTel", "PurkinjeLike_nonTel（cluster 15、191 細胞", src="facts")
+chk(2, "cluster 7 cells", int(an.n[7]), 748, "Mixed_nonTel（cluster 7、748 細胞）", src="facts")
+pooled = D2[D2["Row type"] == "Cluster, profiled stages pooled"]
+chk(2, "clusters with a DP140+ cell", int((pooled["DP140+ cells (n)"] > 0).sum()), 13, "陽性細胞があるのは 13 クラスタ", src="facts")
+EMPTY = [(int(r["Seurat cluster"]), r.Stage) for _, r in D2[(D2["Row type"] == "Cluster × stage") & (D2["Cells (n)"] == 0)].iterrows()]
 
-# cluster 1 against other cells at each profiled stage (Figure 2F)
+# ---- sheet: Cluster 1 vs other cells (Figure 2F; pooled and forebrain-projected rows as sensitivity rows)
 frows = []
-for dday in [84, 137, 145]:
-    x = org[org.days == dday]; c1 = x.seurat_clusters.eq(1)
+SUBSETS = [("D137", org.days == 137), ("D145", org.days == 145), ("D137 and D145 pooled", org.iso),
+           ("D137 and D145 pooled, cells projected to the forebrain", org.iso & org.anterior.astype(bool))]
+for nm, msk in SUBSETS:
+    x = org[msk]; c1 = x.seurat_clusters.eq(1)
     a = int((c1 & x.pos).sum()); n1 = int(c1.sum()); c = int((~c1 & x.pos).sum()); n2 = int((~c1).sum())
     t = np.array([[a, n1 - a], [c, n2 - c]])
     orr_s, p = stats.fisher_exact(t, alternative="two-sided")
     cr = odds_ratio(t, kind="conditional"); ci = cr.confidence_interval(0.95)
-    frows.append({"Stage": STAGE[dday], "NewbornN_DeepPN cells (n)": n1, "NewbornN_DeepPN DP140+ (n)": a, "NewbornN_DeepPN DP140+ (%)": 100 * a / n1,
+    frows.append({"Stage or subset": nm, "NewbornN_DeepPN cells (n)": n1, "NewbornN_DeepPN DP140+ (n)": a, "NewbornN_DeepPN DP140+ (%)": 100 * a / n1,
                   "Other cells (n)": n2, "Other cells DP140+ (n)": c, "Other cells DP140+ (%)": 100 * c / n2,
                   "Odds ratio (sample, ad/bc)": orr_s, "Odds ratio (conditional maximum likelihood)": cr.statistic,
                   "Exact 95% CI lower (conditional)": ci.low, "Exact 95% CI upper (conditional)": ci.high, "Fisher exact two-sided p": p})
-F2 = pd.DataFrame(frows).set_index("Stage", drop=False)
-chk(2, "D137 others", f"{int(F2.loc['D137','Other cells DP140+ (n)'])}/{int(F2.loc['D137','Other cells (n)']):,}", "21/3,884", "0.54% (21/3,884; OR 5.7, 95% CI 2.7–11.7, p=3.2×10⁻⁶)")
-chk(2, "D137 OR", F2.loc["D137", "Odds ratio (sample, ad/bc)"], 5.7, "time-matched Fisher odds ratio 5.7, p=3.2×10⁻⁶", dec=1)
-chk(2, "D137 CI", f"{F2.loc['D137','Exact 95% CI lower (conditional)']:.1f}-{F2.loc['D137','Exact 95% CI upper (conditional)']:.1f}", "2.7-11.7", "OR 5.7, 95% CI 2.7–11.7")
-chk(2, "D137 p", F2.loc["D137", "Fisher exact two-sided p"], 3.2e-6, "time-matched Fisher odds ratio 5.7, p=3.2×10⁻⁶", sig=2)
-chk(2, "D137 others rate", F2.loc["D137", "Other cells DP140+ (%)"], 0.54, "(3.0%, 15 of 499, against 0.54%", dec=2)
-chk(2, "D145 others", f"{int(F2.loc['D145','Other cells DP140+ (n)'])}/{int(F2.loc['D145','Other cells (n)']):,}", "17/5,796", "0.29% (17/5,796; OR 7.0, 95% CI 3.3–14.8, p=2.6×10⁻⁷)")
-chk(2, "D145 OR", F2.loc["D145", "Odds ratio (sample, ad/bc)"], 7.0, "odds ratio 7.0, p=2.6×10⁻⁷", dec=1)
-chk(2, "D145 CI", f"{F2.loc['D145','Exact 95% CI lower (conditional)']:.1f}-{F2.loc['D145','Exact 95% CI upper (conditional)']:.1f}", "3.3-14.8", "OR 7.0, 95% CI 3.3–14.8")
-chk(2, "D145 p", F2.loc["D145", "Fisher exact two-sided p"], 2.6e-7, "odds ratio 7.0, p=2.6×10⁻⁷", sig=2)
-chk(2, "D145 others rate", F2.loc["D145", "Other cells DP140+ (%)"], 0.29, "(2.0%, 16 of 792, against 0.29%", dec=2)
-chk(2, "D84 others", f"{int(F2.loc['D84','Other cells DP140+ (n)'])}/{int(F2.loc['D84','Other cells (n)']):,}", "17/8,397", "against 0.20% (17/8,397; p=0.63)")
-chk(2, "D84 p", F2.loc["D84", "Fisher exact two-sided p"], 0.63, "against 0.20% of other cells (p=0.63; Figure 2F)", sig=2)
+F2 = pd.DataFrame(frows).set_index("Stage or subset", drop=False)
+# the re-run's own Fisher table (R fisher.test) and the facts file
+fr = pd.read_csv(S2["fisher"])
+fr.index = ["D137", "D145", "D137 and D145 pooled", "D137 and D145 pooled, cells projected to the forebrain"]
+for nm in fr.index:
+    assert (int(F2.loc[nm, "NewbornN_DeepPN DP140+ (n)"]), int(F2.loc[nm, "NewbornN_DeepPN cells (n)"]), int(F2.loc[nm, "Other cells DP140+ (n)"]), int(F2.loc[nm, "Other cells (n)"])) == \
+           (int(fr.nb_pos[nm]), int(fr.nb_n[nm]), int(fr.rest_pos[nm]), int(fr.rest_n[nm])), nm
+    assert abs(F2.loc[nm, "Odds ratio (conditional maximum likelihood)"] - fr.OR[nm]) <= 0.005 + 1e-9, nm
+    assert abs(F2.loc[nm, "Exact 95% CI lower (conditional)"] - fr.CI_low[nm]) <= 0.01 and abs(F2.loc[nm, "Exact 95% CI upper (conditional)"] - fr.CI_high[nm]) <= 0.01, nm
+    assert float(f"{F2.loc[nm, 'Fisher exact two-sided p']:.3g}") == float(fr.p[nm]), nm
+for nm, snip, (k1, n1, k2, n2, r1, r2, o, lo, hi, p) in [
+        ("D137", FACTS_FISHER[0], ("16", "479", "20", "3,904", 3.3, 0.51, 6.71, 3.22, 13.73, 2.96e-7)),
+        ("D145", FACTS_FISHER[1], ("15", "767", "18", "5,821", 2.0, 0.31, 6.43, 3.00, 13.57, 1.17e-6))]:
+    chk(2, f"{nm} counts", f"{int(F2.loc[nm, 'NewbornN_DeepPN DP140+ (n)'])}/{int(F2.loc[nm, 'NewbornN_DeepPN cells (n)'])} {int(F2.loc[nm, 'Other cells DP140+ (n)'])}/{int(F2.loc[nm, 'Other cells (n)']):,}", f"{k1}/{n1} {k2}/{n2}", snip, src="facts")
+    chk(2, f"{nm} NewbornN_DeepPN rate", F2.loc[nm, "NewbornN_DeepPN DP140+ (%)"], r1, snip, src="facts", dec=1)
+    chk(2, f"{nm} other rate", F2.loc[nm, "Other cells DP140+ (%)"], r2, snip, src="facts", dec=2)
+    chk(2, f"{nm} OR (conditional)", F2.loc[nm, "Odds ratio (conditional maximum likelihood)"], o, snip, src="facts", dec=2)
+    chk(2, f"{nm} CI", f"{F2.loc[nm, 'Exact 95% CI lower (conditional)']:.2f}-{F2.loc[nm, 'Exact 95% CI upper (conditional)']:.2f}", f"{lo:.2f}-{hi:.2f}", snip, src="facts")
+    chk(2, f"{nm} p", F2.loc[nm, "Fisher exact two-sided p"], p, snip, src="facts", sig=3)
+nm = "D137 and D145 pooled"
+chk(2, "pooled counts", f"{int(F2.loc[nm, 'NewbornN_DeepPN DP140+ (n)'])}/{int(F2.loc[nm, 'NewbornN_DeepPN cells (n)']):,} {int(F2.loc[nm, 'Other cells DP140+ (n)'])}/{int(F2.loc[nm, 'Other cells (n)']):,}", "31/1,246 38/9,725", FACTS_FISHER[2], src="facts")
+chk(2, "pooled OR", F2.loc[nm, "Odds ratio (conditional maximum likelihood)"], 6.50, FACTS_FISHER[2], src="facts", dec=2)
+chk(2, "pooled CI lower", F2.loc[nm, "Exact 95% CI lower (conditional)"], 3.90, FACTS_FISHER[2], src="facts", dec=2)
+# upper limit: scipy 10.78, R fisher.test 10.77 (R root-finding tolerance; a root at xtol 1e-14 gives 10.776); see DISCREPANCIES
+chk(2, "pooled CI upper (to 0.1)", F2.loc[nm, "Exact 95% CI upper (conditional)"], 10.8, FACTS_FISHER[2], src="facts", dec=1)
+chk(2, "pooled p", F2.loc[nm, "Fisher exact two-sided p"], 1.96e-12, FACTS_FISHER[2], src="facts", sig=3)
+nm = "D137 and D145 pooled, cells projected to the forebrain"
+chk(2, "forebrain-projected OR", F2.loc[nm, "Odds ratio (conditional maximum likelihood)"], 6.09, FACTS_FISHER[3], src="facts", dec=2)
+chk(2, "forebrain-projected CI lower", F2.loc[nm, "Exact 95% CI lower (conditional)"], 3.54, FACTS_FISHER[3], src="facts", dec=2)
+# upper limit: scipy 10.52, R fisher.test 10.53 (R root-finding tolerance; a root at xtol 1e-14 gives 10.523); see DISCREPANCIES
+chk(2, "forebrain-projected CI upper (to 0.1)", F2.loc[nm, "Exact 95% CI upper (conditional)"], 10.5, FACTS_FISHER[3], src="facts", dec=1)
 F2 = F2.reset_index(drop=True)
-F2.loc[F2["Odds ratio (sample, ad/bc)"] == 0, ["Exact 95% CI lower (conditional)"]] = 0.0
 
-# HTR2C by cluster and stage (server recount of combined_seurat_FINAL.rds, RNA counts >= 1)
+# ---- sheet: HTR2C by cluster and stage (RNA counts >= 1 in the re-run object)
 ht = pd.read_csv(S2["htr"], sep="\t")
-assert len(ht) == 72 and (ht.n_HTR2C_fetch == ht.n_HTR2C_rna).all()
+assert (ht.n_HTR2C_fetch == ht.n_HTR2C_rna).all()
 cnt = org.groupby(["seurat_clusters", "days"]).size()
-assert all(cnt[(r.seurat_clusters, r.days)] == r.n_cells for r in ht.itertuples())
+assert len(ht) == len(cnt) and all(cnt[(r.seurat_clusters, r.days)] == r.n_cells for r in ht.itertuples())
 assert all(lab[r.seurat_clusters] == r.final_celltype for r in ht.itertuples())
-# the label-level recount of 2026-04 agrees (clusters 5+6 and 9+12 are one label each)
+assert all(int(((org.seurat_clusters == r.seurat_clusters) & (org.days == r.days) & org.pos).sum()) == r.n_DP140 for r in ht.itertuples())
+# the label-level table of the re-run agrees (clusters 12 and 8 are one label, outerRG; cluster 17 is RELN_nonTel and 18 is CajalRetzius)
 lt = pd.read_csv(S2["label_time"])
-agg = ht.groupby(["final_celltype", "days"]).agg(n=("n_cells", "sum"), h=("n_HTR2C_rna", "sum")).reset_index()
+agg = ht.groupby(["final_celltype", "days"]).agg(n=("n_cells", "sum"), h=("n_HTR2C_rna", "sum"), k=("n_DP140", "sum")).reset_index()
 mm = agg.merge(lt, on=["final_celltype", "days"])
-assert len(mm) == 64 and (mm.n_x == mm.n_y).all() and (mm.h == mm.n_HTR2C).all()
+assert len(mm) == len(agg) == len(lt) and (mm.n_x == mm.n_y).all() and (mm.h == mm.n_HTR2C).all() and (mm.k == mm.n_DP140).all()
 hrows = []
 for r in ht.sort_values(["seurat_clusters", "days"]).itertuples():
     hrows.append({"Row type": "Cluster × stage", "Seurat cluster": r.seurat_clusters, "Cell type": r.final_celltype, "Stage": STAGE[r.days],
                   "Cells (n)": r.n_cells, "HTR2C+ cells (n)": r.n_HTR2C_rna, "HTR2C+ (%)": 100 * r.n_HTR2C_rna / r.n_cells})
-for dday in [84, 89, 137, 145]:
+for dday in (89, 137, 145):
     x = ht[ht.days == dday]
     o = x[x.seurat_clusters != 1]
     hrows.append({"Row type": "Other cells × stage", "Seurat cluster": np.nan, "Cell type": "All cells except NewbornN_DeepPN (cluster 1)", "Stage": STAGE[dday],
                   "Cells (n)": int(o.n_cells.sum()), "HTR2C+ cells (n)": int(o.n_HTR2C_rna.sum()), "HTR2C+ (%)": 100 * o.n_HTR2C_rna.sum() / o.n_cells.sum()})
-for dday in [84, 89, 137, 145]:
+for dday in (89, 137, 145):
     x = ht[ht.days == dday]
     hrows.append({"Row type": "All clusters × stage", "Seurat cluster": np.nan, "Cell type": "All cells", "Stage": STAGE[dday],
                   "Cells (n)": int(x.n_cells.sum()), "HTR2C+ cells (n)": int(x.n_HTR2C_rna.sum()), "HTR2C+ (%)": 100 * x.n_HTR2C_rna.sum() / x.n_cells.sum()})
 H2 = pd.DataFrame(hrows)
-c1 = H2[(H2["Seurat cluster"] == 1)]
-for st, v in zip(["D84", "D89", "D137", "D145"], [5.3, 4.2, 3.2, 1.8]):
-    chk(2, f"HTR2C cluster 1 {st}", c1.set_index("Stage").loc[st, "HTR2C+ (%)"], v, "*HTR2C* was detected in 5.3%, 4.2%, 3.2%, and 1.8% of NewbornN_DeepPN cells at D84, D89, D137, and D145", src="actions", dec=1)
+c1s = H2[H2["Seurat cluster"] == 1].set_index("Stage")
 oth = H2[H2["Row type"] == "Other cells × stage"].set_index("Stage")
-for st, v in zip(["D84", "D137", "D145"], [0.7, 1.3, 2.1]):
-    chk(2, f"HTR2C other cells {st}", oth.loc[st, "HTR2C+ (%)"], v, "Other organoid cells had rates of 0.7% at D84, 1.3% at D137, and 2.1% at D145", src="doc", dec=1)
-# check item 22 (data_requests.md): the comparison rates for "above the other cells at D84 and D137 but not at D145"
-c1s = c1.set_index("Stage")
-for st, k, n, v in [("D84", 59, 8397, 0.70), ("D137", 52, 3884, 1.34), ("D145", 124, 5796, 2.14)]:
-    chk(2, f"HTR2C other cells {st} counts (handoff 22)", f"{int(oth.loc[st, 'HTR2C+ cells (n)'])}/{int(oth.loc[st, 'Cells (n)']):,}", f"{k}/{n:,}",
-        "それ以外の細胞 D84 59/8,397=0.70%、D137 52/3,884=1.34%、D145 124/5,796=2.14%", src="G2")
-    chk(2, f"HTR2C other cells {st} rate (handoff 22)", oth.loc[st, "HTR2C+ (%)"], v, "それ以外の細胞 D84 59/8,397=0.70%、D137 52/3,884=1.34%、D145 124/5,796=2.14%", src="G2", dec=2)
-for st, k, n in [("D84", 33, 621), ("D89", 9, 216), ("D137", 16, 499), ("D145", 14, 792)]:
-    chk(2, f"HTR2C NewbornN_DeepPN {st} counts (handoff 22)", f"{int(c1s.loc[st, 'HTR2C+ cells (n)'])}/{int(c1s.loc[st, 'Cells (n)'])}", f"{k}/{n}",
-        "NewbornN_DeepPN は 33 of 621、9 of 216、16 of 499、14 of 792", src="fda")
-# the third version (VT-9 of verify_results.json) adds D89, where the other cells are 2.52%; all four stages are compared
-above = ", ".join(st for st in ["D84", "D89", "D137", "D145"] if c1s.loc[st, "HTR2C+ (%)"] > oth.loc[st, "HTR2C+ (%)"])
-chk(2, "NewbornN_DeepPN above the other cells at (handoff 22)", above, "D84, D89, D137", "above the other cells at D84, D89, and D137 but not at D145", src="ms3")
-# check item 8: HTR2C denominators include 21792_D89; DP140 denominators exclude it
+chk(2, "HTR2C NewbornN_DeepPN counts", " ".join(f"{int(c1s.loc[s, 'HTR2C+ cells (n)'])}/{int(c1s.loc[s, 'Cells (n)'])}" for s in ("D89", "D137", "D145")),
+    "0/183 7/479 12/767", "D89 0/183、D137 7/479（1.46%）、D145 12/767（1.56%）", src="facts")
+for st, v in (("D137", 1.46), ("D145", 1.56)):
+    chk(2, f"HTR2C NewbornN_DeepPN {st} rate", c1s.loc[st, "HTR2C+ (%)"], v, "D89 0/183、D137 7/479（1.46%）、D145 12/767（1.56%）", src="facts", dec=2)
 d89_all = int(H2[(H2["Row type"] == "All clusters × stage") & (H2.Stage == "D89")]["Cells (n)"].iloc[0])
-chk(2, "HTR2C denominator at D89 = all 21792_D89 cells (handoff 8)", d89_all, 2321,
-    "A cell is *HTR2C*+ at one or more RNA counts, and the denominator includes the cells of the D89 run.", src="ms3")
-chk(2, "21792_D89 cells (handoff 8)", int((~org.iso).sum()), 2321, "The 2,321 cells of 21792_D89 carried no isoform measurement and were excluded from every DP140 rate denominator.", src="ms3")
-chk(2, "DP140 denominator at D89 is 0 (handoff 8)", int(g("All clusters × stage", None, "D89")["Cells with isoform data (n)"]), 0,
-    "The 2,321 cells of 21792_D89 carried no isoform measurement and were excluded from every DP140 rate denominator.", src="ms3")
-assert (H2[H2["Row type"] == "Cluster × stage"].groupby("Stage")["Cells (n)"].sum().loc[["D84", "D89", "D137", "D145"]].values == [9018, 2321, 4383, 6588]).all()
-c0 = H2[H2["Seurat cluster"] == 0]["HTR2C+ (%)"]
-chk(2, "HTR2C DeepPN_immature range", f"{c0.min():.1f}-{c0.max():.1f}", "1.3-5.4", "The ranges were 1.3–5.4% in DeepPN_immature and 0.8–3.8% in DeepPN_L6", src="doc")
-l6 = ht[ht.seurat_clusters.isin([5, 6])].groupby("days").agg(n=("n_cells", "sum"), h=("n_HTR2C_rna", "sum")); l6p = 100 * l6.h / l6.n
-chk(2, "HTR2C DeepPN_L6 (clusters 5+6 pooled) range", f"{l6p.min():.1f}-{l6p.max():.1f}", "0.8-3.8", "The ranges were 1.3–5.4% in DeepPN_immature and 0.8–3.8% in DeepPN_L6", src="doc")
+chk(2, "HTR2C denominator at D89 = all 21792_D89 cells", d89_all, 2321, FACTS_CELLS, src="facts")
+assert (H2[H2["Row type"] == "Cluster × stage"].groupby("Stage")["Cells (n)"].sum().loc[["D89", "D137", "D145"]].values == [2321, 4383, 6588]).all()
 
-coldef2a = {"Broad category": "Broad cell category of the organoid cells (groups of Seurat clusters), or a total row",
-            "Seurat clusters": "Seurat clusters (resolution 0.7) that make up the category",
-            "Cell types": "Cell-type labels of those clusters (16 labels over 18 clusters; clusters 5 and 6 are both DeepPN_L6 and clusters 9 and 12 both outerRG)",
-            "Cells, all four runs (n)": "Cells of the category in the four runs (D84, D89, D137, D145)",
-            "Cells with isoform data (n)": "Cells in the three Iso-Seq-profiled runs (D84, D137, D145)",
-            "DP140+ cells (n)": "Cells carrying the source study's DP140 isoform tag"}
-coldef2b = {"Row type": "Cluster × stage; cluster with the three profiled stages pooled; all clusters × stage; or all clusters pooled",
-            "Seurat cluster": "Seurat cluster 0–17 (empty for all-cluster rows)", "Cell type": "Cell-type label of the cluster",
+# ---- sheet: Regional check (the six organoids of the source study, and the 19 clusters of the analysis)
+# organoid rows: joint processing of the six runs (strict QC) and the projection onto Braun et al. 2023
+ORGS = ["28126_D84", "28126_D154", "19101_D81", "19101_D137", "21792_D89", "21792_D145"]
+ANALYZED = {"19101_D137", "21792_D89", "21792_D145"}
+ISOSEQ = {"28126_D84", "19101_D137", "21792_D145"}           # the three organoids the source study sent to Iso-Seq
+STATUS = {"28126_D84": "Excluded (not telencephalic)", "28126_D154": "Not reanalyzed", "19101_D81": "Not reanalyzed"}
+MK = ["FOXG1", "EMX2", "LHX2", "LHX1", "CA8", "TFAP2B", "PAX2", "EN2"]
+REG = ["telencephalon", "forebrain (not split)", "diencephalon", "midbrain", "hindbrain", "cerebellum", "choroid plexus", "whole brain (not split)"]
+FORE = ["telencephalon", "forebrain (not split)", "diencephalon"]; POST = ["hindbrain", "cerebellum"]
+qc = pd.read_csv(S2["qc"], sep="\t").set_index("sample")
+rd = pd.read_csv(S2["region_det"], sep="\t", index_col=0)
+sd = pd.read_csv(S2["stage_det"], sep="\t", index_col=0)
+pj = pd.read_csv(S2["proj_cells"], sep="\t", index_col=0)
+assert set(qc.index) == set(rd.index) == set(ORGS) == set(pj["sample"]) and pj.qc_strict.all() and set(pj.A_region) <= set(REG)
+assert len(open(S2["proj_genes"]).read().split()) == 3532
+_plog = open(S2["proj_log"]).read()
+assert "stratified reference subsample: 218,505 cells" in _plog and "Braun primary cells in Census: 1,665,937" in _plog and "census 2025-11-08" in _plog
+assert "genes used: 3532 (ref HVG 2500, query HVG 2000, markers 32)" in _plog
+_pscr = open(S2["proj_script"]).read()
+assert all(x in _pscr for x in ("CAP = 1500", "K = 30", "PCA(n_components=50", 'metric="cosine"')), "projection settings changed"
+ct = pd.crosstab(pj["sample"], pj.A_region).reindex(columns=REG, fill_value=0)
+pf = pd.read_csv(S2["proj_frac"], sep="\t", index_col=0)
+assert ((ct.T / ct.sum(axis=1)).T.round(3) - pf[[c for c in REG if c in pf.columns]].reindex(columns=REG, fill_value=0)).abs().max().max() < 1e-9
+assert (ct.sum(axis=1) == pf.n).all() and (ct.sum(axis=1) == qc.cells_qc_strict.reindex(ct.index)).all()
+for s in ORGS:
+    assert pj.index[pj["sample"] == s].str.startswith(qc.run[s] + "_").all(), s
+# the cells of the analysis are the cells of the projection table carrying a stage (one cell at exactly 5,000 detected genes
+# per run is kept by the inclusive bounds of the joint processing and dropped by the strict bounds of the Seurat analysis)
+pj_stage = pj.dropna(subset=["stage"]).groupby("sample").size()
+an_n = {"28126_D84": int((o4.days == 84).sum()), "19101_D137": int((org.days == 137).sum()), "21792_D89": int((org.days == 89).sum()), "21792_D145": int((org.days == 145).sum())}
+assert all(int(pj_stage[s]) == an_n[s] for s in an_n) and all(int(ct.loc[s].sum()) - an_n[s] in (0, 1) for s in an_n)
+# marker detection of the joint processing agrees with the per-stage detection over the cells of the analysis (one cell apart)
+for s, st in [("28126_D84", "D84"), ("21792_D89", "D89"), ("19101_D137", "D137"), ("21792_D145", "D145")]:
+    for gname in MK:
+        assert abs(rd.loc[s, gname] - sd.loc[st, gname]) <= 0.0015, (s, gname, rd.loc[s, gname], sd.loc[st, gname])
+regrows = []
+def proj_cols(counts):
+    tot = counts.sum()
+    out = {"Projected to the forebrain (%)": 100 * counts[FORE].sum() / tot, "Projected to the cerebellum or hindbrain (%)": 100 * counts[POST].sum() / tot}
+    for rg in REG:
+        out[f"Projected to {rg} (%)"] = 100 * counts[rg] / tot
+    return out
+for s in ORGS:
+    row = {"Row type": "Organoid", "Organoid": s, "Run": qc.run[s], "Seurat cluster": np.nan, "Cell type": "",
+           "Iso-Seq in the source study": yn(s in ISOSEQ), "Use in the analysis": "Analyzed" if s in ANALYZED else STATUS[s],
+           "Cells (n)": int(ct.loc[s].sum()),
+           "Cells in the analysis (n)": (an_n[s] if s in ANALYZED else np.nan),
+           "Cells with isoform data in the analysis (n)": ((an_n[s] if s in ISOSEQ else 0) if s in ANALYZED else np.nan)}
+    for gname in MK:
+        row[f"{gname}+ cells (%)"] = 100 * float(rd.loc[s, gname])
+    row.update(proj_cols(ct.loc[s]))
+    regrows.append(row)
+# cluster rows: the cells of the analysis joined to the projection by run and barcode
+org["key"] = org["sample"] + "_" + org.barcode.str.replace(r"_\d+$", "", regex=True)
+assert org.key.is_unique and org.key.isin(pj.index).all()
+org["A_region"] = pj.A_region.reindex(org.key).values
+assert (org.anterior.astype(bool) == org.A_region.isin(FORE)).all()
+rv = pd.read_csv(S2["review"]).set_index("cluster")
+for c in CL:
+    m = org.seurat_clusters == c
+    row = {"Row type": "Cluster of the analysis", "Organoid": "21792_D89, 19101_D137, 21792_D145", "Run": "", "Seurat cluster": c, "Cell type": lab[c],
+           "Iso-Seq in the source study": "", "Use in the analysis": "Analyzed", "Cells (n)": int(m.sum()), "Cells in the analysis (n)": int(m.sum()),
+           "Cells with isoform data in the analysis (n)": int((m & org.iso).sum())}
+    for gname in MK:
+        row[f"{gname}+ cells (%)"] = 100 * float(rv.loc[c, gname])
+    row.update(proj_cols(org.loc[m, "A_region"].value_counts().reindex(REG, fill_value=0)))
+    regrows.append(row)
+    assert abs(row["Projected to the forebrain (%)"] - an.pct_anterior[c]) <= 0.05 + 1e-9 and abs(row["Projected to telencephalon (%)"] - an.pct_telencephalon[c]) <= 0.05 + 1e-9, c
+R2 = pd.DataFrame(regrows)
+rg = R2[R2["Row type"] == "Organoid"].set_index("Organoid"); rc = R2[R2["Row type"] != "Organoid"].set_index("Seurat cluster")
+chk(2, "28126_D84 FOXG1+ cells", f"{round(float(sd.loc['D84', 'FOXG1']) * an_n['28126_D84'])}/{an_n['28126_D84']:,}", "0/9,018", "FOXG1 陽性 0/9,018", src="facts")
+chk(2, "28126_D84 FOXG1+ cells (joint processing)", round(rg.loc["28126_D84", "FOXG1+ cells (%)"] * rg.loc["28126_D84", "Cells (n)"] / 100), 0, "FOXG1 陽性 0/9,018", src="facts")
+chk(2, "28126_D84 cerebellum or hindbrain", rg.loc["28126_D84", "Projected to the cerebellum or hindbrain (%)"], 89.8, "後脳＋小脳 89.8%（終脳 1.9%）", src="facts", dec=1)
+chk(2, "28126_D84 telencephalon", rg.loc["28126_D84", "Projected to telencephalon (%)"], 1.9, "後脳＋小脳 89.8%（終脳 1.9%）", src="facts", dec=1)
+chk(2, "19101_D137 cerebellum or hindbrain", rg.loc["19101_D137", "Projected to the cerebellum or hindbrain (%)"], 22.4, "比較: D137 後側 22.4%、D145 17.7%", src="facts", dec=1)
+chk(2, "21792_D145 cerebellum or hindbrain", rg.loc["21792_D145", "Projected to the cerebellum or hindbrain (%)"], 17.7, "比較: D137 後側 22.4%、D145 17.7%", src="facts", dec=1)
+chk(2, "NewbornN_DeepPN telencephalon", rc.loc[1, "Projected to telencephalon (%)"], 84.6, "84.6% が胎児終脳に投影", src="facts", dec=1)
+chk(2, "PurkinjeLike_nonTel forebrain", rc.loc[15, "Projected to the forebrain (%)"], 3, "投影の前側 3%", src="facts", dec=0)
+for gname, v in (("LHX1", 0.73), ("CA8", 0.62)):
+    chk(2, f"PurkinjeLike_nonTel {gname}", rc.loc[15, f"{gname}+ cells (%)"] / 100, v, "FOXP2 0.74、LHX1 0.73、CA8 0.62、SKOR2 0.40", src="facts", dec=2)
+assert R2.loc[R2["Row type"] == "Organoid", "Cells in the analysis (n)"].sum() == len(org)
+assert int(R2.loc[R2["Row type"] != "Organoid", "Cells (n)"].sum()) == len(org)
+
+PCT = [c for c in R2.columns if c.endswith("(%)")]
+coldef2r = {"Row type": "Organoid (one of the six runs of the source study) or cluster (one of the 19 Seurat clusters of the analysis)",
+            "Organoid": "Organoid (iPSC line_collection day); for cluster rows, the three organoids of the analysis",
+            "Run": "SRA run accession (BioProject PRJNA947248); empty for cluster rows",
+            "Seurat cluster": f"Seurat cluster 0–{CL[-1]} of the analysis; empty for organoid rows", "Cell type": "Cell-type label of the cluster; empty for organoid rows",
+            "Iso-Seq in the source study": "Whether the source study sent the organoid to Iso-Seq; empty for cluster rows",
+            "Use in the analysis": "Analyzed; excluded from the analysis; or not part of the reanalysis",
+            "Cells (n)": "Organoid rows: cells passing quality control in the joint processing of the six runs (the denominator of the marker and projection columns). Cluster rows: cells of the cluster",
+            "Cells in the analysis (n)": "Cells of the organoid or cluster in the analysis (Seurat object); empty for organoids outside the analysis",
+            "Cells with isoform data in the analysis (n)": "Cells of the analysis with an Iso-Seq measurement (0 for 21792_D89); empty for organoids outside the analysis",
+            **{f"{gname}+ cells (%)": f"Cells with at least one {gname} UMI count / cells × 100" for gname in MK},
+            "Projected to the forebrain (%)": "Cells whose projected atlas region is telencephalon, forebrain (not split), or diencephalon / cells × 100",
+            "Projected to the cerebellum or hindbrain (%)": "Cells whose projected atlas region is cerebellum or hindbrain / cells × 100",
+            **{f"Projected to {rg_} (%)": f"Cells whose projected atlas region is {rg_} / cells × 100" for rg_ in REG}}
+_d84 = rg.loc["28126_D84"]
+notes2r = [
+    "Organoid rows: the six runs of the source study were processed together from the Cell Ranger 8.0.1 count matrices (refdata-gex-GRCh38-2020-A, intronic reads included) and kept at 300–5,000 detected genes and a mitochondrial fraction below 5%. These bounds are inclusive, whereas the Seurat analysis excludes cells at exactly 300 or 5,000 genes, so 28126_D84, 21792_D89, and 21792_D145 each have one more cell here (a cell with 5,000 detected genes) than in the analysis.",
+    f"Cluster rows: the {len(CL)} Seurat clusters of the analysis ({len(org):,} cells of 21792_D89, 19101_D137, and 21792_D145); marker detection over the cells of each cluster.",
+    "A cell is marker-positive at one or more UMI counts. Markers: FOXG1, EMX2, and LHX2 (telencephalon); LHX1 and CA8 (cerebellar Purkinje lineage); TFAP2B and PAX2 (cerebellar and hindbrain inhibitory neurons); EN2 (midbrain–hindbrain boundary region).",
+    "Projection: every cell was projected onto 218,505 cells of a first-trimester whole-brain atlas (Braun et al. 2023, CELLxGENE Census release 2025-11-08; at most 1,500 cells per dissection region and cell type, from 1,665,937 cells) on 3,532 genes (the variable genes of the atlas and of the organoids and 32 regional markers). The atlas was scaled and reduced to 50 principal components learned on the atlas alone, the organoid cells were projected into that space, and each cell took the dissection region most frequent among its 30 nearest atlas cells by cosine distance. Dissection regions were grouped as telencephalon, forebrain (not split), diencephalon, midbrain, hindbrain, cerebellum, choroid plexus, and whole brain (not split).",
+    f"28126_D84 was excluded from the analysis: {int(round(_d84['FOXG1+ cells (%)'] * _d84['Cells (n)'] / 100))} of its {int(_d84['Cells (n)']):,} cells had a FOXG1 count, and {_d84['Projected to the cerebellum or hindbrain (%)']:.1f}% projected to the cerebellum or hindbrain ({_d84['Projected to telencephalon (%)']:.1f}% to the telencephalon), against {rg.loc['19101_D137', 'Projected to the cerebellum or hindbrain (%)']:.1f}% for 19101_D137 and {rg.loc['21792_D145', 'Projected to the cerebellum or hindbrain (%)']:.1f}% for 21792_D145.",
+    "19101_D81 and 28126_D154 are two of the six organoids of the source study that its main analysis did not present; they were not part of the reanalysis and are listed with the same measurements.",
+]
+
+coldef2a = {"Broad category": "Broad cell category of the clusters (category column of the annotation), or the total row",
+            "Seurat clusters": f"Seurat clusters (resolution 0.7) that make up the category",
+            "Cell types": f"Cell-type labels of those clusters ({org.celltype.nunique()} labels over {len(CL)} clusters; " + "; ".join(
+                f"clusters {' and '.join(str(c) for c in cs)} are both {lb}" for lb, cs in sorted(((lb, [c for c in CL if lab[c] == lb]) for lb in set(lab)), key=lambda t: t[1][0]) if len(cs) > 1) + ")",
+            "Cells, all three runs (n)": "Cells of the category in the three runs (D89, D137, D145)",
+            "Cells with isoform data (n)": "Cells in the two Iso-Seq-profiled runs (D137, D145)",
+            "DP140+ cells (n)": "Cells carrying the DP140 isoform tag"}
+coldef2b = {"Row type": "Cluster × stage; cluster with the two profiled stages pooled; all clusters × stage; or all clusters pooled",
+            "Seurat cluster": f"Seurat cluster 0–{CL[-1]} (empty for all-cluster rows)", "Cell type": "Cell-type label of the cluster",
             "Stage": "Collection day (one organoid per stage)", "Cells (n)": "Cells in the row",
             "Cells with isoform data (n)": "Cells with an Iso-Seq measurement (0 at D89)",
-            "DP140+ cells (n)": "Cells carrying the DP140 isoform tag; empty at D89 (not measured)",
-            "DP140+ (% of cells with isoform data)": "DP140+ cells / cells with isoform data × 100; empty at D89",
-            "Note": "Stage without isoform measurement"}
-coldef2c = {"Stage": "Profiled collection day", "NewbornN_DeepPN cells (n)": "Cells of Seurat cluster 1 with isoform data",
+            "DP140+ cells (n)": "Cells carrying the DP140 isoform tag; empty at D89 (not measured) and where the row has no cell",
+            "DP140+ (% of cells with isoform data)": "DP140+ cells / cells with isoform data × 100; empty at D89 and where the row has no cell",
+            "Note": "Stage without isoform measurement, or cluster without cells at the stage"}
+coldef2c = {"Stage or subset": "Profiled collection day; the two days pooled; or the two days pooled and restricted to the cells projected to the forebrain (Regional check)",
+            "NewbornN_DeepPN cells (n)": "Cells of Seurat cluster 1 with isoform data",
             "NewbornN_DeepPN DP140+ (n)": "DP140+ cells of cluster 1", "NewbornN_DeepPN DP140+ (%)": "DP140+ / cells × 100",
-            "Other cells (n)": "Cells of all other clusters at the stage", "Other cells DP140+ (n)": "DP140+ cells of all other clusters",
+            "Other cells (n)": "Cells of all other clusters with isoform data", "Other cells DP140+ (n)": "DP140+ cells of all other clusters",
             "Other cells DP140+ (%)": "DP140+ / cells × 100", "Odds ratio (sample, ad/bc)": "Sample odds ratio of the 2×2 table (cluster 1 vs other cells × DP140 tag)",
             "Odds ratio (conditional maximum likelihood)": "Conditional maximum-likelihood odds ratio (scipy.stats.contingency.odds_ratio, kind='conditional')",
             "Exact 95% CI lower (conditional)": "Lower bound of the exact 95% confidence interval of the conditional odds ratio",
             "Exact 95% CI upper (conditional)": "Upper bound of the exact 95% confidence interval of the conditional odds ratio",
             "Fisher exact two-sided p": "Two-sided Fisher's exact test"}
 coldef2d = {"Row type": "Cluster × stage; all clusters except cluster 1 × stage; or all clusters × stage",
-            "Seurat cluster": "Seurat cluster 0–17 (empty for summary rows)", "Cell type": "Cell-type label of the cluster, or the group",
-            "Stage": "Collection day", "Cells (n)": "Cells in the row (all four runs; HTR2C is from the short-read data, so D89 is included)",
+            "Seurat cluster": f"Seurat cluster 0–{CL[-1]} (empty for summary rows)", "Cell type": "Cell-type label of the cluster, or the group",
+            "Stage": "Collection day", "Cells (n)": "Cells in the row (all three runs; HTR2C is from the short-read data, so D89 is included)",
             "HTR2C+ cells (n)": "Cells with at least one HTR2C count in the RNA assay", "HTR2C+ (%)": "HTR2C+ cells / cells × 100"}
+_empty_note = ("; ".join(f"Cluster {c} ({lab[c]}) has no cell at {st}" for c, st in EMPTY) + ", so its row has no DP140 value.") if EMPTY else None
 sm2 = [
+    sheet_meta("Regional check", "Regional identity of the six organoids of the source study and of the 19 clusters of the analysis: marker detection and projection onto a first-trimester whole-brain atlas, with the use of each organoid in the analysis.",
+               R2, coldef2r, "Organoid (one run per row) or cluster; descriptive, no test", "",
+               [S2["qc"], S2["region_det"], S2["stage_det"], S2["proj_cells"], S2["proj_frac"], S2["proj_genes"], S2["proj_log"], S2["proj_script"], S2["cells"], S2["anno"], S2["review"], S2["cells_4runs"]],
+               notes2r),
     sheet_meta("Cells per category", "Cells, cells with isoform data, and DP140+ cells in each broad organoid category, with the Seurat clusters it comprises.", C2a, coldef2a, "Cell (one organoid per stage)", "",
-               [S2["cells"]], ["The mixed (cluster 3) and vascular (cluster 17) clusters were drawn on the embedding and counted in the stage-level denominators but were not analyzed as a category.",
-                               "The cell_category column of the source object uses a different 12-group split; the nine categories here are sums of Seurat clusters."]),
-    sheet_meta("DP140 by cluster and stage", "DP140+ cells among the cells with isoform data in each of the 18 Seurat clusters at each stage, with the pooled rows per cluster and per stage.", D2, coldef2b, "Cell (one organoid per stage)", "",
-               [S2["cells"]], ["DP140 status is the long-read isoform tag of the source study (scISOrSeqR), not the junction rule applied to the adult cortex libraries.",
-                               f"The {int((~org.iso).sum()):,} cells of 21792_D89 carry no isoform measurement, so the DP140 denominators are the {int(org.iso.sum()):,} cells of the three profiled runs."]),
-    sheet_meta("Cluster 1 vs other cells", "DP140 detection in NewbornN_DeepPN (Seurat cluster 1) against all other cells at each profiled stage (Figure 2F).", F2, coldef2c, "Cell (one organoid per stage; descriptive)",
-               "Two-sided Fisher's exact test per stage; sample and conditional maximum-likelihood odds ratios with the exact conditional 95% interval.", [S2["cells"]],
-               ["At D84 cluster 1 has no DP140+ cell, so the odds ratio is 0 and the lower bound of the interval is 0."]),
-    sheet_meta("HTR2C by cluster and stage", "Cells with at least one HTR2C count in each of the 18 Seurat clusters at each stage, with the other-cell and all-cell rows per stage.", H2, coldef2d, "Cell (one organoid per stage)", "",
+               [S2["cells"], S2["anno"], S2["cat_counts"]],
+               ["Every category, including the mixed, non-telencephalic, and vascular clusters, is counted in the stage-level denominators.",
+                "The categories are the category column of the annotation table, assigned per cluster."]),
+    sheet_meta("DP140 by cluster and stage", f"DP140+ cells among the cells with isoform data in each of the {len(CL)} Seurat clusters at each stage, with the pooled rows per cluster and per stage.", D2, coldef2b, "Cell (one organoid per stage)", "",
+               [S2["cells"], S2["by_time"], S2["anno"]], ["DP140 status is the long-read isoform tag of the source study (scISOrSeqR), not the junction rule applied to the adult cortex libraries.",
+                               f"The {int((~org.iso).sum()):,} cells of 21792_D89 carry no isoform measurement, so the DP140 denominators are the {int(org.iso.sum()):,} cells of the two profiled runs."]
+               + ([_empty_note] if _empty_note else [])),
+    sheet_meta("Cluster 1 vs other cells", "DP140 detection in NewbornN_DeepPN (Seurat cluster 1) against all other cells at each profiled stage (Figure 2F), with the two stages pooled and the pooled cells projected to the forebrain.", F2, coldef2c, "Cell (one organoid per stage; descriptive)",
+               "Two-sided Fisher's exact test per stage and on the pooled 2×2 table; sample and conditional maximum-likelihood odds ratios with the exact conditional 95% interval.", [S2["cells"], S2["fisher"]],
+               ["The pooled rows add the cells of the two stages into one 2×2 table without stratification by stage; each stage is a different iPSC line.",
+                f"The forebrain row keeps the {int((org.iso & org.anterior.astype(bool)).sum()):,} cells with isoform data whose projected atlas region is the telencephalon, the undivided forebrain, or the diencephalon (sheet Regional check)."]),
+    sheet_meta("HTR2C by cluster and stage", f"Cells with at least one HTR2C count in each of the {len(CL)} Seurat clusters at each stage, with the other-cell and all-cell rows per stage.", H2, coldef2d, "Cell (one organoid per stage)", "",
                [S2["htr"], S2["htr_script"], S2["cells"], S2["label_time"]],
-               ["A cell is HTR2C+ at one or more RNA counts. Counts are from the RNA assay of the source object (DefaultAssay RNA); FetchData(HTR2C) > 0 and RNA counts >= 1 give the same numbers in all 72 cluster × stage cells.",
+               [f"A cell is HTR2C+ at one or more RNA counts. Counts are from the RNA assay of the analysis object (DefaultAssay RNA); FetchData(HTR2C) > 0 and RNA counts >= 1 give the same numbers in all {len(ht)} cluster × stage cells.",
                 f"The denominator of each HTR2C rate is all cells of the cluster and stage, including the {d89_all:,} cells of the 21792_D89 run, which have short-read data but no isoform measurement. The DP140 denominators of the other sheets exclude 21792_D89.",
-                "The other-cell rows are the comparison for NewbornN_DeepPN (cluster 1): " + "; ".join(f"{st} {c1s.loc[st, 'HTR2C+ (%)']:.1f}% ({int(c1s.loc[st, 'HTR2C+ cells (n)'])} of {int(c1s.loc[st, 'Cells (n)']):,}) against {oth.loc[st, 'HTR2C+ (%)']:.2f}% ({int(oth.loc[st, 'HTR2C+ cells (n)'])} of {int(oth.loc[st, 'Cells (n)']):,})" for st in ["D84", "D89", "D137", "D145"]) + ".",
-                f"DeepPN_L6 is the sum of clusters 5 and 6; its stage rates range from {l6p.min():.1f}% to {l6p.max():.1f}%."]),
+                "The other-cell rows are the comparison for NewbornN_DeepPN (cluster 1): " + "; ".join(f"{st} {c1s.loc[st, 'HTR2C+ (%)']:.2f}% ({int(c1s.loc[st, 'HTR2C+ cells (n)'])} of {int(c1s.loc[st, 'Cells (n)']):,}) against {oth.loc[st, 'HTR2C+ (%)']:.2f}% ({int(oth.loc[st, 'HTR2C+ cells (n)'])} of {int(oth.loc[st, 'Cells (n)']):,})" for st in ["D89", "D137", "D145"]) + "."]),
 ]
-title2 = "DP140 and HTR2C detection in the cerebral organoid data, by cluster and stage"
+title2 = "DP140 and HTR2C detection in the cerebral organoid data, by cluster and stage, and the regional check of the organoids"
 readme2 = [("Title", title2), ("Sheets", "\n".join(f"{s['name']}: {s['description']}" for s in sm2))] + readme_block(sm2) + [
-    ("Abbreviations", "CI, confidence interval; D, day of collection; DeepPN, deep-layer projection neuron; Iso-Seq, PacBio isoform sequencing; NewbornN, newborn neuron; RG, radial glia.")]
+    ("Abbreviations", "CI, confidence interval; D, day of collection; DeepPN, deep-layer projection neuron; iPSC, induced pluripotent stem cell; Iso-Seq, PacBio isoform sequencing; NewbornN, newborn neuron; RG, radial glia; SRA, Sequence Read Archive; UMI, unique molecular identifier.")]
 write_book(f"{OUTDIR}/Supplementary_Data_2.xlsx", readme2, [
+    ("Regional check", R2, {**{c: "int" for c in R2.columns if c.endswith("(n)")}, **{c: "d1" for c in PCT}, "Seurat cluster": "d0"}),
     ("Cells per category", C2a, {c: "int" for c in C2a.columns if c.endswith("(n)")}),
     ("DP140 by cluster and stage", D2, {"Seurat cluster": "d0", "Cells (n)": "int", "Cells with isoform data (n)": "int", "DP140+ cells (n)": "int",
                                         "DP140+ (% of cells with isoform data)": "d2"}),
@@ -737,7 +912,7 @@ write_book(f"{OUTDIR}/Supplementary_Data_2.xlsx", readme2, [
     ("HTR2C by cluster and stage", H2, {"Seurat cluster": "d0", "Cells (n)": "int", "HTR2C+ cells (n)": "int", "HTR2C+ (%)": "d2"}),
 ])
 manifest_entry(2, title2, sm2, [
-    "The grouping of Seurat clusters into the nine broad categories (Cells per category sheet) follows Supplementary Note 2 of the current manuscript (Doc/manuscript.md) and lookup L9; the cell counts are computed."])
+    "None: the values are computed from the re-run of the analysis without 28126_D84 and from the regional check, and checked against a summary document of the reanalysis (not included; 28126_D84 excluded as non-telencephalic, 2026-12-08)."])
 
 # ==============================================================================================
 # Supplementary Data 3: mouse cell types, cluster assignment and marker detection
@@ -1143,7 +1318,8 @@ manifest_entry(6, title6, sm6, [
 UNFILLED = {
     3: [("Marker detection: a 17th marker", "The primary output (MARKERS list of analysis_pt_ct_markers.R) has 16 markers (15 layer and projection-class markers and Htr2c); no 17th exists."),
         ("Marker detection by genotype", "The primary output pools the three genotypes (lookup L10); not required by the specification.")],
-    2: [("DP140 by cluster and stage: D89 DP140 cells for the 18 clusters", "The D89 run (21792_D89) has no Iso-Seq measurement; empty with a note.")],
+    2: [("DP140 by cluster and stage: D89 DP140 cells for the 19 clusters", "The D89 run (21792_D89) has no Iso-Seq measurement; empty with a note."),
+        ("Regional check: SKOR2 and FOXP2 for the organoid rows", "The joint processing of the six runs tabulated eight shared markers; SKOR2 and FOXP2 per cluster are in the Source Data of Figure 2D.")],
     1: [("Two-group contrasts: rate ratio, odds ratio, and Woolf interval of FCtx2 PacBio sub-clusters", "1 of 36 against 0 of 35; a zero cell makes them not estimable; Fisher p is given."),
         ("Layer classes: Cochran–Armitage p of the pooled rows", "The trend test is per donor; the pooled rows carry only the donor-adjusted logistic models.")],
     5: [("50 genes: human ortholog of Cntnap5b", "No MGI one-to-one ortholog (one of three mouse paralogs of CNTNAP5).")],
@@ -1152,7 +1328,7 @@ UNFILLED = {
 }
 DESCRIPTION_ADD = {
     1: "Add the third sheet (Two-group contrasts): HTR2C+ L5/6 against every other FCtx1 nucleus (published PacBio calls, 15 of 80 against 176 of 7,975, rate ratio 8.5, Fisher p=4.2E-10), excitatory against inhibitory neurons on Nanopore per donor, and sub-clusters 0+2 against 1+3+4 per donor and platform, all by two-sided Fisher's exact test with the sample odds ratio and Woolf interval. The second sheet holds both donors with the two-sided Cochran–Armitage trend test of each; the first sheet has a per-donor layer trend p column.",
-    2: "Four sheets, not three: add Cluster 1 vs other cells (Figure 2F Fisher tests; the interval is the exact conditional interval). The DP140 sheet also has rows pooled over the three profiled stages and all-cell rows per stage; the HTR2C sheet has rows for all cells except cluster 1 and for all cells, and HTR2C detection is at least one count in the RNA assay. The first sheet lists the Seurat clusters of each category.",
+    2: "Five sheets: Regional check (new; the six organoids of the source study with 28126_D84 marked as excluded, and the 19 clusters of the analysis), Cells per category (the categories of the annotation table), DP140 by cluster and stage, Cluster 1 vs other cells (Figure 2F Fisher tests at D137 and D145, with the pooled and forebrain-projected rows), and HTR2C by cluster and stage. All values are from the analysis without 28126_D84.",
     3: "The second sheet gives 16 markers, not six (Tshz2, Cpne7, Etv1, Rorb, Satb2, Cux2, Fezf2, Bcl11b, Crym, Npr3, Bcl6, Syt6, Foxp2, Tle4, Ntng2, Htr2c), as the percentage of nuclei pooled over genotypes.",
     4: "The mdx23 standard deviation is added; a third sheet gives the nuclei of each cell type per animal; the second sheet has the Kruskal–Wallis p of the per-animal PN_L6_Htr2c numbers.",
     5: "Added columns: direction, human ortholog (MGI strict one-to-one), postsynaptic-only SynGO, Gene2Phenotype DD panel, and the number of the four resources. The functional group column is the authors' classification. The second sheet has 12 genes named in the text outside the 50, with the log2FC and padj of all three contrasts.",
@@ -1161,7 +1337,9 @@ DESCRIPTION_ADD = {
 DISCREPANCIES = [
     dict(where=f"All {sum(len(v) for v in CHECKS.values())} checks", manuscript="values of the text, legends, lookup, and specification", primary="all agree", judgment="no true discrepancy"),
     dict(where="actions.md L10 and C-section R1-23 (20 cell types x 17 markers)", manuscript="17 markers", primary="16 markers in marker_detection_by_celltype.csv", judgment="miscount in the task text; the manuscript text does not say 17"),
-    dict(where="Figure 2F legend, 95% CI 2.7-11.7 and 3.3-14.8", manuscript="OR 5.7 and 7.0 with these intervals", primary="the intervals are exact conditional intervals; sample OR 5.70 and 7.01, conditional MLE OR 5.70 and 7.01", judgment="method difference only; both kinds are named in Supplementary Data 2"),
+    dict(where="Figure 2F legend, 95% CI 3.2-13.7 and 3.0-13.6", manuscript="OR 6.7 and 6.4 with these intervals", primary="the intervals are exact conditional intervals; sample OR 6.71 and 6.43, conditional MLE OR 6.71 and 6.43", judgment="method difference only; both kinds are named in Supplementary Data 2"),
+    dict(where="Supplementary Data 2, Cluster 1 vs other cells, pooled and forebrain rows", manuscript="summary document of the reanalysis (R fisher.test): 6.50 (3.90-10.77) and 6.09 (3.54-10.53)", primary="scipy conditional exact intervals 3.90-10.78 and 3.54-10.52; a root of the noncentral hypergeometric tail at xtol 1e-14 gives 10.776 and 10.523", judgment="R uniroot tolerance (about 1e-4 on the reciprocal scale) moves the upper limit by 0.01; the sheet keeps the scipy limits; counts, odds ratios, p values, and the per-stage intervals agree"),
+    dict(where="Supplementary Data 2, Regional check, organoid rows", manuscript="9,018, 2,321, and 6,588 cells in the analysis", primary="9,019, 2,322, and 6,589 cells in the joint processing of the six runs", judgment="one cell with exactly 5,000 detected genes per run (checked on ncnp-linux, 2026-12-08: SRR23933209 ATTTCACAGCCTATTG-1, SRR25656343 TGTTACTGTCTCTCCA-1, SRR25656344 ATCCTATCATGCACTA-1); inclusive bounds there, strict bounds in Seurat; stated in the sheet note"),
     dict(where="09_FCtx1_meta_full.csv is_DP140", manuscript="191 published calls (15 of 80, 176 of 7,975, 45 in L4)", primary="is_DP140 flags 192 nuclei; the extra TCCGATCCAGGAGGTT (Ex_Neuron_L4, HTR2C-) is not on the published list", judgment="manuscript values are those of the published list and correct; the meta flag should not be used"),
 ]
 # description_points: what the description of each file must say (for the writer of the Description of Additional
@@ -1180,12 +1358,12 @@ DESCRIPTION_POINTS = {
         "Tests on Two-group contrasts: two-sided Fisher's exact test of each 2×2 table, sample odds ratio with the Woolf 95% CI, and the rate ratio; the odds ratio and interval are empty where a cell is zero (FCtx2 PacBio sub-clusters).",
         "Notes: cell types are the final annotation of the source study; HTR2C+ is at least one short-read HTR2C count; related to Figure 1C, Figure 1D, Figure S1B, Figure S1C, Figure S2B, Figure S5C, and Figure S7B."],
     2: [f"Title: {title2}.",
-        "Four sheets (the current description names three): Cells per category, DP140 by cluster and stage, Cluster 1 vs other cells, HTR2C by cluster and stage. The unit is the cell, with one organoid per stage; each profiled stage came from a different iPSC line.",
-        f"Sheet Cells per category: {len(C2a)} rows, the nine broad categories with their Seurat clusters and cell types, their total, the mixed (cluster 3) and vascular (cluster 17) clusters, and all cells; columns: cells in the four runs, cells with isoform data, DP140+ cells.",
-        f"Sheet DP140 by cluster and stage: {len(D2)} rows, each of the 18 Seurat clusters at each of the four stages plus pooled rows per cluster and per stage; DP140+ cells among cells with isoform data. The {int((~org.iso).sum()):,} cells of 21792_D89 have no isoform measurement, so the DP140 cells and rate are empty at D89 and the DP140 denominators are the {int(org.iso.sum()):,} cells of D84, D137, and D145.",
-        f"Sheet Cluster 1 vs other cells: {len(F2)} rows (D84, D137, D145), NewbornN_DeepPN (cluster 1) against all other cells (Figure 2F). Tests: two-sided Fisher's exact test; sample odds ratio and conditional maximum-likelihood odds ratio with the exact conditional 95% CI (the interval quoted in Figure 2F).",
-        f"Sheet HTR2C by cluster and stage: {len(H2)} rows, the 72 cluster × stage cells plus all cells except cluster 1 and all cells per stage. A cell is HTR2C+ at one or more RNA counts; the denominator is all cells of the cluster and stage, including the {d89_all:,} cells of 21792_D89 (the DP140 denominators exclude D89).",
-        "HTR2C comparison cited in Results (NewbornN_DeepPN above the other cells at D84, D89, and D137 but not at D145): " + "; ".join(f"{st_} {_c1s.loc[st_, 'HTR2C+ (%)']:.1f}% ({int(_c1s.loc[st_, 'HTR2C+ cells (n)'])} of {int(_c1s.loc[st_, 'Cells (n)'])}) against {_oth.loc[st_, 'HTR2C+ (%)']:.2f}% ({int(_oth.loc[st_, 'HTR2C+ cells (n)'])} of {int(_oth.loc[st_, 'Cells (n)']):,})" for st_ in ["D84", "D89", "D137", "D145"]) + ".",
+        "Five sheets: Regional check, Cells per category, DP140 by cluster and stage, Cluster 1 vs other cells, HTR2C by cluster and stage. The unit is the cell, with one organoid per stage, except in Regional check (organoid or cluster; descriptive). Each profiled stage came from a different iPSC line.",
+        f"Sheet Regional check: {len(R2)} rows, the six organoids of the source study (28126_D84 excluded from the analysis, 19101_D81 and 28126_D154 not reanalyzed) and the {len(CL)} clusters of the analysis; columns: cells, detection of {', '.join(MK)}, and the share of cells projected to each region of a first-trimester whole-brain atlas (Braun et al. 2023). 28126_D84: {int(round(_d84['FOXG1+ cells (%)'] * _d84['Cells (n)'] / 100))} FOXG1+ cells of {int(_d84['Cells (n)']):,}, {_d84['Projected to the cerebellum or hindbrain (%)']:.1f}% projected to the cerebellum or hindbrain, against {rg.loc['19101_D137', 'Projected to the cerebellum or hindbrain (%)']:.1f}% (19101_D137) and {rg.loc['21792_D145', 'Projected to the cerebellum or hindbrain (%)']:.1f}% (21792_D145).",
+        f"Sheet Cells per category: {len(C2a)} rows, the {len(CATS)} categories of the annotation with their Seurat clusters and cell types, and all cells; columns: cells in the three runs, cells with isoform data, DP140+ cells.",
+        f"Sheet DP140 by cluster and stage: {len(D2)} rows, each of the {len(CL)} Seurat clusters at each of the three stages plus pooled rows per cluster and per stage; DP140+ cells among cells with isoform data. The {int((~org.iso).sum()):,} cells of 21792_D89 have no isoform measurement, so the DP140 cells and rate are empty at D89 and the DP140 denominators are the {int(org.iso.sum()):,} cells of D137 and D145.",
+        f"Sheet Cluster 1 vs other cells: {len(F2)} rows (D137, D145, both pooled, and both pooled among the cells projected to the forebrain), NewbornN_DeepPN (cluster 1) against all other cells (Figure 2F). Tests: two-sided Fisher's exact test; sample odds ratio and conditional maximum-likelihood odds ratio with the exact conditional 95% CI (the interval quoted in Figure 2F).",
+        f"Sheet HTR2C by cluster and stage: {len(H2)} rows, the {len(ht)} cluster × stage cells with cells plus all cells except cluster 1 and all cells per stage. A cell is HTR2C+ at one or more RNA counts; the denominator is all cells of the cluster and stage, including the {d89_all:,} cells of 21792_D89 (the DP140 denominators exclude D89).",
         "Notes: DP140 status is the source study's long-read isoform tag, not the junction rule of the adult cortex; related to Figure 2B, Figure 2C, Figure 2E, and Figure 2F."],
     3: [f"Title: {title3}.",
         f"Two sheets: Cluster assignment ({len(cl)} rows, one per Seurat cluster with its cell type, 20 types) and Marker detection ({len(M3)} rows, one per cell type).",

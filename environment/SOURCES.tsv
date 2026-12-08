@@ -3,4 +3,5 @@ R_sessionInfo_cellchat_WT.txt	R sessionInfo() written by the run on the Linux an
 R_sessionInfo_cellchat_mdx23.txt	R sessionInfo() written by the run on the Linux analysis server (CellChat, mdx23)
 R_sessionInfo_cellchat_mdx52.txt	R sessionInfo() written by the run on the Linux analysis server (CellChat, mdx52)
 R_sessionInfo_mouse_pipeline_ncnp-linux.txt	R sessionInfo() written by the run on the Linux analysis server (mouse sci-RNA-seq3 pipeline)
+organoid_reanalysis_versions.txt	Python package versions and R sessionInfo() of the organoid reanalysis without 28126_D84, read on the Linux analysis server on 2026-12-08 from the environments the scripts ran under (03_development_organoids/organoid_regional_reanalysis/)
 python_packages_from_figprov.tsv	package versions recorded in the provenance sidecars of the 108 figure panels

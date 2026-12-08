@@ -1,0 +1,22 @@
+leiden	category	label	basis
+0	Non-telencephalic (FOXG1-)	Glial progenitors, hindbrain/cerebellar-like	FOXG1 0.02; ZIC1 0.53, EN2 0.21, GBX2 0.15; top NTRK2 SLC1A3 GPM6B
+1	Non-telencephalic (FOXG1-)	Purkinje-like neurons	FOXG1 0.01; LHX1 0.78, CA8 0.80, GAD2 0.43; top ZNF385D FOXP2 CA8 LHX1
+2	Non-telencephalic (FOXG1-)	Hindbrain/cerebellar GABAergic neurons	FOXG1 0.01; TFAP2B 0.80, GAD2 0.80, PAX2 0.44, ZIC1 0.71
+3	Stressed	Stress response (p53/ER), mostly FOXG1-	CDKN1A 0.64, DDIT3 0.38; top MALAT1 CDKN1A GADD45A; FOXG1 0.01
+4	Stressed	ER stress (DDIT3+), mixed origin	DDIT3 0.86, CDKN1A 0.89; top SQSTM1 DDIT3 SLC3A2
+5	Forebrain cycling progenitors	Cycling progenitors	MKI67 0.79; FOXG1 0.68, DLX5 0.45
+6	Low-UMI neural	Newborn neurons, low UMI	median genes 485, UMI 645; top STMN2 DCX NEUROD6; FOXG1 0.13 (low depth)
+7	Low-UMI neural	Radial glia, low UMI	median genes 1080; top PTN FABP7 VIM
+8	Neurons, region unclear	Neurons, FOXG1 low	FOXG1 0.12, GAD2 0.27, LHX1 0.18; top ANK3 CADM2 RMST
+9	Mixed glial progenitors	Glial progenitors, mixed regional markers	PTPRZ1 SOX2 BCAN; EMX2 0.35, ZIC1 0.58, OTX2 0.15, CA8 0.19
+10	Stressed	Stress response, dorsal-neuron-like	DDIT3 0.57, CDKN1A 0.44; FOXG1 0.32, NEUROD6 0.38
+11	RELN+ ZIC1+ neurons	Cajal-Retzius or cerebellar-like	RELN 0.88, ZIC1 0.84, EN2 0.26, LHX1 0.30; FOXG1 0.01
+12	Dorsal telencephalic	Excitatory neurons	FOXG1 0.41, LHX2 0.49, NEUROD6 0.37; top ZFPM2 GRIA2
+13	Dorsal telencephalic	Radial glia	FOXG1 0.64, EMX2 0.58, LHX2 0.70; top LHX2 HES1 SFRP1
+14	Dorsal telencephalic	Excitatory neurons, deep layer	FOXG1 0.63, NEUROD6 0.74; top NEUROD6 BCL11B NFIA/B
+15	Ventral telencephalic	DLX+ inhibitory neurons	FOXG1 0.52, DLX5 0.57, GAD2 0.60
+16	Ventral telencephalic	Radial glia, ventral-leaning	FOXG1 0.61, LHX2 0.41, DLX5 0.16; top ADGRV1 GLI3 PTPRZ1
+17	Non-neural	Epithelial / smooth-muscle-like	KRT8 0.97, KRT18 0.98, TAGLN 0.97, COL1A1 0.38, COL3A1 0.43, FLT1 0.75; DCN 0.00
+18	Non-neural	Endothelial-like / mesenchymal	FLT1 0.89, PECAM1 0.34, CDH5 0.34, TAGLN 0.71, KRT8 0.63
+19	Non-neural	Endothelial-like, low UMI	FLT1 0.93, PECAM1 0.40, CDH5 0.33; median genes 755
+20	Ventral telencephalic	LGE/striatal-like neurons	FOXG1 0.62, DLX5 0.60; top EBF1 MEIS2 ZFHX3
