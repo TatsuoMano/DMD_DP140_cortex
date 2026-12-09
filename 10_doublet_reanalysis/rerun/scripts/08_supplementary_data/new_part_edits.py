@@ -115,4 +115,10 @@ EDITS = [
      "R-L1-49: the Results say these three are nominal at every seed and cite Supplementary Data 14"),
     ("sd4_dr_r22.py", "(new part)", "text, row, column and sheet changes of the final check applied to the built workbooks of keys 1, 2, 3, 7, 9, 10, 11, 12, 13, 14, 15 and 16; each change logged in the manifest (r22_patches)",
      "R22 rows of the four reconciled tables that concern the Supplementary Data workbooks"),
+    # R23 (2026-12-09): re-verification of R22 the reconciled table of the re-verification of 2026-12-09
+    ("sd4_dr_r22.py", "key 15 (final 9): the run of the sheet Animal-level GSEA called 'second run'; sweep rows of every ortholog definition labelled 'first run (Run 1 of the sheet Animal-level ranking for the primary definition)'; 'the animal-level sheet'. Key 11 (final 15): README item 'Citation key'. Key 13 (final 16): column 'Citation key' with BibTeX keys. Key 3 (final 4): Note 3 before the sheet-named notes, notes 4 to 6 after them. READMEs: >=, <=, x, 0-1, 5e-07",
+     "'the seed-11 run of the animal-level class tests' (README sheet row, column definition, GSEA note, sweep cells) with a note that it is not Run 2 of the sheet Animal-level ranking; 'first run' alone for the non-primary definitions; 'the animal-level sheets'; README item 'Reference'; column 'Reference' with author and year (refs.bib) and its README row; notes 1 to 6 together, then the sheet-named notes; ≥, ≤, ×, 0–1 and ×10⁻ⁿ in the README text column (k13_ref, k3_notes, notation_all)",
+     "RV-27 (coordinator decision), RV-43, RV-32, RV-33, RV-45, RV-44 of the R22 re-verification"),
+    ("sd4_dr_56.py", "NAMED_LEFT_OUT: Rorb, Htr2c", "NAMED_LEFT_OUT: Rorb, Htr2c, S100b, Npy",
+     "the R22 Discussion (commit dea734b) names the retrograde-profiled ventral mPFC types by their markers (L5 S100b, L6 Npy); cell-type markers are left out of sheet 2 by the existing rule; the text check stopped the build; no workbook cell changes"),
 ]

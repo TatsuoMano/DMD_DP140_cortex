@@ -77,7 +77,7 @@ for name, col, cmap, out, FS in [("A", "Sample", plt.cm.tab20, "v4_s9a_umap_by_s
     ax.set_xlim(d.UMAP_1.min() - _px, d.UMAP_1.max() + _px)
     ax.set_ylim(d.UMAP_2.min() - _py, d.UMAP_2.max() + 2.2 * _py)   # R17: room above the cloud for the flag key; the x range sets the scale under the equal aspect, so the cloud keeps its size (same rule in A and B)
     ax.set_aspect("equal", adjustable="box")
-    ax.set_xlabel("UMAP 1", fontsize=6.5); ax.set_ylabel("UMAP 2", fontsize=6.5); ax.tick_params(labelsize=6)
+    ax.set_xlabel("UMAP 1", fontsize=6.5); ax.set_ylabel("UMAP 2", fontsize=6.5, labelpad=2.5); ax.tick_params(labelsize=6); ax.tick_params(axis="y", pad=2)   # R23 (left edge): the y-axis title started left of the page; tick-label pad 2 pt and label pad 2.5 pt as Fig. 4a, axes rectangle unchanged (Supplementary Fig. 9a, 9b)
     ax.set_title(f"by animal (n={len(d):,})" if col == "Sample" else f"by cell type ({len(cats)} types)", fontsize=7)
     ax.legend(fontsize=6, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5),
               ncol=(1 if col == "Sample" else 2), handletextpad=0.15, columnspacing=0.4,

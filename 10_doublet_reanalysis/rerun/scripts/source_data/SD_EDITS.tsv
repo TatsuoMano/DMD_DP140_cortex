@@ -334,7 +334,7 @@ Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_da
     for part in DR_PARTS:
         for b in v3_blocks(part):
             check(""workbook"", ""accounting"", f""DR block {part}:{b['start']} is copied exactly once"", (part, b[""start""]) in copied, b[""title""][:60])"	every block of the DR parts is copied
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	2918	1	layout	"def v3_defs():
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	2924	1	layout	"def v3_defs():
     m = json.load(open(MAN_V3))
     d = {}
     for sh in m[""sheets""]:"	"def v3_defs():
@@ -346,19 +346,19 @@ Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_da
                 d[(""DR:"" + sh[""sheet""], pn[""label""].lower(), c[""name""])] = c[""definition""]
                 d.setdefault((""DR:"" + sh[""sheet""], None, c[""name""]), c[""definition""])
     for sh in m[""sheets""]:"	column definitions of the DR parts
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3074	1	report	"                if it.status == ""unchanged"":
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3080	1	report	"                if it.status == ""unchanged"":
                     txt = ""unchanged (values identical to v3)"""	"                if it.status == ""rebuilt"":
                     txt = f""rebuilt from the {DR.VARIANT} mirror (DR part {it.part[3:]}, block {old or 'single'}; code of the v3 builder)""
                 elif it.status == ""unchanged"":
                     txt = ""unchanged (values identical to v3)"""	change text of the DR blocks
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3126	1	report	"    L_.append(""# Source Data, trial version 4: build report\n"")"	"    L_.append(f""# Source Data, trial version 4: build report (stage 3 B1, {DR.VARIANT} mirror of the doublet rerun)\n"")
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3132	1	report	"    L_.append(""# Source Data, trial version 4: build report\n"")"	"    L_.append(f""# Source Data, trial version 4: build report (stage 3 B1, {DR.VARIANT} mirror of the doublet rerun)\n"")
     L_.append(f""Built by the copy `Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py --mirror {DR.VARIANT}` (edits in SD_EDITS.tsv). Mouse blocks read the mirror; the v3 mouse blocks are rebuilt from the mirror in the DR parts (candidate/source_data_v4/parts_DR/, build_parts_dr.py). Counts: cell-wise {NCW} ({ND}/{NU}), pseudo-bulk {NPB} ({NPBD}/{NPBU}), PN_L6_Htr2c {N_PN:,} nuclei, universe {N_UNIV:,}. Old counts left in the text of the workbook: {SCAN_LEFT}.\n"")"	the report names the mirror, the copy and the DR parts
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3097	1	check	"    write_book(OUT)
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3103	1	check	"    write_book(OUT)
     readback(SHEETS)"	"    write_book(OUT)
     global SCAN_LEFT
     SCAN_LEFT = scan_old_counts(OUT)
     readback(SHEETS)"	scan of the written workbook for old counts
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3028	1	check	def build_all():	"SCAN_LEFT = None
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3034	1	check	def build_all():	"SCAN_LEFT = None
 
 
 def scan_old_counts(path):
@@ -384,7 +384,7 @@ def scan_old_counts(path):
 
 
 def build_all():"	scan of the written workbook for old counts
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3104	1	input	"    r = subprocess.run([sys.executable, __file__, ""--write-only"", alt], capture_output=True, text=True)"	"    r = subprocess.run([sys.executable, __file__, ""--write-only"", alt], capture_output=True, text=True, env=dict(os.environ, DR_VARIANT=DR.VARIANT))"	the determinism child reads the same mirror
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3110	1	input	"    r = subprocess.run([sys.executable, __file__, ""--write-only"", alt], capture_output=True, text=True)"	"    r = subprocess.run([sys.executable, __file__, ""--write-only"", alt], capture_output=True, text=True, env=dict(os.environ, DR_VARIANT=DR.VARIANT))"	the determinism child reads the same mirror
 Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	2267	1	check	"    t = rt(f""{RES}/LA/G3b_cell_correlations.tsv"")
     tr = rt(f""{RES}/LA/G3b_cell_correlations.tsv"")
     assert len(t) == 24"	"    t = rt(f""{RES}/LA/G3b_cell_correlations.tsv""); t = t[~t.set.str.endswith(""_old"")].reset_index(drop=True)
@@ -393,16 +393,16 @@ Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_da
 Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	2293	1	check	"    m = rt(f""{RES}/LA/G3b_covariate_models.tsv""); mr = rt(f""{RES}/LA/G3b_covariate_models.tsv"")
     assert len(m) == 15"	"    m = rt(f""{RES}/LA/G3b_covariate_models.tsv""); m = m[~m.set.str.endswith(""_old"")].reset_index(drop=True); mr = rt(f""{RES}/LA/G3b_covariate_models.tsv""); mr = mr[~mr.set.str.endswith(""_old"")].reset_index(drop=True)
     assert len(m) == 15"	new sets only (the frozen _old rows are not drawn)
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3147	1	report	"    L_.append(""- Unchanged sheets (Fig. 1, 2, 6 and Supplementary Fig. 1 to 6, 9, 16 to 18, and panels A to C of Supplementary Fig. 7) are copies of the v3 parts. Data cells are identical (compared cell by cell, type and value). Only heading rows (titles) change: panel letters are upper case, and PB is written as pseudo-bulk."")
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3153	1	report	"    L_.append(""- Unchanged sheets (Fig. 1, 2, 6 and Supplementary Fig. 1 to 6, 9, 16 to 18, and panels A to C of Supplementary Fig. 7) are copies of the v3 parts. Data cells are identical (compared cell by cell, type and value). Only heading rows (titles) change: panel letters are upper case, and PB is written as pseudo-bulk."")
 "	"    L_.append(""- Unchanged sheets (Fig. 1, 2 and Supplementary Fig. 1 to 6, panels A and B of Supplementary Fig. 8, and panels A to C of Supplementary Fig. 7; all human data) are copies of the v3 parts. Data cells are identical (compared cell by cell, type and value). Only heading rows (titles) change: panel letters are upper case, and PB is written as pseudo-bulk."")
     L_.append(f""- Stage 3 B1 ({DR.VARIANT} mirror): every mouse block that v4 copied from a v3 part (Fig. 3C, 3D, Fig. 6, Fig. 7B, 7D, Supplementary Fig. 9, 10A, 11A-C, 14A-B, 16, 18, 19A-D, 20A-C, 21) is copied from a DR part instead: candidate/source_data_v4/parts_DR/, written by rerun/scripts/source_data/build_parts_dr.py with the code of the v3 builders from the inputs of the redrawn R17 panels (report parts_DR/report_parts_DR.md). Supplementary Fig. 19E is built like Fig. 4E from G5_subcluster_steps.tsv (set {PBMOD}), as the R17 panel. Text that carried an old count is rewritten with the counts of the mirror (drlabel), and the written workbook is scanned for old counts."")
 "	notes of the report: the human sheets only are unchanged; the DR parts
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3149	1	report	"    L_.append(""- The v3 blocks of Fig. 3B to 3E, Fig. 4C, Fig. 5A to 5C and Fig. 7B are copied unchanged to Supplementary Fig. 19A to 19E, 20A to 20C and 21. Supplementary Fig. 19E and 19F are the same-format pairs of Fig. 4E and 4F: 19E holds the v3 block of the steps (v3 Fig. 4c), 19F is a new block of the module per animal (the v3 block of v3 Fig. 4b is replaced)."")
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3155	1	report	"    L_.append(""- The v3 blocks of Fig. 3B to 3E, Fig. 4C, Fig. 5A to 5C and Fig. 7B are copied unchanged to Supplementary Fig. 19A to 19E, 20A to 20C and 21. Supplementary Fig. 19E and 19F are the same-format pairs of Fig. 4E and 4F: 19E holds the v3 block of the steps (v3 Fig. 4c), 19F is a new block of the module per animal (the v3 block of v3 Fig. 4b is replaced)."")
 "		note superseded by the DR-parts note (the mouse v3 blocks are rebuilt)
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3150	1	report	"    L_.append(""- Supplementary Fig. 22 (build key, R6 2026-10-13) is new: per panel, the 15 mouse types drawn as points, the 12 class-level pairs of the primary Spearman test, and the two correlation rows printed in the panel (Analysis/2026-10-13_dp140_gradient_vs_decline/results). Fig. 5A puts the class mean minus rest and the two-sided rank-sum p first (left panel) and the detection-matched shift second (right panel); Supplementary Fig. 20A keeps the v3 block (it holds both) and adds a block with the p labels of the redrawn panel."")
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3156	1	report	"    L_.append(""- Supplementary Fig. 22 (build key, R6 2026-10-13) is new: per panel, the 15 mouse types drawn as points, the 12 class-level pairs of the primary Spearman test, and the two correlation rows printed in the panel (Analysis/2026-10-13_dp140_gradient_vs_decline/results). Fig. 5A puts the class mean minus rest and the two-sided rank-sum p first (left panel) and the detection-matched shift second (right panel); Supplementary Fig. 20A keeps the v3 block (it holds both) and adds a block with the p labels of the redrawn panel."")
 "	"    L_.append(""- Supplementary Fig. 22 (build key, R6 2026-10-13): per panel, the mouse types drawn as points, the class-level pairs of the primary Spearman test, and the two correlation rows printed in the panel (results of 2026-10-13_dp140_gradient_vs_decline in the mirror). Fig. 5A puts the class mean minus rest and the two-sided rank-sum p first (left panel) and the detection-matched shift second (right panel); Supplementary Fig. 20A keeps the DR block (it holds both) and adds a block with the p labels of the redrawn panel."")
 "	counts of S22 are those of the mirror (14 types, 11 classes in main)
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3152	1	report	"    L_.append(""- The TF-to-target table of Fig. 7B has 30 rows. The LC report gives 31 because one version counts the self-target of Hivep2; the figure excludes TF self-targets, so the block has 30 rows and the per-TF counts are checked against the link rows."")
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3158	1	report	"    L_.append(""- The TF-to-target table of Fig. 7B has 30 rows. The LC report gives 31 because one version counts the self-target of Hivep2; the figure excludes TF self-targets, so the block has 30 rows and the per-TF counts are checked against the link rows."")
 "	"    L_.append(""- The regulon-to-target links of Fig. 7C exclude self-targets of the transcription factors; the per-regulon counts are checked against the link rows. The highlighted regulon is the one the R17 panel highlights ("" + HL + "")."")
 "	the old link counts (30, 31) do not apply to the mirror
-Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3146	1	report	is rebuilt from the inputs of the panel script (Analysis/2026-10-05_scdrs_scz_bd/f2_sources.json through v4/f2_inputs.py)	is rebuilt from the inputs of the panel script (f2_sources.json joined to the mirror through rerun/scripts/source_data/f2_inputs_dr.py; class tests of T02)	S15 inputs of the mirror
+Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py	3152	1	report	is rebuilt from the inputs of the panel script (Analysis/2026-10-05_scdrs_scz_bd/f2_sources.json through v4/f2_inputs.py)	is rebuilt from the inputs of the panel script (f2_sources.json joined to the mirror through rerun/scripts/source_data/f2_inputs_dr.py; class tests of T02)	S15 inputs of the mirror

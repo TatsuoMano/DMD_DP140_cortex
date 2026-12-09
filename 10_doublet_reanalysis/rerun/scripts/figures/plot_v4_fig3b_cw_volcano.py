@@ -108,10 +108,10 @@ for side, sub in [("L", rest[rest.X < 0]), ("R", rest[rest.X > 0])]:
         ax.plot([xe, x0], [yt, yt], lw=LEAD["lw"], color=LEAD["color"], zorder=6, solid_capstyle="butt")
         ax.annotate("", (r.X, r.Y), xytext=(x0, yt), textcoords="data", zorder=6, arrowprops=LEAD)
 ax.set_xlabel("log2FC (mdx52 vs mdx23)", fontsize=6.5)
-ax.set_ylabel("−log10 p (cell-wise Wilcoxon)", fontsize=6.5)
+ax.set_ylabel("−log10 p (cell-wise Wilcoxon)", fontsize=6.5, labelpad=2.5)   # R23 (RV-54): the title started 1.2 pt left of the page
 ax.set_title(f"mdx23 vs mdx52, PN_L6_Htr2c\n{int(call.sum())} genes, cell-wise", fontsize=7)
 ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=1, borderpad=0.2, fontsize=6, handlelength=1, labelspacing=0.3, borderaxespad=0.2)
-ax.tick_params(labelsize=6)
+ax.tick_params(labelsize=6); ax.tick_params(axis="y", pad=2)   # R23 (RV-54); the axes rectangle (shared with Supplementary Fig. 11b) is unchanged
 figprov.save_figure(fig, OUT, inputs=[CW, PB, CANON], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600},
                     note=f"Figure 4a (R17, {DR.VARIANT} mirror): cell-wise volcano, mdx23 vs mdx52, PN_L6_Htr2c; {int(call.sum())} colored "
                          f"({int(d.down.sum())} down, {int(d.up.sum())} up in mdx52), {int(d.pb.sum())} with pseudo-bulk padj<0.05 edged; "

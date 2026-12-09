@@ -75,11 +75,11 @@ for side in ("L", "R"):
         ax.annotate(g, (x, y), xytext=(xt, yt), textcoords="data", fontsize=6, style="italic", color="#555",
                     ha="left" if side == "L" else "right", va="center", zorder=6, arrowprops=LEAD)
 ax.set_xlabel("log2FC (mdx52 vs mdx23)", fontsize=6.5)
-ax.set_ylabel("−log10 p (pseudo-bulk DESeq2)", fontsize=6.5)
+ax.set_ylabel("−log10 p (pseudo-bulk DESeq2)", fontsize=6.5, labelpad=2.5)   # R23 (left edge): the y-axis title started left of the page; tick-label pad 2 pt and label pad 2.5 pt as Fig. 4a, axes rectangle unchanged (same-format pair)
 ax.set_title(f"mdx23 vs mdx52, PN_L6_Htr2c\n{int(sig.sum())} genes at padj<0.05", fontsize=7)
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=True, facecolor="white", edgecolor="none", framealpha=1, borderpad=0.15, fontsize=6, handlelength=0.8, labelspacing=0.3, columnspacing=0.8, handletextpad=0.4, borderaxespad=0.1)
 assert np.nanmax(Y) < 9.3, np.nanmax(Y)   # the legend band is above every point
-ax.tick_params(labelsize=6)
+ax.tick_params(labelsize=6); ax.tick_params(axis="y", pad=2)   # R23 (left edge), as Fig. 4a
 figprov.save_figure(fig, OUT, inputs=[PB, INV, STEPF], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600},
                     note=f"R17 {DR.VARIANT} mirror. Supplementary build key S19B: per-mouse pseudo-bulk volcano, mdx23 vs mdx52, PN_L6_Htr2c; {int(sig.sum())} at padj<0.05 "
                          f"({isDown.sum()} down, {isUp.sum()} up), step {isStep.sum()}; labels {NOTE} with leader lines; figsize={FS}, axes rect {RECT}")

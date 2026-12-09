@@ -29,6 +29,8 @@ PBD = DS.mod("PB_Down31")
 if A_.no_ref_rows: REFROWS = []
 FS = tuple(A_.figsize) if A_.figsize else (12.2, 3.6)
 figprov.apply_arial()
+sys.path.insert(0, f"{ROOT}/Manuscript/Figures/figures_for_final"); from _pfmt import arial_mathtext; arial_mathtext()
+plt.rcParams["mathtext.sf"] = "Arial:italic"   # R23 (RV-51): \mathsf = italic Arial with italic digits (\mathit sets digits upright)
 # FS is the width of the whole three-panel row; each panel gets a cell, and the
 # two gutters between them are not part of any panel.
 PS = ((FS[0] - 2 * (3.0 / 25.4)) / 3.0, FS[1]) if A_.figsize else cell(1, 1)
@@ -41,12 +43,13 @@ MA = np.vstack([M] + ([np.array([[REF.loc[r, g] for g, _ in GENES] for r in REFR
 ROWLAB = [f"sc{s}\n(n={int((ex.subcluster == s).sum()):,})" for s in SUB] + [f"{r}\n(n={int(REF.loc[r, 'n_cells']):,})" for r in REFROWS]   # the legend says the row is the reference; the long label squeezed the columns (2026-09-25)
 ax = axes[0]; im = ax.pcolormesh(np.arange(len(GENES)+1)-0.5, np.arange(len(ROWLAB)+1)-0.5, MA, cmap="viridis", vmin=0, vmax=1, edgecolors="none"); ax.invert_yaxis()
 if REFROWS: ax.axhline(len(SUB) - 0.5, color="white", lw=1.5)
-ax.set_xticks(range(len(GENES))); ax.set_xticklabels([f"{g} ({c})" for g, c in GENES], rotation=90, fontsize=6)
+ax.set_xticks(range(len(GENES))); ax.set_xticklabels([(rf"$\mathsf{{{g}}}$" if g == c else rf"$\mathsf{{{g}}}$ ({c})") for g, c in GENES], rotation=90, fontsize=6)   # R23 (RV-51): gene symbols in italics; the Htr2c column carries no class
 ax.set_yticks(range(len(ROWLAB))); ax.set_yticklabels(ROWLAB, fontsize=6)
 for i in range(len(ROWLAB)):
     for j in range(len(GENES)):
         ax.text(j, i, f"{100*MA[i, j]:.0f}", ha="center", va="center", fontsize=6, color="white" if MA[i, j] < 0.55 else "black")
-cb = figs[0][0].colorbar(im, ax=ax, fraction=0.05, pad=0.02, shrink=0.8); cb.set_label("fraction >0", fontsize=6); cb.ax.tick_params(labelsize=6)
+cb = figs[0][0].colorbar(im, ax=ax, fraction=0.05, pad=0.02, shrink=0.8); cb.set_label("% positive", fontsize=6); cb.ax.tick_params(labelsize=6)
+cb.set_ticks([0, 0.2, 0.4, 0.6, 0.8, 1.0]); cb.set_ticklabels(["0", "20", "40", "60", "80", "100"])   # R23 (RV-55): the bar in percent, as the tiles; same colour mapping (vmin 0, vmax 1)
 ax.set_title("Markers by sub-cluster", fontsize=7, loc="left")   # the longer title ran past the panel edge
 # ---- B ----
 ax = axes[1]; COL = {"WT": "#7f8c8d", "mdx23": "#3b6db5", "mdx52": "#c0392b"}; w = 0.26; x = np.arange(len(SUB))

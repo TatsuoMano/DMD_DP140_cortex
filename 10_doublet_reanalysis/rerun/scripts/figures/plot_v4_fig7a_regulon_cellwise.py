@@ -71,9 +71,9 @@ for sub, xt, ha, ys in [(L, -0.20, "left", ys_L), (R, 0.40, "right", np.linspace
 # R22 (R-L2-61, 2026-12-09): d in italic (Arial italic through the Arial-mapped mathtext set at the top); the
 # direction mdx52 − mdx23 stays in the label, and panel d states its own direction (mdx23 − mdx52)
 ax.set_xlabel(r"Cohen's $\mathit{d}$ over nuclei (mdx52 − mdx23)", fontsize=6.5)
-ax.set_ylabel("−log10 q (Wilcoxon, BH)", fontsize=6.5)
+ax.set_ylabel("−log10 q (Wilcoxon, BH)", fontsize=6.5, labelpad=2.5)   # R23 (RV-54): the title started 1.2 pt left of the page
 ax.set_title("Regulon activity across nuclei", fontsize=7)
-ax.tick_params(labelsize=6); ax.set_yticks([0, 5, 10, 15, 20])
+ax.tick_params(labelsize=6); ax.tick_params(axis="y", pad=2); ax.set_yticks([0, 5, 10, 15, 20])   # R23 (RV-54)
 ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=6, handlelength=0.8, labelspacing=0.25, borderaxespad=0.1)
 figprov.save_figure(fig, OUT, inputs=[SRC], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600},
                     note=f"Figure 7a (R17, {DR.VARIANT} mirror): 192 regulons, mdx23 vs mdx52 over nuclei; q<0.05 {int(sig.sum())} "

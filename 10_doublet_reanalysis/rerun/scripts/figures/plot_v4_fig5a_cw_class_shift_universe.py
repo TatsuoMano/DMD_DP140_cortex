@@ -48,6 +48,7 @@ RECT_R = [0.6388, 0.151, 0.3290, 0.7134]
 figprov.apply_arial()
 plt.rcParams.update({"pdf.fonttype": 42, "axes.unicode_minus": True})
 arial_mathtext()
+from _psup import ptext   # R23 (R-L2-76 form, as Supplementary Fig. 15a): exponent kept against its mantissa in the rotated p labels
 
 s = pd.read_csv(SUMMARY, sep="\t")
 a = pd.read_csv(ALL, sep="\t")
@@ -78,7 +79,9 @@ def bars(ax, col, pcol, off, panel, fs_tick):
             # floor 1/20,001; printed as the bound "p<5×10⁻⁵" rather than the point value "p=5.0×10⁻⁵"
             t = (r"p<$5\times10^{-5}$" if (pcol == "matched_p_one_sided" and p <= 1.0 / 20001 * (1 + 1e-6))
                  else (pfmt(p) if p < 0.05 else "n.s."))
-            ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
+            if t.startswith("p<"): ptext(ax, xi + (i - 1) * w, max(v, 0) + off, 5e-5, prefix="p<", sig=1, ha="center", fontsize=6, rotation=90, va="bottom")   # R23: "p<5×10" with "−5" attached
+            elif p < 0.001: ptext(ax, xi + (i - 1) * w, max(v, 0) + off, p, ha="center", fontsize=6, rotation=90, va="bottom")   # R23: m×10 with the exponent attached, as Supplementary Fig. 15a
+            else: ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
             drawn.append((panel, c, k, v, p, t))
     ax.axhline(0, color="black", lw=0.6); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=fs_tick)
     ax.tick_params(labelsize=6.5); ax.tick_params(axis="x", labelsize=fs_tick)
@@ -90,8 +93,8 @@ fig = plt.figure(figsize=FS)
 ax = fig.add_axes(RECT_L)
 bars(ax, "unmatched_shift", "ranksum_p_two_sided", 0.015, "left", 7)   # R22 (R-L2-63): 8 pt -> 7 pt; the composite scales this page by 1.035, so 7 pt prints at 7.2 pt
 ax.set_xlim(-0.579, 3.579); ax.set_ylim(-0.1, 1.85)
-ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
-ax.spines["left"].set_bounds(-0.1, 0.8)   # the axis line ends with the ticks; the space above holds the p labels and the key
+ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8])   # R23 (RV-57): the axis line and ticks run the full height of the axes, so the
+# two plot areas have the same height (the line used to end at 0.8, half the height of the right one); the key and the p labels stay inside
 ax.set_ylabel("mean cell-wise z, class minus rest\n(all expressed genes)", fontsize=7)
 ax.legend(fontsize=6, frameon=False, loc="upper left", borderaxespad=0.2)
 ax.set_title("Cell-wise rankings, against all expressed genes\n"

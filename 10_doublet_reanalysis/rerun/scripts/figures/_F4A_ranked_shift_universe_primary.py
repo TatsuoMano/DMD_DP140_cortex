@@ -65,27 +65,26 @@ def bars(ax, col, pcol, off, panel, fs_tick):
             else: ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
             drawn.append((panel, c, k, v, p, t))
     ax.axhline(0, color="black", lw=0.6); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=fs_tick)
-    ax.tick_params(labelsize=7); ax.tick_params(axis="x", labelsize=fs_tick)
+    ax.tick_params(labelsize=6.5); ax.tick_params(axis="x", labelsize=fs_tick)   # R23 (RV-53): tick sizes of Fig. 5a
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
 
 fig = plt.figure(figsize=FS)
 ax = fig.add_axes(RECT_L)
-bars(ax, "unmatched_shift", "ranksum_p", 0.008, "left", 8)
+bars(ax, "unmatched_shift", "ranksum_p", 0.008, "left", 7)   # R23 (RV-53): 8 -> 7 pt as Fig. 5a
 ax.set_xlim(-0.579, 3.579); ax.set_ylim(-0.05, 1.0)
-ax.set_yticks([0, 0.1, 0.2, 0.3, 0.4])
-ax.spines["left"].set_bounds(-0.05, 0.4)   # the axis line ends with the ticks; the space above holds the p labels and the key
-ax.set_ylabel("mean Wald statistic, class minus rest\n(all expressed genes)", fontsize=8)
+ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])   # R23 (RV-57 pair): the axis line and ticks run the full height of the axes, as in Fig. 5a
+ax.set_ylabel("mean Wald statistic, class minus rest\n(all expressed genes)", fontsize=7)   # R23 (RV-53)
 ax.legend(fontsize=6, frameon=False, loc="upper left", borderaxespad=0.2)
 ax.set_title("Per-animal pseudo-bulk rankings, against all expressed genes\n"
-             "(positive = lower in the genotype lacking more isoforms)", fontsize=7.5, loc="left")
+             "(positive = lower in the genotype lacking more isoforms)", fontsize=7, loc="left")   # R23 (RV-53)
 
 ax = fig.add_axes(RECT_R)
 bars(ax, "matched_shift", "matched_p", 0.006, "right", 7)
 ax.set_xlim(-0.45, 3.45); ax.set_ylim(-0.06, 0.33)
-ax.set_ylabel("shift of mean Wald statistic\nvs expression-matched genes", fontsize=8)
-ax.set_title("Expression-matched shift", fontsize=7.5, loc="left")
+ax.set_ylabel("shift of mean Wald statistic\nvs expression-matched genes", fontsize=7)   # R23 (RV-53)
+ax.set_title("Expression-matched shift", fontsize=7, loc="left")   # R23 (RV-53)
 
 figprov.save_figure(fig, A_.out, inputs=[IN], script=__file__, savefig_kwargs={"bbox_inches": None},
                     note=(f"R17 {DR.VARIANT} mirror. Supplementary build key S20A: left, class mean minus rest of the DESeq2 Wald statistic "

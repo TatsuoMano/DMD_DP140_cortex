@@ -31,7 +31,7 @@ for i, c in enumerate(["WT", "mdx23", "mdx52"]):
     ax.scatter(xs, q[V], s=6, marker="o", facecolor=np.where(q.lt5_nuclei, "white", "black").tolist(), edgecolor="black", lw=0.4, zorder=3)
 top = max(p[f"{DS.mod('CW_Down113')}_eqWT_units"].max(), p[f"{DS.mod('PB_Down31')}_eqWT_units"].max())          # over both modules of the pair
 ax.set_xlim(-0.546, 3.546); ax.set_ylim(-0.035 * top * 1.05, top * 1.05); ax.spines["bottom"].set_position(("data", 0)); ax.spines["left"].set_bounds(0, top * 1.05)   # stage 3: room below 0 for the points at 0; both spines start at 0
-ax.set_xticks(x); ax.set_xticklabels(SUB, fontsize=6.5); ax.set_ylabel(f"{NAME}{QUAL}\nmodule (WT = 1)", fontsize=6.5); ax.tick_params(labelsize=6.5)
+ax.set_xticks(x); ax.set_xticklabels(SUB, fontsize=6.5); ax.set_ylabel(f"{NAME}{QUAL}\nmodule (WT = 1)", fontsize=6.5, labelpad=2.5); ax.tick_params(labelsize=6.5); ax.tick_params(axis="y", pad=2)   # R23 (left edge): the y-axis title started left of the page; tick-label pad 2 pt and label pad 2.5 pt as Fig. 4a, axes rectangle unchanged (Fig. 4f and Supplementary Fig. 11f)
 ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=((0.5 - RECT[0]) / RECT[2], -0.14), ncol=3, handlelength=1, columnspacing=0.8)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.set_title(f"{NAME} per animal by sub-cluster", fontsize=7, loc="left")

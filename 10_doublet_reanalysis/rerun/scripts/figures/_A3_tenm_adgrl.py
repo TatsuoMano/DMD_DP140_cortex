@@ -149,7 +149,7 @@ def main():
                 if np.isnan(g[i, j]):
                     ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1,
                                  facecolor="#eeeeee", edgecolor="none", zorder=1))
-    axes[-1].set_xlabel("Pre-synaptic source", fontsize=6.5)
+    axes[-1].set_xlabel("Presynaptic source", fontsize=6.5)   # R23 (RV-58)
     cbar = fig.colorbar(im, ax=axes, fraction=0.04, pad=0.02, shrink=0.5)
     cbar.set_label("Δ communication probability", fontsize=6); cbar.ax.tick_params(labelsize=6)
 

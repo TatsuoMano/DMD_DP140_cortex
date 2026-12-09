@@ -99,7 +99,7 @@ if A_.panel in ("S14D", "all"):
     axes[1].legend(fontsize=6, frameon=False, loc="upper right", ncol=2, handlelength=0.9, columnspacing=0.8)
     axes[0].text(0.02, 0.99, "OR 1.95, 1.85 and 1.92 where estimable, all p>0.12\n(FCtx2 PacBio: one Dp140+ deep-layer nucleus in total)\nNanopore, both donors: Cochran–Mantel–Haenszel OR 1.86, p=0.072",
                  transform=axes[0].transAxes, ha="left", va="top", fontsize=6)
-    axes[1].text(0.02, 0.99, "Upper layers, Nanopore: OR 0.92 and 0.93, " + pfmt(1.0),   # R22 (R-L2-19): the two Nanopore datasets only
+    axes[1].text(0.02, 0.99, "Upper layers, Nanopore: OR 0.93 and 0.92, " + pfmt(1.0),   # R22 (R-L2-19): the two Nanopore datasets only; R23 (RV-48): in bar order, FCtx1 (7/73 vs 141/1,376, OR 0.929) then FCtx2 (5/101 vs 113/2,115, OR 0.923)
                  transform=axes[1].transAxes, ha="left", va="top", fontsize=6)
     save(fig, f"{ROOT}/Manuscript/Figures/figures_for_final/SupFig14/sfig14d_htr2c_within_layer",
          "S4D DP140+ rate in HTR2C+ against HTR2C- nuclei, within a layer", [f"{N}/RESULTS_htr2c_within_layer.md"], FS)

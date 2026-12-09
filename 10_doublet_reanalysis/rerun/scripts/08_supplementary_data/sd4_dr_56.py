@@ -24,7 +24,10 @@ F3 = f"{A}/2026-04-27_results_inventory/F3_DP140_effect_genes/F3_v5_DP140_effect
 MGIR = f"{A}/2026-09-24_mgi_strict_orthology/results"
 NAMED = ["Tenm4", "Cacng2", "Grin2b", "Cadm1", "Clstn2", "Lrrtm3", "Hivep2", "Zfp148", "Kcnd3", "Ntrk3", "Prkca"]   # genes named in the current text outside the PB set, in the order of first mention (stage-3 audit, 2026-10-22)
 NAMED_V3 = ["Hivep2", "Cadm1", "Clstn2", "Lrrtm3", "Tenm4", "Dlgap2", "Nrgn", "Adgrb1", "Kcnd3", "Gria1", "Grin2b", "Zfp148"]   # list of v3 (2026-09 text), for the record
-NAMED_LEFT_OUT = {"Rorb": "cell-type marker of the IT-like sub-cluster", "Htr2c": "named for the published Htr2c-null mice"}
+NAMED_LEFT_OUT = {"Rorb": "cell-type marker of the IT-like sub-cluster", "Htr2c": "named for the published Htr2c-null mice",
+                  # R23 (2026-12-09): the R22 Discussion names the retrograde-profiled ventral mPFC types by their markers (L5 S100b, L6 Npy, L2/3 Rorb);
+                  # cell-type markers, left out by the rule above (no workbook cell changes)
+                  "S100b": "cell-type marker of a retrograde-profiled mPFC type (Discussion)", "Npy": "cell-type marker of a retrograde-profiled mPFC type (Discussion)"}
 TEXT_FILES = [f"{NR}/gen_v4/gen_results_B.md", f"{NR}/gen_v4/gen_discussion.md", f"{NR}/gen_v4/gen_main_legends.md"]
 
 

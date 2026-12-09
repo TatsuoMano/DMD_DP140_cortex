@@ -62,8 +62,8 @@ ax_s = fig.add_axes([0.055, 0.16, 0.085, 0.30])   # per-resource totals
 x = np.arange(len(order))
 down = [sum(1 for _, d in members[k] if d == "Down") for k in order]
 upn = [combos[k] - d for k, d in zip(order, down)]
-ax_b.bar(x, down, color=COL_D, edgecolor="black", linewidth=0.35, label=f"lower in mdx52 ({NC['cw_down']})")
-ax_b.bar(x, upn, bottom=down, color=COL_U, edgecolor="black", linewidth=0.35, label=f"higher in mdx52 ({NC['cw_up']})")
+ax_b.bar(x, down, color=COL_D, edgecolor="black", linewidth=0.35, label="lower in mdx52")   # R23 (RV-56): counts of all 125 dropped; the bars hold the annotated genes only, as in Supplementary Fig. 15b
+ax_b.bar(x, upn, bottom=down, color=COL_U, edgecolor="black", linewidth=0.35, label="higher in mdx52")   # R23 (RV-56)
 ymax = max(combos.values())
 for xi, k in zip(x, order):
     ax_b.text(xi, combos[k] + ymax * 0.03, str(combos[k]), ha="center", fontsize=7)
@@ -107,7 +107,8 @@ for sp in ax_s.spines.values():
 quad = [k for k in order if len(k) == 4]
 if quad:
     genes = ", ".join(sorted(g for g, _ in members[quad[0]]))
-    fig.text(0.24, 0.02, f"all four: {genes}", fontsize=6.5, color="#34495e", ha="left")
+    _t4 = fig.text(0.24, 0.02, "all four: ", fontsize=6.5, color="#34495e", ha="left")   # R23 (RV-51): gene symbols in italics, as in Supplementary Fig. 15b
+    ax_b.annotate(genes, xy=(1, 0), xycoords=_t4, ha="left", va="bottom", fontsize=6.5, color="#34495e", fontstyle="italic", annotation_clip=False)
 
 figprov.save_figure(
     fig, OUT, savefig_kwargs={"bbox_inches": None}, inputs=[MEM, CNT], script=__file__,

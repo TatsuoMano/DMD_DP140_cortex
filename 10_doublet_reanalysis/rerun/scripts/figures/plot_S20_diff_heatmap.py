@@ -95,11 +95,11 @@ for lab, k, c in PANELS:
 for k, row_lab in (("count", "B"), ("weight", "E")):
     _, h, rect = canvas(row_lab)
     fig = plt.figure(figsize=(9.0 / 25.4, h / 25.4))
-    cax = fig.add_axes([0.06, rect[1], 0.18, rect[3]])   # same height and position as the heatmaps of the row
+    cax = fig.add_axes([0.02, rect[1], 0.18, rect[3]])   # same height and position as the heatmaps of the row; R23 (RV-50): x 0.06 -> 0.02
     cb = fig.colorbar(ScalarMappable(norm=Normalize(-VMAX[k], VMAX[k]), cmap="RdBu_r"), cax=cax)
-    cb.ax.tick_params(labelsize=6, length=1.5, width=0.4); cb.outline.set_linewidth(0.4)
+    cb.ax.tick_params(labelsize=6, length=1.5, width=0.4, pad=1.5); cb.outline.set_linewidth(0.4)   # R23 (RV-50): tick-label pad 3.5 -> 1.5 pt
     cb.solids.set_rasterized(False); cb.solids.set_edgecolor("face")
-    cb.set_label(f"\u0394 {k}", fontsize=6, labelpad=1)
+    cb.set_label(f"\u0394 {k}", fontsize=6, labelpad=0.5)   # R23 (RV-50): "\u0394 count" ended 2.4 pt past the 9 mm page
     figprov.save_figure(fig, drfig.panel(f"v4_s17_cbar_{k}"), inputs=[mat(a, k)[1] for a, _ in CON] + [mat("WT", k)[1]], script=__file__,
                         note=f"R17 {DR.VARIANT} mirror. Supplementary build key S17 color scale, interaction {k} (\u00b1{VMAX[k]:g})",
                         extra={"colorbar": {"cmap": "RdBu_r", "vmin": -float(VMAX[k]), "vmax": float(VMAX[k]), "units": f"difference in interaction {k}"}},

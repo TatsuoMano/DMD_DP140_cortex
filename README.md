@@ -22,7 +22,7 @@ in Supplementary Data 15; result tables are the Supplementary Data and Source Da
 | `03_development_organoids/` | BrainSpan trajectories and the cerebral organoid reanalysis: the long-read DP140 calls, the regional check of the six organoid runs of the source study, and the clustering of the three organoids kept after 28126_D84 was excluded as not telencephalic (`organoid_regional_reanalysis/`, 2026-12-08) | 25 |
 | `04_mouse_processing/` | mouse sci-RNA-seq3 processing (project scripts and the local changes to the sci-RNA-seq3 pipeline), cell types, proportions and the PN_L6_Htr2c sub-clusters | 24 |
 | `05_mouse_differential/` | cell-wise and per-animal differential expression, mixed models, leave-one-animal-out, power, and module scores | 38 |
-| `06_gene_sets_genetics/` | class-level tests, resource overlaps, GO, STRING, cross-disorder concordance, the idiopathic ASD reference, MAGMA and scDRS | 46 |
+| `06_gene_sets_genetics/` | class-level tests, resource overlaps, GO, STRING, cross-disorder concordance, the idiopathic ASD reference, MAGMA and scDRS | 47 |
 | `07_communication_regulons/` | CellChat and SCENIC regulon analyses | 17 |
 | `08_figures_tables/` | figure panel scripts (the exact versions recorded by the panels' provenance sidecars), composite layouts, and the builders of the Supplementary Data and Source Data files | 135 |
 | `09_shared/` | shared helpers imported by several scripts (figure saving with provenance, plotting style) | 5 |
@@ -45,8 +45,9 @@ current project file with the recorded sha256 or the snapshot that the provenanc
 - The PN_L6_Htr2c sub-clustering and UMAP (`10_doublet_reanalysis/server_scripts/downstream/trx40/T01_subcluster_umap.R`) and the
   module scores of the idiopathic ASD reference (`T04_velmeshev_modules.R` in the same folder) ran in a second R environment
   (R 4.5.2, Seurat 5.3.1, SeuratObject 5.2.0, uwot 0.2.4), as the script headers record. The MAST comparison of the ASD reference
-  (06_gene_sets_genetics/velmeshev2019/rerun_mast_htr2c_subcluster.R) ran through Seurat FindMarkers in R 4.3.2 with Seurat 4.3.0.1 and MAST 1.28.0,
-  mitochondrial genes excluded; it reproduces the gene list that autism_scRNA.Rmd wrote in 2024.
+  (06_gene_sets_genetics/velmeshev2019/rerun_mast_htr2c_subcluster.R) ran through Seurat FindMarkers in R 4.3.2 with Seurat 4.3.0.1 and MAST 1.28.0;
+  the reported 63-gene list is written from its full table by filter_significant_noMT.R in the same folder (Bonferroni p < 0.05,
+  |log2FC| > 0.25, mitochondrial genes excluded) and equals the gene list that autism_scRNA.Rmd wrote in 2024.
 - The mouse reads were processed with the sci-RNA-seq3 pipeline (github.com/JunyueC/sci-RNA-seq3_pipeline, commit f8f34970) with
   the local changes in `04_mouse_processing/sci3_pipeline_local_changes/`, driven by `04_mouse_processing/sci3_project/020_sci3_main.sh`;
   QC, integration, markers and cell-type labels are `030` to `050` in the same folder. CellChat was re-run in 2026-09
@@ -233,7 +234,7 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Supplementary Fig. 5a | `08_figures_tables/panels/_F1B_umap_htr2c.cef35fc1.py` |
 | Supplementary Fig. 5b | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` |
 | Supplementary Fig. 5c | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` |
-| Supplementary Fig. 5d | `08_figures_tables/panels/_S13S14S15_supp_panels.d684521f.py` |
+| Supplementary Fig. 5d | `08_figures_tables/panels/_S13S14S15_supp_panels.338057ba.py` |
 | Supplementary Fig. 6 | `02_human_single_cell/full_reaudit_F_allen_htr2c/analysis_plot_htr2c_subclass.py` |
 | Supplementary Fig. 7a | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.6bb6f3c8.py` |
 | Supplementary Fig. 7c | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` |
@@ -406,14 +407,14 @@ The outputs are not in the repository; the article's values are in Supplementary
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_f2.py` | 430 | 20261005 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F3C_per_mouse_PB_top12.py` | 20 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F4C_string_PB50.py` | 60 | 7 |
-| `10_doublet_reanalysis/rerun/scripts/figures/_F7_subcluster_PB.py` | 61 | 3 |
+| `10_doublet_reanalysis/rerun/scripts/figures/_F7_subcluster_PB.py` | 64 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_S15_scdrs_three_gwas.py` | 145 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` | 24 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/analysis_pb_modules_panels.py` | 112 | 1 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 872 | 7 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 928 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 929 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 958 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 928 | 7 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 984 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 985 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1014 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig3d_cw_down113_per_animal.py` | 17 | 1 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.py` | 25 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s13b_cw_down113_donor.py` | 16 | 2 |

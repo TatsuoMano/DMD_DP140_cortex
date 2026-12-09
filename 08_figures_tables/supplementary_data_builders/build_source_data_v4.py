@@ -727,8 +727,8 @@ def r22_fig4d():
                  ("Down-113 module, WT mean of the cell type = 1", L(pa.wt1), "Animal mean divided by the mean of the four WT animals of the cell type.")],
                 "animals (4 per genotype)", "none", exp={"Cell type": L(pa.c)},
                 source="2026-09-03_full_reaudit/K_pb_modules/data/per_animal_celltype_modules.csv (the input of G4_celltype_steps.tsv)", row_unit="one row per cell type and animal", status="new (not drawn)"),
-             NB(S, "D", "Fig. 4D (continued). One row per cell type: two-sided Welch t test of the animal means, mdx23 against mdx52, with the Welch-Satterthwaite degrees of freedom (not drawn). Unit: animals (4 per genotype).",
-                [("Cell type", L(tw.c), "Cell type."), ("Welch t", L(tw.t), "t statistic, mdx23 against mdx52."), ("Degrees of freedom (Welch-Satterthwaite)", L(tw.df), "Degrees of freedom of the Welch test."),
+             NB(S, "D", "Fig. 4D (continued). One row per cell type: two-sided Welch t test of the animal means, mdx23 against mdx52, with the Welch–Satterthwaite degrees of freedom (not drawn). Unit: animals (4 per genotype).",
+                [("Cell type", L(tw.c), "Cell type."), ("Welch t", L(tw.t), "t statistic, mdx23 against mdx52."), ("Degrees of freedom (Welch–Satterthwaite)", L(tw.df), "Degrees of freedom of the Welch test."),
                  ("p value, two-sided", L(tw.p), "Equal to the Welch p value of the first block.")],
                 "animals (4 per genotype)", "Welch t test", exp={"p value, two-sided": [float(g4.loc[c, "welch_p_23_vs_52"]) for c in tw.c]},
                 source="recomputed from the block above; p checked against G4_celltype_steps.tsv", row_unit="one row per cell type", status="new (not drawn)")]
@@ -773,6 +773,7 @@ def r22_s8c():
     dm = s.groupby("donor_id").agg(age=("age", "first"), pcw=("pcw", "first"), period=("period", "first"), epoch=("epoch", "first"), n=("pcw", "size"),
                                    down=("Down_MGIstrict", "mean"), up=("Up_MGIstrict", "mean")).reset_index().sort_values(["pcw", "donor_id"]).reset_index(drop=True)
     dm["prenatal"] = dm.pcw < 40
+    EPN = {"early_fetal": "early fetal", "later_fetal": "later fetal", "postnatal": "postnatal"}   # R23 (RV-42): display names of the epochs
     rows = []
     for nm, c, key in [("Down-113", "down", "Down_MGIstrict"), ("Up-23", "up", "Up_MGIstrict")]:
         mw = mannwhitneyu(dm.loc[~dm.prenatal, c], dm.loc[dm.prenatal, c], alternative="two-sided")
@@ -783,12 +784,12 @@ def r22_s8c():
         adult = dm.loc[dm.period.str.startswith("adult"), c]
         nm = _r22_lab(nm)
         rows += [dict(m=nm, t="Two-sided Mann-Whitney U, postnatal against prenatal donors", n=f"{int((~dm.prenatal).sum())} postnatal, {int(dm.prenatal.sum())} prenatal", st="U", v=float(mw.statistic), p=float(mw.pvalue)),
-                 dict(m=nm, t="Kruskal-Wallis across three epochs (early fetal, later fetal, postnatal)", n=" / ".join(f"{e} {int((dm.epoch == e).sum())}" for e in ["early_fetal", "later_fetal", "postnatal"]), st="H (2 degrees of freedom)", v=float(kw.statistic), p=float(kw.pvalue)),
+                 dict(m=nm, t="Kruskal-Wallis across three epochs (early fetal, later fetal, postnatal)", n=" / ".join(f"{EPN[e]} {int((dm.epoch == e).sum())}" for e in ["early_fetal", "later_fetal", "postnatal"]), st="H (2 degrees of freedom)", v=float(kw.statistic), p=float(kw.pvalue)),
                  dict(m=nm, t="Adult-period mean of the donor means (donors weighted equally)", n=f"{len(adult)} adult donors", st="mean", v=float(adult.mean()), p=None)]
     t = pd.DataFrame(rows)
     return [NB(S, "C", "Supplementary Fig. 8C (continued). One row per BrainSpan donor: mean of the sample scores of the Down-113 and Up-23 modules over the neocortical samples of the donor (the unit of the tests; not drawn). Unit: donors.",
                [("Donor", L(dm.donor_id), "BrainSpan donor identifier."), ("Age", L(dm.age), "Age as reported by BrainSpan."), ("Post-conception weeks", L(dm.pcw), "Age converted to post-conception weeks."),
-                ("Developmental period", L(dm.period), "Period of the donor."), ("Epoch", L(dm.epoch), "Epoch of the Kruskal-Wallis test."), ("Prenatal (below 40 post-conception weeks)", L(dm.prenatal), "Group of the Mann-Whitney test."),
+                ("Developmental period", [re.sub(r"(\d)-(\d)", "\\1–\\2", x) for x in L(dm.period)], "Period of the donor."), ("Epoch", [EPN[x] for x in L(dm.epoch)], "Epoch of the Kruskal-Wallis test."), ("Prenatal (below 40 post-conception weeks)", L(dm.prenatal), "Group of the Mann-Whitney test."),
                 ("Samples of the donor", L(dm.n), "Neocortical samples averaged."), ("Down-113 module score, donor mean", L(dm.down), "Mean of the sample scores of the donor."),
                 ("Up-23 module score, donor mean", L(dm.up), "Mean of the sample scores of the donor.")],
                "donors (42)", "none", exp={"Samples of the donor": [int((s.donor_id == d).sum()) for d in dm.donor_id]},
@@ -857,8 +858,8 @@ def r22_s13():
     check(S, "A", "R22: every listed gene is marked significant with adjusted p below 0.05 and |log2FC| above 0.25", bool(v.significant.all()) and bool((v.p_val_adj < 0.05).all()) and bool((v.avg_log2FC.abs() > 0.25).all()))
     check(S, "A", "R22: the re-run list holds the genes of the list used by the overlap test, with the same log2 fold changes", set(v.index) == set(v0.index) and np.allclose(v.loc[v0.index, "avg_log2FC"], v0.avg_log2FC, atol=1e-9))
     return [NB(S, "A", "Supplementary Fig. 13A (continued). One row per gene that differed between ASD and control nuclei of the HTR2C+ layer 5/6 cluster of the Velmeshev data (MAST 1.28.0 through Seurat FindMarkers, R 4.3.2 and Seurat 4.3.0.1, nuclei as the unit, mitochondrial genes excluded, Bonferroni-adjusted p below 0.05 and |log2 fold change| above 0.25; the list entered into the overlap test before its intersection with the expressed universe; not drawn). Unit: nuclei.",
-               [("Human gene", [str(x) for x in v.index], "Gene symbol in the human data."), ("Average log2 fold change, ASD against control", L(v.avg_log2FC), "Seurat FindMarkers avg_log2FC."),
-                ("Fraction of ASD nuclei expressing", L(v["pct.1"]), "pct.1."), ("Fraction of control nuclei expressing", L(v["pct.2"]), "pct.2."),
+               [("Human gene", [str(x) for x in v.index], "Gene symbol in the human data."), ("Average log2 fold change, control against ASD", L(v.avg_log2FC), "Seurat FindMarkers avg_log2FC with control as ident.1 and ASD as ident.2; positive values are higher in control."),
+                ("Fraction of control nuclei expressing", L(v["pct.1"]), "pct.1 (ident.1, control)."), ("Fraction of ASD nuclei expressing", L(v["pct.2"]), "pct.2 (ident.2, ASD)."),
                 ("p value", L(v.p_val), "MAST p value."), ("Adjusted p value", L(v.p_val_adj), "Bonferroni-adjusted p value.")],
                "nuclei", "MAST (Seurat FindMarkers), Bonferroni", exp={"Adjusted p value": L(v.p_val_adj)},
                source="2026-12-09_mast_rerun/results/velmeshev_2019_HTR2C_subcluster_significant_rerun_R432_MAST1280_noMT.csv (re-run of 2026-12-09; same 63 genes as the list of the overlap test)", row_unit="one row per gene", status="new (not drawn)")]
@@ -874,7 +875,7 @@ def r22_s14():
     return [NB(S, "C", "Supplementary Fig. 14C (continued). STRING protein-protein interaction enrichment of the 136 genes reported by the STRING v12.0 API (ppi_enrichment, Mus musculus, combined score at least 0.4, whole-genome background; values given in the legend; not drawn). Unit: genes.",
                [("Query genes", [int(r.n_query)], "Genes submitted."), ("Edges observed", [int(r.api_ppi_enrichment_edges)], "Edges among the query genes."),
                 ("Edges expected", [int(r.api_expected_edges)], "Edges expected for a random set of proteins of the same size and degree distribution (STRING)."),
-                ("PPI enrichment p value", [float(r.api_ppi_p)], "p value of the STRING API; 0 means below the reporting floor of the API (below 1×10⁻¹⁶)."),
+                ("PPI enrichment p value", [("<1×10⁻¹⁶ (API value 0)" if float(r.api_ppi_p) == 0 else float(r.api_ppi_p))], "p value of the STRING API; the API reports 0 below its floor, written here as <1×10⁻¹⁶ (API value 0)."),   # R23 (RV-40)
                 ("Edges in the local edge table", [len(e)], "Edges of the network block above.")],
                "genes", "STRING PPI enrichment (API)", exp={"Edges observed": [len(e)]},
                source="results/LB2/api_concordance.tsv (set CW); S136_edges.tsv", row_unit="one row", status="new (not drawn)")]
@@ -1368,7 +1369,7 @@ def _fig4_cellwise_items():
     items.append(NB(S, "C", "Fig. 4C (continued). Tests on the animal means (4 animals per genotype) and the two genotype steps.",
                     [("Test", [x[0] for x in tests], "Test and comparison."), ("Statistic", [x[1] for x in tests], "Name of the test statistic."),
                      ("Statistic value", [x[2] for x in tests], "Value of the statistic; empty for the permutation test, which reports only p."),
-                     ("Degrees of freedom", dfs, "Kruskal-Wallis: groups minus one; Welch t test: Welch-Satterthwaite degrees of freedom; empty for the permutation test."),
+                     ("Degrees of freedom", dfs, "Kruskal-Wallis: groups minus one; Welch t test: Welch–Satterthwaite degrees of freedom; empty for the permutation test."),
                      ("p value", [x[3] for x in tests], "Two-sided p value."),
                      ("Shown in the panel", [x[4] for x in tests], "True when the p value is printed in the panel title.")],
                     "animals", "Kruskal-Wallis; Welch t; exact permutation",
@@ -2777,11 +2778,14 @@ CONTENTS_FIX = {
     ("Fig. 1", "F"): dict(row_unit="one row per sub-cluster, platform and donor; one row per platform and comparison"),
     ("Fig. 2", "A"): dict(test="LOWESS smoothing (no test); two-sided Mann–Whitney U test (donor means, prenatal against postnatal); Spearman correlation"),
     ("Fig. 2", "B"): dict(row_unit="one row per organoid stage"),
-    ("Fig. 2", "D"): dict(row_unit="one row per marker and Seurat cluster; one row per marker"),
+    ("Fig. 2", "D"): dict(row_unit="one row per marker and Seurat cluster; one row per marker", stat_unit="genes; cells"),   # R23 (RV-36): unit of the R22 block
     ("Fig. 2", "F"): dict(row_unit="one row per stage and group; one row per stage", stat_unit="cells", test="two-sided Fisher exact test (per stage)"),
     ("Fig. 3", "A"): dict(row_unit="none (schematic)"),
     ("Fig. 3", "C"): dict(row_unit="one row per sub-cluster and drawn marker; one row per sub-cluster and marker of Supplementary Table 1"),
     ("Fig. 3", "D"): dict(row_unit="one row per species, sub-cluster and gene"),
+    ("Fig. 4", "C"): dict(test="Kruskal–Wallis test; Welch t test (mdx23 vs mdx52, WT vs mdx52); exact permutation test (mdx23 vs mdx52)"),   # R23 (RV-34): tests of the legend and the block
+    ("Fig. 4", "D"): dict(stat_unit="animals (4 per genotype); cell types for the Mann–Whitney test",
+                          test="Welch t test on animal means (mdx23 vs mdx52); two-sided Mann–Whitney U test (excitatory vs glial cell types)"),   # R23 (RV-34)
     ("Fig. 6", "B"): dict(row_unit="one row per ligand–receptor pair; one row per pathway"),
     ("Fig. 7", "B"): dict(row_unit="one row per regulon and animal; one row per regulon"),
     ("Fig. 7", "C"): dict(row_unit="one row per regulon–target link; one row per candidate regulon",
@@ -2804,7 +2808,7 @@ CONTENTS_FIX = {
     ("Supplementary Fig. 5", "C"): dict(row_unit="one row per layer class and HTR2C status"),
     ("Supplementary Fig. 5", "D"): dict(row_unit="one row per layer group and dataset",
                                         test="two-sided Fisher exact test; Cochran–Mantel–Haenszel test (no continuity correction)"),
-    ("Supplementary Fig. 6", ""): dict(row_unit="one row per bar or donor point; one row per atlas and subclass"),
+    ("Supplementary Fig. 6", ""): dict(row_unit="one row per bar or donor point; one row per atlas and subclass", stat_unit="donors; cells or nuclei (pooled block)"),   # R23 (RV-36)
     ("Supplementary Fig. 7", "A"): dict(row_unit="one row per sub-cluster and gene; one row per marker of sub-cluster 0"),
     ("Supplementary Fig. 7", "B"): dict(row_unit="one row per dataset or donor-stratified model",
                                         test="two-sided Fisher exact test per dataset; Mantel–Haenszel test with the donors as strata (continuity-corrected); logistic regression with the donor as a covariate (two-sided Wald test)"),
@@ -2819,6 +2823,9 @@ CONTENTS_FIX = {
                                          test="NEBULA negative binomial mixed model (Wald), Benjamini–Hochberg"),
     ("Supplementary Fig. 14", "A"): dict(row_unit="one row per reference set and query set"),
     ("Supplementary Fig. 14", "B"): dict(row_unit="one row per reference set"),
+    ("Supplementary Fig. 13", "A"): dict(stat_unit="genes (7,384 expressed genes); nuclei (MAST block)"),   # R23 (RV-36): final Supplementary Fig. 16a
+    ("Supplementary Fig. 20", "C"): dict(row_unit="one row per STRING edge among the 40 pseudo-bulk genes; one row per node; one enrichment row",
+                                         test="STRING PPI enrichment test; empirical test against expression-matched random sets"),   # R23 (RV-35): final Supplementary Fig. 15c
     ("Supplementary Fig. 16", "A"): dict(row_unit="one row per bar or signature gene",
                                          test="two-sided exact binomial test against an even split of signs, Benjamini–Hochberg over six comparisons; two-sided Fisher exact test of sign association"),
     ("Supplementary Fig. 16", "B"): dict(row_unit="one row per bar",

@@ -52,7 +52,7 @@ fig = plt.figure(figsize=FIGSIZE)
 axA = fig.add_axes(AX_RECT)
 axA.bar([0, 1], [k, exp], color=[COL_OBS, COL_EXP], edgecolor="black", lw=0.5, width=0.6)
 axA.set_xticks([0, 1]); axA.set_xticklabels(["observed", "expected\n(by chance)"], fontsize=6.5)
-axA.set_ylabel("genes in the overlap", fontsize=6.5)   # R22 (R-L2-31, R-L2-54); axA.tick_params(labelsize=6.5)
+axA.set_ylabel("genes in the overlap", fontsize=6.5, labelpad=2.5); axA.tick_params(labelsize=6.5); axA.tick_params(axis="y", pad=2)   # R22 (R-L2-31, R-L2-54); R23 (left edge): the R22 comment had swallowed the tick_params call (tick labels 8 pt, title at -0.01 pt); 6.5 pt restored, pads as Fig. 4a
 top = max(k, exp)
 axA.set_ylim(0, top * 1.9 + 0.5)
 axA.text(0, k + 0.06, f"{k}", ha="center", va="bottom", fontsize=7, fontweight="bold")

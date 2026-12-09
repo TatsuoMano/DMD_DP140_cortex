@@ -79,3 +79,14 @@ the L13 cell metadata; the agreement of the re-clustering as a README note), `sd
 (per-seed Fos, Hdac2 and Klf7), `sd4_dr_r22.py` (the rest). The presentation of the final files (article figure names and lower-case panel
 letters, en dashes in two-person test names and two-entity compounds, American spelling, presynaptic and postsynaptic) is applied by
 `Manuscript/Reviews/nc_rebuild_2026-09-28/v4/finalize_supp_files_v4.py` (`present()`).
+
+## Re-verification of R22 (R23, 2026-12-09)
+
+Table: the reconciled table of the re-verification of 2026-12-09; diff of the rebuilt files against the package:
+`r22/workbook_diff_R23.md`. `sd4_dr_r22.py`: the run of the sheet Animal-level GSEA is "the seed-11 run of the animal-level class tests"
+(README rows, sweep column, a note that it is not Run 2 of the sheet Animal-level ranking), "the animal-level sheets", README item Reference
+of key 11, author-year references of key 13 (`k13_ref`), numbered notes of key 3 before the sheet-named notes (`k3_notes`), and ≥, ≤, ×, 0–1,
+×10⁻ⁿ in the README text column of every file (`notation_all`). `sd4_dr_56.py`: S100b and Npy (markers of the retrograde-profiled types named
+in the Discussion) left out of the text check of key 5. Source Data (`v4/build_source_data_v4.py`): Contents units and tests (Fig. 2d, 4c,
+4d, Supplementary Figs. 6, 15c, 16a), Welch–Satterthwaite, the STRING API p below 1×10⁻¹⁶, epoch names and en-dash ranges of the
+Supplementary Fig. 8c donor blocks.

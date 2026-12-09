@@ -81,7 +81,7 @@ for tf in tf_with:
     ax.scatter(x, y, marker="s", s=210 if hi else 150, color="#c0392b" if hi else "#4a4a4a",
                edgecolor="black", lw=0.7, zorder=4)
     ax.text(x, y + 0.14, tf, fontsize=6.5 if hi else 6, ha="center", va="bottom",
-            color="black", fontweight="bold", fontstyle="italic", zorder=6)
+            color="black", fontweight="bold", fontstyle="normal", zorder=6)   # R23 (RV-52): regulon names in roman, as in Supplementary Fig. 22 and the legend
 leg = [Line2D([0], [0], marker="s", color="w", markerfacecolor="#c0392b", markeredgecolor="black", markersize=6, label=f"TF regulon ({HL})"),
        Line2D([0], [0], marker="s", color="w", markerfacecolor="#4a4a4a", markeredgecolor="black", markersize=5.5, label="TF regulon (other)"),
        Line2D([0], [0], marker="o", color="w", markerfacecolor="#8aa5c8", markeredgecolor="black", markersize=6, label=f"target in the {NC['cw_called']} genes"),

@@ -186,6 +186,7 @@ def k14():
 # ----------------------------------------------------------------------------------------------------------------------
 # key 15 (final Supplementary Data 9): run labels, dates, and the animal-level GSEA and sweep (Supplementary Table 2)
 # ----------------------------------------------------------------------------------------------------------------------
+SEED2 = "seed-11 run of the animal-level class tests"   # R23 (RV-27, coordinator decision 2026-12-09, corrected: the repeat run used random seed 11): name of the run of the sheet Animal-level GSEA
 MODES = [("strict_keepU", "Primary (MGI one-to-one orthologs; genes without an ortholog kept as non-members)"), ("strict", "One-to-one with removal"),
          ("class_keepU", "Homology classes"), ("class", "Homology classes with removal"), ("uppercase", "Uppercase symbol")]
 SETS5 = ["SynGO_post_only", "SynGO", "SFARI", "GENCC", "G2P_DD"]
@@ -236,7 +237,7 @@ def k15():
         for s in SETS5:
             r0 = k.loc[(m_, s)]
             row = {"Ortholog definition": lab_, "Mode": m_, "Class": s, "Universe genes": int(gs[(gs["mode"] == m_)].universe.iloc[0]), "Genes in class": int(r0.n_in),
-                   "Matched p (one-sided; main setting)": float(r0.p_one_sided), "Run of the matched p": ("first run (Run 1 of the sheet Animal-level ranking for the primary definition)" if str(r0.p_source).startswith("A:") else "second run (sheet Animal-level GSEA)"),
+                   "Matched p (one-sided; main setting)": float(r0.p_one_sided), "Run of the matched p": ((("first run (Run 1 of the sheet Animal-level ranking)" if m_ == "strict_keepU" else "first run")) if str(r0.p_source).startswith("A:") else SEED2 + " (sheet Animal-level GSEA)"),   # R23 (RV-27)
                    "BH q of the matched p over the five classes": float(r0.BH_q_5classes)}
             for b in (5, 10, 20):
                 x = sw[(sw["mode"] == m_) & (sw.bins == b) & (sw["set"] == s)]
@@ -263,7 +264,7 @@ def k15():
     scols = [("Ortholog definition", "Mouse-to-human mapping of the class membership (Supplementary Table 2b)"), ("Mode", "Code of the mapping"), ("Class", "Resource class"),
              ("Universe genes", "Expressed genes in the universe of the mapping"), ("Genes in class", "Universe genes belonging to the class"),
              ("Matched p (one-sided; main setting)", "One-sided empirical p of the expression-matched test in its main setting (20 baseMean bins, 20,000 draws)"),
-             ("Run of the matched p", "Run the matched p comes from: the first run for SFARI, SynGO, postsynaptic-only SynGO and GenCC, the second run for the Gene2Phenotype panel, which the first run did not test"),
+             ("Run of the matched p", "Run the matched p comes from: the first run for SFARI, SynGO, postsynaptic-only SynGO and GenCC, the " + SEED2 + " for the Gene2Phenotype panel, which the first run did not test"),
              ("BH q of the matched p over the five classes", "Benjamini–Hochberg q of the matched p across the five classes within the mapping")]
     for b in (5, 10, 20):
         scols += [(f"Sweep shift, {b} bins", f"Class mean minus the mean of expression-matched random sets, {b} baseMean bins"),
@@ -275,15 +276,18 @@ def k15():
     nfS = {c: ("0.0000" if "shift" in c else "0.00E+00") for c, _ in scols if c.startswith(("Sweep", "Matched p", "BH q"))}
     add_sheet(wb, key, "Animal-level GSEA", G, {"Ortholog definition": 40, "Mode": 14, "Class": 16}, nfG, "R-L1-03, R-L1-09, R-L2-38: the second run of Supplementary Table 2a (footnote c) and its GSEA")
     add_sheet(wb, key, "Animal-level sweep", Sw, {"Ortholog definition": 40, "Mode": 14, "Class": 16, "Run of the matched p": 40}, nfS, "R-L1-09, R-L2-38: the values of Supplementary Table 2b")
-    desc = {"Animal-level GSEA": f"Second run of the animal-level class tests on the Dp140-loss step (mdx23 vs mdx52): weighted pre-ranked GSEA (5,000 gene-label permutations) and the expression-matched test with a separate random seed (20 baseMean bins, 20,000 draws), for the five classes and presynaptic-only SynGO under five ortholog definitions ({len(G)} rows). Supplementary Table 2a takes its GSEA columns and the matched shift and p of the Gene2Phenotype panel from this run.",
+    desc = {"Animal-level GSEA": f"The {SEED2} on the Dp140-loss step (mdx23 vs mdx52): weighted pre-ranked GSEA (5,000 gene-label permutations) and the expression-matched test with a separate random seed (20 baseMean bins, 20,000 draws), for the five classes and presynaptic-only SynGO under five ortholog definitions ({len(G)} rows). Supplementary Table 2a takes its GSEA columns and the matched shift and p of the Gene2Phenotype panel from this run.",
             "Animal-level sweep": f"Expression-matched test of the five classes on the animal-level ranking of the Dp140-loss step under five ortholog definitions: the matched p of the main setting with its Benjamini–Hochberg q across the five classes, and a separate sweep of 100,000 permutations at 5, 10, and 20 baseMean bins with two-sided p and Benjamini–Hochberg q ({len(Sw)} rows; the values of Supplementary Table 2)."}
     readme_insert(wb, key, "Sheet", [("Sheet", n_, bk(desc[n_])) for n_ in ("Animal-level GSEA", "Animal-level sweep")], "R-L1-09, R-L2-38: two sheets added")
     if any(a == "Rows" for _, a, _, _ in _readme_rows(wb["README"])):
         readme_insert(wb, key, "Rows", [("Rows", "Animal-level GSEA", str(len(G))), ("Rows", "Animal-level sweep", str(len(Sw)))], "rows of the added sheets")
     readme_insert(wb, key, "Column", [("Column", f"Animal-level GSEA: {c}", d) for c, d in gcols] + [("Column", f"Animal-level sweep: {c}", d) for c, d in scols], "columns of the added sheets")
-    readme_insert(wb, key, "Note", [("Note", "Animal-level GSEA: 1", "Both runs use the animal-level (pseudo-bulk DESeq2) Wald statistic of the Dp140-loss step. The two runs of the matched test differ only in the random seed; the first run is the source of the Run 1 rows of the sheet Animal-level ranking for the primary definition."),
+    readme_insert(wb, key, "Note", [("Note", "Animal-level GSEA: 1", "The first run and the " + SEED2 + " use the animal-level (pseudo-bulk DESeq2) Wald statistic of the Dp140-loss step. The two runs of the matched test differ only in the random seed; the first run is the source of the Run 1 rows of the sheet Animal-level ranking for the primary definition."),
+                                    ("Note", "Animal-level GSEA: 2", "The seed-11 run is a repeat of the animal-level class-test script with random seed 11 (Run 1 of the sheet Animal-level ranking used seed 5); it is not Run 2 of that sheet, which applies the sampler of the cell-wise class tests to the animal-level ranking."),   # R23 (RV-27)
                                     ("Note", "Animal-level sweep: 1", "The sweep p are two-sided and computed in a separate run (seeds 20261000 plus the number of bins); the matched p of the main setting are one-sided.")],
                   "notes of the added sheets")
+    text(wb, key, "README", "in the animal-level sheet it comes from a 4 vs 4 animal pseudo-bulk model", "in the animal-level sheets it comes from a 4 vs 4 animal pseudo-bulk model",
+         "R23 (RV-43): three animal-level sheets")
     save(wb, key)
     e = _entry(key)
     for nm, df, cols in (("Animal-level GSEA", G, gcols), ("Animal-level sweep", Sw, scols)):
@@ -406,6 +410,7 @@ def k11():
             ws.cell(r, 2).value = FILL[name]; _log(key, "Datasets and resources", f"B{r}", "", FILL[name], "R-L4-09, R-L9-19: reference of the resource" + (" (decision d: brainspan2013 and li2018brain)" if name.startswith("BrainSpan") else ""))
     assert all(ws.cell(r, 2).value for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value != "Genes extracted from the three atlases")
     text(wb, key, "README", "Reference of the dataset in the reference list (citation key).", "Reference of the dataset in the reference list (first author or consortium and year).", "R-L4-09")
+    text(wb, key, "README", "Datasets and resources: Citation key", "Datasets and resources: Reference", "R23 (RV-32): the column is Reference")
     text(wb, key, "Datasets and resources", "analyzed: 21792_D89 (SRR25656343), 19101_D137 (SRR23933210), and 21792_D145 (SRR25656344);",
          "analyzed: 21792_D89 (SRR25656343), 19101_D137 (SRR23933210), and 21792_D145 (SRR25656344), with the Iso-Seq runs of 19101_D137 (SRR23933214, SRR23933215) and 21792_D145 (SRR25656345, SRR25656346, SRR25656347);",
          "R-L9-10: the five Iso-Seq run accessions (NCBI SRA run table of PRJNA947248, fetched 2026-12-09)")
@@ -446,9 +451,84 @@ def k13():
     save(wb, key)
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# R23 (2026-12-09, re-verification of R22: RECONCILED_reverify.md)
+# ----------------------------------------------------------------------------------------------------------------------
+REF13 = {"abrahams2013": "Abrahams et al. 2013", "koopmans2019": "Koopmans et al. 2019", "thormann2019": "Thormann et al. 2019",
+         "distefano2022": "DiStefano et al. 2022", "velmeshev2019": "Velmeshev et al. 2019", "popp2026": "Popp et al. 2026", "kochinke2016": "Kochinke et al. 2016"}
+
+
+def k13_ref():
+    """RV-33: the citation keys of Supplementary Data 16 in the author-year form of Supplementary Data 15 (refs.bib: all seven have more than two authors)."""
+    key = 13; wb = openpyxl.load_workbook(_path(key)); ws = wb["Gene sets"]
+    hdr = [c.value for c in ws[1]]
+    j = hdr.index("Citation key") + 1
+    ws.cell(1, j).value = "Reference"
+    _log(key, "Gene sets", f"header {get_column_letter(j)}1", "Citation key", "Reference", "RV-33: author and year, as Supplementary Data 15")
+    for r in range(2, ws.max_row + 1):
+        v = ws.cell(r, j).value
+        if v:
+            new = "; ".join(REF13[k.strip()] for k in str(v).split(";"))
+            ws.cell(r, j).value = new; _log(key, "Gene sets", f"{get_column_letter(j)}{r}", v, new, "RV-33: author and year")
+    text(wb, key, "README", "Gene sets: Citation key", "Gene sets: Reference", "RV-33: column renamed")
+    text(wb, key, "README", "Reference in the reference list.", "Reference in the reference list (first author and year).", "RV-33: as Supplementary Data 15")
+    save(wb, key)
+    e = _entry(key)
+    for s_ in e["sheets"]:
+        for c in s_.get("columns", []) or []:
+            if isinstance(c, dict) and c.get("name") == "Citation key":
+                c["name"] = "Reference"
+
+
+def k3_notes():
+    """RV-45: numbered notes 1 to 6 together, then the notes named after a sheet (order otherwise kept)."""
+    key = 3; wb = openpyxl.load_workbook(_path(key)); ws = wb["README"]
+    rr = _readme_rows(ws)
+    notes = [(r, b, c) for r, a, b, c in rr if a == "Note"]
+    rows_ = [r for r, _, _ in notes]
+    assert rows_ == list(range(rows_[0], rows_[-1] + 1)), rows_
+    num = [x for x in notes if re.fullmatch(r"\d+", str(x[1]))]; named = [x for x in notes if not re.fullmatch(r"\d+", str(x[1]))]
+    assert [int(b) for _, b, _ in num] == list(range(1, len(num) + 1)) and len(num) == 6, [b for _, b, _ in num]
+    new = sorted(num, key=lambda x: int(x[1])) + named
+    old_order = [str(b) for _, b, _ in notes]
+    for i, (_, b, c) in enumerate(new):
+        ws.cell(rows_[0] + i, 1).value = "Note"; ws.cell(rows_[0] + i, 2).value = b; ws.cell(rows_[0] + i, 3).value = c
+    _log(key, "README", f"rows {rows_[0]}-{rows_[-1]}", ", ".join(old_order), ", ".join(str(b) for _, b, _ in new), "RV-45: numbered notes together, then the sheet-named notes")
+    save(wb, key)
+
+
+_SUP = str.maketrans("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+
+
+def _notation(t):
+    t = re.sub(r" ?>= ?", " ≥ ", t)
+    t = re.sub(r" ?<= ?", " ≤ ", t)
+    t = re.sub(r"(?<=[\w),%]) x (?=[\w(])", " × ", t)
+    t = re.sub(r"(?<![\w.-])0-1(?![\w.])", "0–1", t)
+    t = re.sub(r"(?<![\w.])(\d+(?:\.\d+)?)e(-?)0*(\d+)(?![\w.])", lambda m: f"{m.group(1)}×10{(m.group(2) + m.group(3)).translate(_SUP)}", t)
+    return t
+
+
+def notation_all():
+    """RV-44: README text column of every file: ≥, ≤, ×, 0–1 and ×10⁻ⁿ for the ASCII forms. The Item column is left as it is,
+    because its column names repeat the headers of the data sheets."""
+    for key in range(1, 17):
+        wb = openpyxl.load_workbook(_path(key)); ws = wb["README"]; n = 0
+        for r in range(1, ws.max_row + 1):
+            c = ws.cell(r, 3); v = c.value
+            if isinstance(v, str):
+                w = _notation(v)
+                if w != v:
+                    c.value = w; n += 1
+                    _log(key, "README", f"text {c.coordinate}", v, w, "RV-44: mathematical notation")
+        if n:
+            save(wb, key)
+        wb.close()
+
+
 def apply(man):
     assert man is MAN
-    for f in (k10, k1, k2, k3, k14, k15, k16, k7, k8, k9, k12, k11, k13):
+    for f in (k10, k1, k2, k3, k14, k15, k16, k7, k8, k9, k12, k11, k13, k13_ref, k3_notes, notation_all):
         f()
     MAN["r22_patches"] = LOG
     for e in MAN["files"]:   # also in each file entry, so that the written manifest carries them

@@ -52,6 +52,8 @@ ROWS = [
 ]
 
 figprov.apply_arial()
+sys.path.insert(0, (os.environ["DMD_ROOT"] + "/Manuscript/Figures/figures_for_final"))
+from _pfmt import arial_mathtext; arial_mathtext()   # R23 (RV-51, 2026-12-09): mathtext mapped to Arial, for the italic gene symbol
 fig, ax = plt.subplots(figsize=FS, constrained_layout=True)
 row_h, iso_h, gap = 1.0, 0.16, 0.055
 top = 0.0
@@ -85,7 +87,7 @@ for ri, (name, lesion, lost, note) in enumerate(ROWS):
         for iso, first, col in ISO:
             ax.plot([first, first], [y + 0.15, y + 0.42], lw=0.7, color=col)
             ax.text(first, y + 0.46, iso, fontsize=6, ha="center", va="bottom", color=col)
-        ax.text(N_EX / 2, y + 0.90, "mouse Dmd gene (79 exons) and its internal promoters, schematic, not to scale",   # r4 PD-r4-388
+        ax.text(N_EX / 2, y + 0.90, r"mouse $\mathit{Dmd}$ gene (79 exons) and its internal promoters, schematic, not to scale",   # r4 PD-r4-388; R23 (RV-51): gene symbol in italics
                 fontsize=6, ha="center", va="bottom", color="#7f8c8d")
         top = y + 1.15
 
