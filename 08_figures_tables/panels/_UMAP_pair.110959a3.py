@@ -128,6 +128,7 @@ def load_organoid():
 LOAD = {"fctx": load_fctx, "fctx_all": load_fctx_all, "organoid": load_organoid}
 xs, ys, grp, pos, NAME, COL, S, SRC, WHAT = LOAD[A_.dataset]()
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): tick labels take U+2212, which Arial carries
 if A_.axes_rect:
     fig = plt.figure(figsize=FS); ax = fig.add_axes(A_.axes_rect)
 else:
@@ -139,7 +140,7 @@ RAST = len(xs) > 2000
 
 if A_.panel == "identity":
     ax.scatter(xs, ys, s=S, c=[COL[g] for g in grp], edgecolor="none", rasterized=RAST)
-    gx, gy = xs.mean(), ys.mean()
+    gx, gy = xs.mean(), ys.mean(); _labels = []; _anchor = []
     for g in sorted(set(grp)):
         m = [i for i, v in enumerate(grp) if v == g]
         # The centroid of a class that sits in several places is in none of them: the
@@ -154,9 +155,33 @@ if A_.panel == "identity":
         # neighbour when there are sixteen, and it then appears to name the wrong one.
         # Nudge only, once the embedding is crowded.
         r = (0.10 if len(set(grp)) <= 6 else 0.025) * (xs.max() - xs.min())
-        ax.text(cx + r * dx / n, cy + r * dy / n, NAME[g], fontsize=6, ha="center",
-                va="center", bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.6))
+        _anchor.append((cx, cy))
+        _labels.append(ax.text(cx + r * dx / n, cy + r * dy / n, NAME[g], fontsize=6, ha="center",
+                va="center", bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.6)))
     ax.set_title(f"Cell identity ({WHAT})", fontsize=7)
+    # R22 (R-L2-50, 2026-12-09): a label pushed outward from the centre of the embedding
+    # crossed the y axis for a cluster at the edge (Microglia in Fig. 1a, "3 other" in 1d).
+    # A label that leaves the axes frame or meets a label already placed is moved to the
+    # first free spot around its own cluster (above, below, left, right, diagonals).
+    ax.set_aspect("equal", adjustable="box"); fig.canvas.draw()
+    _r = fig.canvas.get_renderer(); _fr = ax.get_window_extent(_r)
+    _d = 0.07 * (xs.max() - xs.min())
+    def _box(t):
+        return t.get_window_extent(_r).expanded(1.0, 1.0).padded(2)   # text box plus its white pad
+    def _ok(bb, done):
+        if bb.x0 < _fr.x0 + 2 or bb.x1 > _fr.x1 - 2 or bb.y0 < _fr.y0 + 2 or bb.y1 > _fr.y1 - 2:
+            return False
+        return not any(bb.overlaps(o) for o in done)
+    _done = []
+    for _t, (_cx, _cy) in zip(_labels, _anchor):
+        bb = _box(_t)
+        if not _ok(bb, _done):
+            for _ox, _oy in [(0, 1), (0, 1.6), (0, 2.2), (0, 3.0), (0, -1), (0, -1.6), (-1, 0), (1, 0),
+                             (-1, 1), (1, 1), (-1, -1), (1, -1), (-1.6, 0), (1.6, 0)]:
+                _t.set_position((_cx + _ox * _d, _cy + _oy * _d)); bb = _box(_t)
+                if _ok(bb, _done):
+                    break
+        _done.append(bb)
 else:
     ax.scatter(xs[~pos], ys[~pos], s=S, color=GREY, edgecolor="none", rasterized=RAST)
     # In a dense embedding an oversized positive marker merges across a thin cluster and

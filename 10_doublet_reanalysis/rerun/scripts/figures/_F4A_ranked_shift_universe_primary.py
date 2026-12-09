@@ -41,6 +41,7 @@ A_ = ap.parse_args(); FS = tuple(A_.figsize); A_.out = drfig.panel(A_.out); NU =
 figprov.apply_arial()
 plt.rcParams.update({"pdf.fonttype": 42, "axes.unicode_minus": True})
 arial_mathtext()
+from _psup import ptext   # R22 (R-L2-76): exponent kept against its mantissa in the rotated p labels
 
 d = pd.read_csv(IN, sep="\t")
 d = d[d["mode"] == MODE].copy()
@@ -60,7 +61,8 @@ def bars(ax, col, pcol, off, panel, fs_tick):
         ax.bar(x + (i - 1) * w, sub[col], w, color=face[i], edgecolor=edge[i], hatch=hat[i], lw=0.4, label=clab[i])
         for xi, (k, v, p) in enumerate(zip(sets, sub[col], sub[pcol])):
             t = pfmt(p) if p < 0.05 else "n.s."
-            ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
+            if p < 0.05: ptext(ax, xi + (i - 1) * w, max(v, 0) + off, p, ha="center", fontsize=6, rotation=90, va="bottom")
+            else: ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
             drawn.append((panel, c, k, v, p, t))
     ax.axhline(0, color="black", lw=0.6); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=fs_tick)
     ax.tick_params(labelsize=7); ax.tick_params(axis="x", labelsize=fs_tick)

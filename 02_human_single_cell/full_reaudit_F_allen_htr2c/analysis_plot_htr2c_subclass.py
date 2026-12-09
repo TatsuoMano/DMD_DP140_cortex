@@ -74,6 +74,10 @@ for _t in axes[1].texts:   # value labels above the highest donor point, not on 
     _tx, _ty = _t.get_position(); _k = int(np.argmin(np.abs(_xw - _tx)))
     _v = whbd.loc[whbd.supercluster == (ORDER_W + INH_W)[_k], "HTR2C_pct_pos"].values
     if len(_v): _t.set_y(max(_ty, _v.max() + 3))
+# R22 (R-L2-45): the unit of the two human atlases is nuclei (single-nucleus data), of the mouse atlas cells; gene symbols in
+# italics (mathtext mapped to Arial through _pfmt.arial_mathtext, so no second font)
+import sys as _sy; _sy.path.insert(0, (os.environ["DMD_ROOT"] + "/Manuscript/Figures/figures_for_final")); from _pfmt import arial_mathtext; arial_mathtext(); plt.rcParams["mathtext.sf"] = "Arial:italic"   # \mathsf = italic Arial with italic digits (\mathit sets digits upright)
+for _ax, _lab in zip(axes, (r"% nuclei $\mathsf{HTR2C}$+", r"% nuclei $\mathsf{HTR2C}$+", r"% cells $\mathsf{Htr2c}$+")): _ax.set_ylabel(_lab, fontsize=6.5); _ax.yaxis.label.set_math_fontfamily("custom")   # the label object predates arial_mathtext()
 import matplotlib.patches as mp
 axes[2].legend(handles=[mp.Patch(color=EXC_COL, label="excitatory"), mp.Patch(color=INH_COL, label="inhibitory")],
                loc="upper right", frameon=False, fontsize=6, handlelength=1.0)

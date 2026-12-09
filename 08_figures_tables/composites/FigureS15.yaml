@@ -5,7 +5,7 @@ gutter_mm: 3
 label_style: lower
 out_dir: .
 cols: 3
-row_height: cell
+row_height: solve   # R22: the scDRS row is 25% taller (row labels), the MAGMA row keeps its height
 force: true   # the last row is shorter than the width and stays left-aligned (short rows stay left-aligned)
 note: "R17 (2026-10-22): every mouse panel redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main); the previous composite is in _before_DR_2026-10-22/. Supplementary figure build key S15 (final S17), trial v4, decision F2 + A-a (2026-10-06): scDRS for ASD, schizophrenia (European) and bipolar disorder with the extended MHC region excluded (A-C, same cell, same axes, same x range), MAGMA of the 136 genes for the three GWAS (D), and the 136 genes against 1,000 detection-matched random sets (E). Panels from figures_for_final/_S15_scdrs_three_gwas.py."
 rows:

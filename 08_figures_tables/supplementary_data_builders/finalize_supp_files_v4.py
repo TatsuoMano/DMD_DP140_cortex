@@ -97,7 +97,44 @@ WORDING = [("final annotation of the source study", "final annotation of this st
 DPRE = re.compile(r"\bDP(140|71|427|260|40)\b")   # R17p (2026-11-04, author decision): isoform names Dp140/Dp71/Dp427/Dp260/Dp40 in display text; identifiers such as DMD_DP140_cortex or n_DP140 have no word boundary there and are left
 
 
-def remap(text):
+# R22 (2026-12-09, final pre-submission check: R-L4-14, R-L2-68, R-L6-18, R-L7-32, R-L2-83, R-L4-21): presentation of the final
+# files, applied after the relabeling. Figure references in the article's form ("Supplementary Fig. 3d", "Fig. 2f", lower-case panel
+# letters, also in the block titles and the Contents), en dashes in two-person test names and two-entity compounds, American spelling.
+PRES_DASH = re.compile(r"\b(Cochran-Mantel-Haenszel|Benjamini-Hochberg|Mann-Whitney|Kruskal-Wallis|Cochran-Armitage|Mantel-Haenszel|Kamada-Kawai|"
+                       r"[Ll]igand-receptor|[Tt]eneurin-latrophilin|[Pp]rotein-protein)\b")
+PRES_BRIT = [(re.compile(r"\b([Cc])olour(ed|s|ing)?\b"), lambda m: m.group(1) + "olor" + (m.group(2) or "")),
+             (re.compile(r"\b([Gg])rey\b"), lambda m: m.group(1) + "ray"),
+             (re.compile(r"\b([Pp])(re|ost)-synaptic\b"), lambda m: m.group(1) + m.group(2) + "synaptic")]   # R-L7-30, R-L2-46: one spelling
+
+PRES_SFIG = re.compile(r"(?<![A-Za-z])(?:Supplementary Figure |Figure S)(\d+)([A-H])?(?![A-Za-z0-9])")
+PRES_FIG = re.compile(r"(?<![A-Za-z])Figure (\d+)([A-H])?(?![A-Za-z0-9])")
+PRES_LET = re.compile(r"((?:Supplementary )?Fig\. \d+)([A-H])(?![A-Za-z0-9])")
+PRES_PANEL = re.compile(r"\b([Pp]anels?) ([A-H])\b")
+PRES_LEFT = re.compile(r"(?<![A-Za-z])Figures? S?\d|Fig\. \d+[A-H](?![A-Za-z0-9])")
+
+
+def present(text, strict=True):
+    if not isinstance(text, str):
+        return text
+    t = PRES_DASH.sub(lambda m: m.group(1).replace("-", "\u2013"), text)
+    for rx, f in PRES_BRIT:
+        t = rx.sub(f, t)
+    t = PRES_SFIG.sub(lambda m: f"Supplementary Fig. {m.group(1)}{(m.group(2) or '').lower()}", t)
+    t = PRES_FIG.sub(lambda m: f"Fig. {m.group(1)}{(m.group(2) or '').lower()}", t)
+    t = PRES_LET.sub(lambda m: m.group(1) + m.group(2).lower(), t)
+    t = PRES_PANEL.sub(lambda m: f"{m.group(1)} {m.group(2).lower()}", t)
+    if strict and PRES_LEFT.search(t):
+        fail(f"presentation: figure reference left in the build form: {t[:120]!r}")
+    return t
+
+
+def remap(text, strict=True):
+    """Relabel (numbers, letters, Supplementary Data, isoform spelling), then the R22 presentation of the final files.
+    strict: a figure reference left in the build form fails the run (workbook cells); the manifests, which also log old texts, are not checked."""
+    return present(relabel(text), strict)
+
+
+def relabel(text):
     """Rewrite figure numbers, panel letters, Supplementary Data numbers and the isoform spelling in one pass (no chained replacement)."""
     if isinstance(text, str):
         for a_, b_ in WORDING:
@@ -134,7 +171,7 @@ def remap(text):
 
 def remap_obj(o):
     if isinstance(o, str):
-        return remap(o)
+        return remap(o, strict=False)
     if isinstance(o, list):
         return [remap_obj(x) for x in o]
     if isinstance(o, dict):
@@ -275,7 +312,7 @@ def sheet_xml_cols(path):
     return out
 
 
-TITLE = re.compile(r"^(Supplementary )?Fig\. (\d+)([A-H])?( \(continued\))?\.")
+TITLE = re.compile(r"^(Supplementary )?Fig\. (\d+)([A-Ha-h])?( \(continued\))?\.")   # R22: the written titles carry lower-case letters
 
 
 def sheet_key(name):
@@ -348,7 +385,7 @@ def colmap_for(name, row0, ncols):
     for i, s in enumerate(starts):
         e = (starts[i + 1] - 2) if i + 1 < len(starts) else ncols - 1
         m = TITLE.match(row0[s][0])
-        blocks.append(dict(start=s, end=e, old=m.group(3) or "", new=mp.get(m.group(3) or "", m.group(3) or ""), idx=i))
+        blocks.append(dict(start=s, end=e, old=(m.group(3) or "").upper(), new=mp.get((m.group(3) or "").upper(), (m.group(3) or "").upper()), idx=i))
     order = sorted(blocks, key=lambda b: (b["new"], b["idx"]))
     cm, col = {}, 0
     for b in order:
@@ -357,6 +394,11 @@ def colmap_for(name, row0, ncols):
         b["new_start"] = col
         col += b["end"] - b["start"] + 2
     return cm, order
+
+
+def _lowl(t):
+    """(number, letter) with the letter in lower case (R22)."""
+    return (t[0], t[1].lower() if len(t[1]) == 1 else t[1])
 
 
 def source_data(report):
@@ -385,7 +427,7 @@ def source_data(report):
         r2 = list(r)
         r2[0] = (final_sheet_name(fig), r[0][1], r[0][2])
         if r[1] is not None:
-            r2[1] = (l2, r[1][1], r[1][2])
+            r2[1] = (l2.lower() if len(l2) == 1 else l2, r[1][1], r[1][2])   # R22: lower-case panel letters (R-L6-18)
         r2 = [None if x is None else ((remap(x[0]), x[1], x[2]) if isinstance(x[0], str) and i >= 2 else x) for i, x in enumerate(r2)]
         return (k[0], n2, l2), r2
     new_body = sorted((crow(r) for r in body), key=lambda t: t[0])
@@ -511,7 +553,7 @@ def source_data(report):
                 fail(f"Source Data [{name}]: {n} filled cells built, {filled_b} written")
             # the titles of the written sheet are in panel order
             t = [v for v in rb[0] if isinstance(v, str)]
-            letters = [TITLE.match(v).group(3) or "" for v in t]
+            letters = [(TITLE.match(v).group(3) or "").upper() for v in t]
             if letters != sorted(letters):
                 fail(f"Source Data [{name}]: written blocks are not in panel order: {letters}")
         if n != sum(stats[name][:2]):
@@ -524,7 +566,7 @@ def source_data(report):
     rb = [r for r in rb if any(v is not None for v in r)]
     if len(rb) != len(contents_written):
         fail(f"Contents: {len(contents_written)} rows written, {len(rb)} read back")
-    built_rows = sorted(((sheet_key(r[0][0])[0],) + new_fig(sheet_key(r[0][0])[0], sheet_key(r[0][0])[1], r[1][0] if r[1] else ""),
+    built_rows = sorted(((sheet_key(r[0][0])[0],) + _lowl(new_fig(sheet_key(r[0][0])[0], sheet_key(r[0][0])[1], r[1][0] if r[1] else "")),
                          tuple(None if x is None else x[0] for x in r[2:])) for r in contents_src["body"])
     got_rows = []
     for r in rb[2:]:
@@ -540,10 +582,10 @@ def source_data(report):
     for (s, n, l), rest in got_rows:
         nm = ("Supplementary " if s else "") + f"Fig. {n}"
         t0 = next(b[nm].iter_rows(values_only=True, max_row=1))
-        letters = {(TITLE.match(v).group(3) or "") for v in t0 if isinstance(v, str)}
+        letters = {(TITLE.match(v).group(3) or "").lower() for v in t0 if isinstance(v, str)}
         single = letters == {""}
         no_data = len(rest) > 4 and rest[4] in (0, "0")          # a schematic panel, listed with 0 rows
-        if not (l in letters or (single and l in ("", "A", "single panel")) or no_data):
+        if not (l in letters or (single and l in ("", "a", "single panel")) or no_data):
             fail(f"Contents: {nm} panel {l!r} has no block in the sheet (blocks {sorted(letters)})")
     a.close(); b.close()
     print(f"Source Data: {len(final_order)} figure sheets, {total:,} cells compared with the built file", flush=True)
@@ -619,7 +661,13 @@ def selftest():
          ("Supplementary Table S1 of the study", "Supplementary Table S1 of the study"),
          ("Supplementary Figure 20B", "Supplementary Figure 14B"),
          ("Figure S19", "Figure S11"), ("Fig. 11D", "Fig. 11D")]
-    bad = [(a, remap(a), b) for a, b in T if remap(a) != b]
+    bad = [(a, relabel(a), b) for a, b in T if relabel(a) != b]
+    P = [("Figure S10C and Figure S19A (Supplementary Data 14)", "Supplementary Fig. 10c and Supplementary Fig. 19a (Supplementary Data 14)"),
+         ("Supplementary Fig. 10F (continued). Benjamini-Hochberg q, Kruskal-Wallis and Mann-Whitney", "Supplementary Fig. 10f (continued). Benjamini–Hochberg q, Kruskal–Wallis and Mann–Whitney"),
+         ("Fig. 2A. coloured by genotype; grey bars (Figure 4D; panel A)", "Fig. 2a. colored by genotype; gray bars (Fig. 4d; panel a)"),
+         ("Cochran-Mantel-Haenszel and Mantel-Haenszel; ligand-receptor", "Cochran–Mantel–Haenszel and Mantel–Haenszel; ligand–receptor"),
+         ("SynGO post-synaptic only; Pre-synaptic source", "SynGO postsynaptic only; Presynaptic source")]
+    bad += [(a, present(a), b) for a, b in P if present(a) != b]
     FIGMAP, LET, DATAMAP = keep
     for x in bad:
         print("SELFTEST FAIL", x)

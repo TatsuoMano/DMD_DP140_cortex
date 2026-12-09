@@ -3,6 +3,9 @@
 
 def reps():
     return [
+        ('import sd4_h\nsd4_h.annotate(MAN)',
+         'import sd4_h\nsd4_h.annotate(MAN)\nimport sd4_dr_r22\nsd4_dr_r22.apply(MAN)   # R22 (2026-12-09): changes after the final pre-submission check (each logged in the manifest, r22_patches)',
+         1, "R22 (2026-12-09): text, row, column and sheet changes of the final pre-submission check applied to the built workbooks (sd4_dr_r22.py)"),
         ('import sd4_a, sd4_b, sd4_c, sd4_d, sd4_e, sd4_f, sd4_g, sd4_f2\nimport openpyxl',
          'import sd4_a, sd4_b, sd4_c, sd4_e, sd4_f, sd4_g\nimport sd4_dr_3, sd4_dr_4, sd4_dr_7, sd4_dr_8, sd4_dr_9, sd4_dr_11_13   # stage-3 B1 and F: parts built from the mirror\nimport openpyxl\nDEFERRED = {}   # key -> reason (none since stage-3 F: key 9 is built by sd4_dr_9)',
          1, "parts of the rerun; sd4_f2 (2026-10-05 server runs) replaced by sd4_dr_7 and sd4_dr_11_13; sd4_d (copies of the v3 regulon sheets with 2026-09 asserts) replaced by sd4_dr_9 (stage-3 F)"),

@@ -11,7 +11,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_fb_common import *
 t = pd.read_csv(f"{LA}/G3b_cell_correlations.tsv", sep="\t")
 SETS = [DS.mod(s) for s in ["CW_Down113", "CW_Up23", "PB_Down31"]]; SL = [f"Down-{NC['cw_down']}", f"Up-{NC['cw_up']}", f"Down-{NC['pb_down']}\n(animal-level)"]
-COV = ["log_nCount", "percent.mt", "IEG"]; CL = ["log10 UMI", "mito %", "IEG score"]
+COV = ["log_nCount", "percent.mt", "IEG"]; CL = ["log10 UMI", "mitochondrial\nfraction", "IEG score"]   # R22 (R-L2-74): the legend term
 M = np.array([[t[(t.set == s) & (t.covariate == c)].pearson_r.iloc[0] for c in COV] for s in SETS])
 n = int(t[(t.set == SETS[0]) & (t.covariate == "log_nCount")].n_cells.iloc[0]); assert n == NC["pn"]
 FS = (2.2047, 2.2047); RECT = [0.29149, 0.28611, 0.51965, 0.51965]; CB = [0.82673, 0.37861, 0.0239, 0.33466]

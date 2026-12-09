@@ -640,6 +640,315 @@ def add(name, items):
     SHEETS.append((name, items))
 
 
+# ----------------------------------------------------------------------------------------------
+# R22 (2026-12-09): blocks added after the final pre-submission check of the package . The builder runs as the stage-3
+# copy (Analysis/2026-10-20_doublet_reanalysis/rerun/scripts/source_data/), where DR, DS and the counts of the mirror
+# exist: mouse-dependent inputs are read from the mirror there and human inputs from the original folder.
+# ----------------------------------------------------------------------------------------------
+def _r22_mirror(rel):
+    g = globals()
+    return g["DR"].mirror(rel) if "DR" in g else f"{ROOT}/Analysis/{rel}"
+
+
+def _r22_orig(rel):
+    g = globals()
+    return g["DR"].orig(rel) if "DR" in g else f"{ROOT}/Analysis/{rel}"
+
+
+def _r22_mod(name):
+    g = globals()
+    return g["DS"].mod(name) if "DS" in g else name
+
+
+def _r22_lab(t):
+    """A set label of the v4 text (Down-113, Up-23) in a value cell: the label of the mirror in the stage-3 copy (drlabel)."""
+    return globals().get("drlabel", lambda x: x)(t)
+
+
+def _welch(a, b):
+    """Two-sided Welch t test: (t, Welch-Satterthwaite degrees of freedom, p)."""
+    from scipy.stats import ttest_ind
+    r = ttest_ind(np.asarray(a, float), np.asarray(b, float), equal_var=False)
+    return float(r.statistic), float(r.df), float(r.pvalue)
+
+
+R22_MOUSE_MARKERS = [("Near-projecting", ["Tshz2", "Cpne7", "Etv1", "Nxph1"]), ("Intratelencephalic", ["Rorb", "Satb2", "Cux2"]),
+                     ("Pyramidal-tract/extratelencephalic", ["Fezf2", "Bcl11b", "Crym", "Npr3"]), ("Corticothalamic", ["Syt6", "Foxp2", "Tle4"]),
+                     ("Population marker", ["Htr2c"])]
+R22_CORTICOFUGAL = ["Fezf2", "Bcl11b", "Crym", "Pcp4", "Foxp2", "Bhlhe22", "Slc30a3", "Tle4", "Hcn1"]
+
+
+def r22_fig3c():
+    """R-L1-10, R-L3-17, R-L3-18: detection of every mouse marker of Supplementary Table 1 per PN_L6_Htr2c sub-cluster and the
+    share of the corticofugal panel score carried by each panel gene (per-nucleus tables of the sub-clustering)."""
+    S = "Fig. 3"
+    mk = rd(_r22_mirror("2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_subclusters_markers_modules.csv"))
+    ex = rd(_r22_mirror("2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_extra_genes.csv"))
+    check(S, "C", "R22: the two per-nucleus tables list the same nuclei in the same order", list(mk.cell) == list(ex.cell) and list(mk.subcluster) == list(ex.subcluster))
+    def col(g):
+        return mk["g_" + g] if ("g_" + g) in mk.columns else ex[g]
+    cf = pd.DataFrame({g: col(g).values for g in R22_CORTICOFUGAL})
+    check(S, "C", "R22: the corticofugal panel score is the mean of its nine genes", np.allclose(cf.mean(axis=1).values, mk.corticofugal_paper.values))
+    classes = {}
+    for cl, gs in R22_MOUSE_MARKERS:
+        for g in gs:
+            classes.setdefault(g, []).append(cl)
+    for g in R22_CORTICOFUGAL:
+        classes.setdefault(g, []).append("Corticofugal panel")
+    genes = [g for cl, gs in R22_MOUSE_MARKERS for g in gs] + [g for g in R22_CORTICOFUGAL if not any(g in gs for _, gs in R22_MOUSE_MARKERS)]
+    rows = []
+    for sc in sorted(mk.subcluster.unique()):
+        m = (mk.subcluster == sc).values
+        tot = float(cf[m].mean().sum())
+        for g in genes:
+            v = col(g).values[m]
+            rows.append(dict(sc=f"sc{int(sc)}", n=int(m.sum()), g=g, cls="; ".join(classes[g]), k=int((v > 0).sum()), pct=100.0 * float((v > 0).mean()),
+                             share=(100.0 * float(cf[g].values[m].mean()) / tot) if g in R22_CORTICOFUGAL else None,
+                             score=float(mk.corticofugal_paper.values[m].mean())))
+    r = pd.DataFrame(rows)
+    cols = [("Sub-cluster", L(r.sc), "PN_L6_Htr2c sub-cluster."), ("Nuclei", L(r.n), "Nuclei of the sub-cluster."), ("Marker", L(r.g), "Mouse marker of Supplementary Table 1."),
+            ("Marker class (Supplementary Table 1)", L(r.cls), "Class or classes under which the marker is listed."),
+            ("Nuclei with at least one count", L(r.k), "Nuclei of the sub-cluster with at least one count of the marker."),
+            ("Nuclei with at least one count (%)", L(r.pct), "Percentage of the sub-cluster."),
+            ("Share of the corticofugal panel score (%)", L(r.share), "Mean expression of the gene divided by the sum over the nine panel genes, in the sub-cluster (panel genes only)."),
+            ("Corticofugal panel score, sub-cluster mean", L(r.score), "Mean over the nuclei of the per-nucleus panel score (mean of the nine genes' log-normalized expression).")]
+    exp = {"Nuclei with at least one count": [int((col(g).values[(mk.subcluster == int(s[2:])).values] > 0).sum()) for s, g in zip(r.sc, r.g)]}
+    return [NB(S, "C", "Fig. 3C (continued). One row per PN_L6_Htr2c sub-cluster and mouse marker of Supplementary Table 1: nuclei with at least one count, and the share of the corticofugal panel score carried by each panel gene (not drawn). Unit: nuclei. Fam84b (current symbol Lratd2) is not in the per-nucleus marker tables and is not listed.",
+               cols, "nuclei", "descriptive (no test)", exp=exp,
+               source="2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_subclusters_markers_modules.csv; PN_L6_Htr2c_extra_genes.csv", row_unit="one row per sub-cluster and marker", status="new (not drawn)")]
+
+
+ORGANOID_PANEL = [("Radial glia", ["HES1", "HES5", "FABP7", "SOX2", "VIM", "PAX6", "NES", "SLC1A3"]), ("Outer radial glia", ["HOPX", "MOXD1", "TNC", "PTPRZ1"]),
+                  ("Cycling progenitors", ["ASPM", "MKI67", "TOP2A", "CENPF"]), ("Intermediate progenitors", ["EOMES", "NEUROG2", "PPP1R17", "NEUROG1"]),
+                  ("Newborn neurons", ["NEUROD2", "NEUROD6", "NEUROD4"]), ("Upper-layer projection neurons", ["CUX1", "CUX2", "SATB2", "POU3F2", "LHX2"]),
+                  ("Layer 4 projection neurons", ["RORB", "FOXP1"]), ("Layer 5 projection neurons", ["FEZF2", "BCL11B", "ETV1", "CRYM"]),
+                  ("Layer 6 projection neurons", ["FOXP2", "TBR1", "TLE4", "NR4A2"]), ("Inhibitory neurons", ["GAD1", "GAD2", "DLX1", "DLX2", "SLC32A1"]),
+                  ("Astrocytes", ["GFAP", "AQP4", "S100B", "AGT", "ALDH1L1", "SLC1A2"]), ("Oligodendrocytes", ["OLIG1", "OLIG2", "MBP", "MOG", "PLP1"]),
+                  ("Oligodendrocyte precursors", ["PDGFRA", "CSPG4"]), ("Endothelial cells", ["CLDN5", "PECAM1"]), ("Pericytes", ["PDGFRB", "RGS5"]),
+                  ("Microglia", ["CX3CR1", "P2RY12", "AIF1", "C1QC"]), ("Choroid plexus", ["TTR", "CLIC6"]), ("Cajal-Retzius cells", ["RELN", "NHLH2"])]
+
+
+def r22_fig2d():
+    """R-L1-51: mean expression of the 68 organoid annotation markers per Seurat cluster (the ranking behind Supplementary Table 1, footnote e)."""
+    S = "Fig. 2"
+    a = rd(_r22_orig("2026-12-07_organoid_D84_regional/F2_noD84/F2_avgexpr_per_cluster.csv"), index_col=0)
+    cls = {g: c for c, gs in ORGANOID_PANEL for g in gs}
+    genes = [g for _, gs in ORGANOID_PANEL for g in gs]
+    check(S, "D", "R22: the average-expression table holds the 68 markers of Supplementary Table 1", sorted(a.index) == sorted(genes), str(sorted(set(genes) ^ set(a.index))))
+    clusters = [c for c in a.columns]
+    rank1 = a["1"].rank(ascending=False, method="first").astype(int)
+    top = a.idxmax(axis=1)
+    cols = [("Marker", genes, "Organoid annotation marker of Supplementary Table 1."), ("Marker class", [cls[g] for g in genes], "Class of Supplementary Table 1.")]
+    cols += [(f"Seurat cluster {c}", L(a.loc[genes, c]), f"Mean normalized expression of the marker in Seurat cluster {c}.") for c in clusters]
+    cols += [("Rank in Seurat cluster 1 (NewbornN_DeepPN)", L(rank1.loc[genes]), "Rank of the marker among the 68 by mean expression in cluster 1 (1 = highest)."),
+             ("Seurat cluster with the highest mean", [f"Seurat cluster {top[g]}" for g in genes], "Cluster where the marker has its highest mean expression.")]
+    check(S, "D", "R22: NEUROD6 and BCL11B are highest in Seurat cluster 1", top["NEUROD6"] == "1" and top["BCL11B"] == "1")
+    return [NB(S, "D", "Fig. 2D (continued). One row per organoid annotation marker of Supplementary Table 1: mean normalized expression (counts per 10,000; Seurat AverageExpression of the LogNormalize data, averaged in linear space) in each of the 19 Seurat clusters of the analysis without 28126_D84 (not drawn). Unit: cells.",
+               cols, "cells", "descriptive (no test)", exp={"Seurat cluster 1": L(rd(_r22_orig("2026-12-07_organoid_D84_regional/F2_noD84/F2_avgexpr_per_cluster.csv"), index_col=0).loc[genes, "1"])},
+               source="2026-12-07_organoid_D84_regional/F2_noD84/F2_avgexpr_per_cluster.csv", row_unit="one row per marker", status="new (not drawn)")]
+
+
+def r22_fig4d():
+    """R-L4-07, R-L6-06: per-animal module means per cell type behind Fig. 4d, and the Welch test per cell type with its degrees of freedom."""
+    S = "Fig. 4"
+    mod = _r22_mod("CW_Down113")
+    agg = rd(_r22_mirror("2026-09-03_full_reaudit/K_pb_modules/data/per_animal_celltype_modules.csv"))
+    ok = agg.groupby("celltype").n_cells.min(); nan_ = agg.groupby("celltype").Sample.nunique()
+    cts = [c for c in ok.index if ok[c] >= 20 and nan_[c] == 12]
+    g4 = rt(f"{RES}/LA/G4_celltype_steps.tsv"); g4 = g4[g4.set == mod].set_index("celltype")
+    check(S, "D", "R22: cell types with at least 20 nuclei in every animal equal the drawn cell types", sorted(cts) == sorted(g4.index), str(sorted(set(cts) ^ set(g4.index))))
+    order = list(g4.sort_values("step140", kind="stable").index)[::-1]
+    pa, tw = [], []
+    for c in order:
+        s = agg[agg.celltype == c].copy()
+        k = float(s.loc[s.Condition == "WT", mod].mean())
+        s["o"] = s.Condition.map({"WT": 0, "mdx23": 1, "mdx52": 2}); s = s.sort_values(["o", "Sample"])
+        for r_ in s.itertuples():
+            pa.append(dict(c=c, a=r_.Sample, g=r_.Condition, n=int(r_.n_cells), raw=float(getattr(r_, mod)), wt1=float(getattr(r_, mod)) / k))
+        t_, df_, p_ = _welch(s.loc[s.Condition == "mdx23", mod], s.loc[s.Condition == "mdx52", mod])
+        check(S, "D", f"R22: {c}: Welch p recomputed from the animal means equals G4_celltype_steps.tsv", close(p_, float(g4.loc[c, "welch_p_23_vs_52"]), 1e-9))
+        st140 = (s.loc[s.Condition == "mdx23", mod].mean() - s.loc[s.Condition == "mdx52", mod].mean()) / k
+        check(S, "D", f"R22: {c}: Dp140-loss step recomputed from the animal means", close(float(st140), float(g4.loc[c, "step140"]), 1e-9))
+        tw.append(dict(c=c, t=t_, df=df_, p=p_))
+    pa = pd.DataFrame(pa); tw = pd.DataFrame(tw)
+    items = [NB(S, "D", "Fig. 4D (continued). One row per cell type and animal: animal mean of the Down-113 module in each drawn cell type, raw and scaled to the WT mean of the cell type (the values behind the steps and whiskers; not drawn). Unit: animals.",
+                [("Cell type", L(pa.c), "Cell type of the panel (top to bottom)."), ("Animal", L(pa.a), "Animal."), ("Genotype", L(pa.g), "WT, mdx23 or mdx52."),
+                 ("Nuclei of the cell type in the animal", L(pa.n), "Nuclei that enter the animal mean."),
+                 ("Down-113 module, raw animal mean", L(pa.raw), "Mean of the per-nucleus module score over the nuclei of the cell type in the animal."),
+                 ("Down-113 module, WT mean of the cell type = 1", L(pa.wt1), "Animal mean divided by the mean of the four WT animals of the cell type.")],
+                "animals (4 per genotype)", "none", exp={"Cell type": L(pa.c)},
+                source="2026-09-03_full_reaudit/K_pb_modules/data/per_animal_celltype_modules.csv (the input of G4_celltype_steps.tsv)", row_unit="one row per cell type and animal", status="new (not drawn)"),
+             NB(S, "D", "Fig. 4D (continued). One row per cell type: two-sided Welch t test of the animal means, mdx23 against mdx52, with the Welch-Satterthwaite degrees of freedom (not drawn). Unit: animals (4 per genotype).",
+                [("Cell type", L(tw.c), "Cell type."), ("Welch t", L(tw.t), "t statistic, mdx23 against mdx52."), ("Degrees of freedom (Welch-Satterthwaite)", L(tw.df), "Degrees of freedom of the Welch test."),
+                 ("p value, two-sided", L(tw.p), "Equal to the Welch p value of the first block.")],
+                "animals (4 per genotype)", "Welch t test", exp={"p value, two-sided": [float(g4.loc[c, "welch_p_23_vs_52"]) for c in tw.c]},
+                source="recomputed from the block above; p checked against G4_celltype_steps.tsv", row_unit="one row per cell type", status="new (not drawn)")]
+    return items
+
+
+def r22_s6():
+    """R-L1-16: HTR2C mean expression (counts per 10,000) and TSHZ2 and FEZF2 detection per subclass in the three atlases (values of the legend)."""
+    S = "Supplementary Fig. 6"
+    base = "2026-09-03_full_reaudit/F_allen_htr2c/aggregated"
+    spec = [("SEA-AD MTG (human)", f"{base}/SEAAD_by_subclass.csv", "Subclass", "HTR2C", "TSHZ2", "FEZF2"),
+            ("Allen whole human brain, neocortex", f"{base}/WHB_neocortex_by_supercluster.csv", "supercluster", "HTR2C", "TSHZ2", "FEZF2"),
+            ("Allen whole mouse brain, isocortex", f"{base}/WMB_isocortex_by_subclass.csv", "subclass", "Htr2c", "Tshz2", "Fezf2")]
+    rows = []
+    for atlas, path, key, h, t, f in spec:
+        d = rd(_r22_orig(path))
+        for r_ in d.itertuples(index=False):
+            r_ = r_._asdict()
+            rows.append(dict(atlas=atlas, unit=r_[key], n=int(r_["n_cells"]), hp=float(r_[f"{h}_pct_pos"]), hm=float(r_[f"{h}_mean_cp10k"]),
+                             tp=float(r_[f"{t}_pct_pos"]), fp=float(r_[f"{f}_pct_pos"])))
+    r = pd.DataFrame(rows)
+    def val(a, u, c):
+        return float(r[(r.atlas == a) & (r.unit == u)][c].iloc[0])
+    check(S, "", "R22: legend values (21.7 and 20.6 counts per 10,000; TSHZ2 99.9% and FEZF2 64% in human, 99.9% and 85% in mouse NP)",
+          (round(val(spec[0][0], "L5/6 NP", "hm"), 1), round(val(spec[1][0], "Deep-layer near-projecting", "hm"), 1), round(val(spec[1][0], "Deep-layer near-projecting", "tp"), 1),
+           round(val(spec[1][0], "Deep-layer near-projecting", "fp")), round(val(spec[2][0], "032 L5 NP CTX Glut", "tp"), 1), round(val(spec[2][0], "032 L5 NP CTX Glut", "fp"))) == (21.7, 20.6, 99.9, 64, 99.9, 85))
+    return [NB(S, "", "Supplementary Fig. 6 (continued). One row per subclass (SEA-AD and whole mouse brain) or supercluster (whole human brain): mean HTR2C expression and the percentages of cells with at least one HTR2C, TSHZ2 and FEZF2 UMI, all cells of the atlas pooled (values given in the legend; not drawn). Unit: cells.",
+               [("Atlas", L(r.atlas), "Reference atlas."), ("Subclass or supercluster", L(r.unit), "Annotation level of the atlas."), ("Cells", L(r.n), "Cells of the subclass or supercluster."),
+                ("HTR2C+ cells (%)", L(r.hp), "Cells with at least one HTR2C (human) or Htr2c (mouse) UMI, pooled over donors."),
+                ("HTR2C mean expression (counts per 10,000)", L(r.hm), "Mean over the cells of the HTR2C counts per 10,000 UMIs."),
+                ("TSHZ2+ cells (%)", L(r.tp), "Cells with at least one TSHZ2 (Tshz2) UMI."), ("FEZF2+ cells (%)", L(r.fp), "Cells with at least one FEZF2 (Fezf2) UMI.")],
+               "cells", "descriptive (no test)", exp={"Cells": L(r.n)},
+               source=f"{base}/SEAAD_by_subclass.csv; WHB_neocortex_by_supercluster.csv; WMB_isocortex_by_subclass.csv", row_unit="one row per atlas and subclass", status="new (not drawn)")]
+
+
+def r22_s8c():
+    """R-L1-11: donor means of the two module scores and the donor-level tests of the Supplementary Fig. 8c legend."""
+    from scipy.stats import mannwhitneyu, kruskal
+    S = "Supplementary Fig. 8"
+    s = rt(f"{RES}/LB1/g14_brainspan_samples.tsv")
+    dt = rt(f"{RES}/LB1/g14_brainspan_donor_tests.tsv")
+    dm = s.groupby("donor_id").agg(age=("age", "first"), pcw=("pcw", "first"), period=("period", "first"), epoch=("epoch", "first"), n=("pcw", "size"),
+                                   down=("Down_MGIstrict", "mean"), up=("Up_MGIstrict", "mean")).reset_index().sort_values(["pcw", "donor_id"]).reset_index(drop=True)
+    dm["prenatal"] = dm.pcw < 40
+    rows = []
+    for nm, c, key in [("Down-113", "down", "Down_MGIstrict"), ("Up-23", "up", "Up_MGIstrict")]:
+        mw = mannwhitneyu(dm.loc[~dm.prenatal, c], dm.loc[dm.prenatal, c], alternative="two-sided")
+        kw = kruskal(*[dm.loc[dm.epoch == e, c] for e in ["early_fetal", "later_fetal", "postnatal"]])
+        ref = dt[dt.module == key].set_index(dt[dt.module == key].test.str.split(",").str[0])
+        check(S, "C", f"R22: {key}: Mann-Whitney and Kruskal-Wallis recomputed from the donor means equal g14_brainspan_donor_tests.tsv",
+              close(float(mw.pvalue), float(ref.loc["Mann-Whitney two-sided", "p"]), 1e-9) and close(float(kw.pvalue), float(ref.loc["Kruskal-Wallis", "p"]), 1e-9))
+        adult = dm.loc[dm.period.str.startswith("adult"), c]
+        nm = _r22_lab(nm)
+        rows += [dict(m=nm, t="Two-sided Mann-Whitney U, postnatal against prenatal donors", n=f"{int((~dm.prenatal).sum())} postnatal, {int(dm.prenatal.sum())} prenatal", st="U", v=float(mw.statistic), p=float(mw.pvalue)),
+                 dict(m=nm, t="Kruskal-Wallis across three epochs (early fetal, later fetal, postnatal)", n=" / ".join(f"{e} {int((dm.epoch == e).sum())}" for e in ["early_fetal", "later_fetal", "postnatal"]), st="H (2 degrees of freedom)", v=float(kw.statistic), p=float(kw.pvalue)),
+                 dict(m=nm, t="Adult-period mean of the donor means (donors weighted equally)", n=f"{len(adult)} adult donors", st="mean", v=float(adult.mean()), p=None)]
+    t = pd.DataFrame(rows)
+    return [NB(S, "C", "Supplementary Fig. 8C (continued). One row per BrainSpan donor: mean of the sample scores of the Down-113 and Up-23 modules over the neocortical samples of the donor (the unit of the tests; not drawn). Unit: donors.",
+               [("Donor", L(dm.donor_id), "BrainSpan donor identifier."), ("Age", L(dm.age), "Age as reported by BrainSpan."), ("Post-conception weeks", L(dm.pcw), "Age converted to post-conception weeks."),
+                ("Developmental period", L(dm.period), "Period of the donor."), ("Epoch", L(dm.epoch), "Epoch of the Kruskal-Wallis test."), ("Prenatal (below 40 post-conception weeks)", L(dm.prenatal), "Group of the Mann-Whitney test."),
+                ("Samples of the donor", L(dm.n), "Neocortical samples averaged."), ("Down-113 module score, donor mean", L(dm.down), "Mean of the sample scores of the donor."),
+                ("Up-23 module score, donor mean", L(dm.up), "Mean of the sample scores of the donor.")],
+               "donors (42)", "none", exp={"Samples of the donor": [int((s.donor_id == d).sum()) for d in dm.donor_id]},
+               source="results/LB1/g14_brainspan_samples.tsv", row_unit="one row per donor", status="new (not drawn)"),
+            NB(S, "C", "Supplementary Fig. 8C (continued). Donor-level tests of the legend, computed from the block above (not drawn). Unit: donors.",
+               [("Module", L(t.m), "Gene set."), ("Test", L(t.t), "Test or summary."), ("Donors", L(t.n), "Donors in each group."), ("Statistic", L(t.st), "Name of the statistic."),
+                ("Value", L(t.v), "Value of the statistic or of the mean."), ("p value", L(t.p), "Two-sided p value (empty for the mean).")],
+               "donors (42)", "Mann-Whitney U test, two-sided; Kruskal-Wallis test", exp={"p value": L(t.p)},
+               source="recomputed from the donor means; checked against results/LB1/g14_brainspan_donor_tests.tsv", row_unit="one row per module and test", status="new (not drawn)")]
+
+
+def r22_s11():
+    """R-L1-50, R-L2-41, R-L3-24, R-L2-39: genome-wide edgeR-QLF and nucleus-level mixed-model calls behind the Supplementary Fig. 12b, c
+    legend and the Results (Spearman rho with DESeq2, direction split, overlap with the cell-wise set, minimum q)."""
+    from scipy.stats import spearmanr
+    S = "Supplementary Fig. 11"
+    cw = set(canon136().gene)
+    e = rd(_r22_mirror("2026-06-19_additional_9_analyses/passA/A1_edgeR_QLF_mdx23_vs_mdx52.csv"))
+    n = rd(_r22_mirror("2026-06-19_additional_9_analyses/passA/A2_NEBULA_mdx23_vs_mdx52.csv"))
+    pb = rd(PBCSV)
+    pbset = set(pb.gene[pb.padj < 0.05])
+    check(S, "A", "R22: membership flags of the edgeR table equal the cell-wise set", set(e.gene[e.in_new_signature]) == (cw & set(e.gene)))
+    m = e.merge(pb[["gene", "log2FoldChange"]], on="gene", how="inner")
+    check(S, "A", "R22: every gene tested by edgeR has a DESeq2 estimate", len(m) == len(e))
+    rho = float(spearmanr(m.logFC, -m.log2FoldChange)[0])
+    sig = e[(e.FDR < 0.05) & (e.logFC.abs() > 0.25)].sort_values("FDR", kind="stable").reset_index(drop=True)
+    st = [("Genes tested after filterByExpr", len(e)), ("Called at FDR<0.05 and |log2 fold change|>0.25", len(sig)), ("Of which lower in mdx52", int((sig.logFC < 0).sum())),
+          ("Of which higher in mdx52", int((sig.logFC > 0).sum())), ("Of which in the 136-gene cell-wise set", int(sig.gene.isin(cw).sum())),
+          ("Of which among the pseudo-bulk DESeq2 genes (padj<0.05)", int(sig.gene.isin(pbset).sum())),
+          ("Spearman rho, edgeR against DESeq2 log2 fold change (mdx52 against mdx23), all genes tested", rho)]
+    items = [NB(S, "A", "Supplementary Fig. 11A (continued). One row per gene called by edgeR-QLF (FDR<0.05, |log2 fold change|>0.25), mdx52 against mdx23 in PN_L6_Htr2c, with its membership in the cell-wise set and among the pseudo-bulk DESeq2 genes (not drawn). Unit: animals (pseudo-bulk samples).",
+                [("Gene", L(sig.gene), "Mouse gene."), ("log2 fold change, mdx52 against mdx23", L(sig.logFC), "edgeR logFC (negative = lower in mdx52)."), ("log2 counts per million", L(sig.logCPM), "edgeR logCPM."),
+                 ("Quasi-likelihood F", L(sig.F), "edgeR QLF statistic."), ("p value", L(sig.PValue), "edgeR p value."), ("FDR", L(sig.FDR), "Benjamini-Hochberg FDR over the genes tested."),
+                 ("In the 136-gene cell-wise set", L(sig.gene.isin(cw)), "True for genes of the cell-wise set."),
+                 ("Among the pseudo-bulk DESeq2 genes", L(sig.gene.isin(pbset)), "True for genes at DESeq2 padj<0.05 in the per-animal pseudo-bulk contrast.")],
+                "animals (pseudo-bulk samples, 4 per genotype)", "edgeR quasi-likelihood F test, Benjamini-Hochberg", exp={"Gene": L(sig.gene)},
+                source="2026-06-19_additional_9_analyses/passA/A1_edgeR_QLF_mdx23_vs_mdx52.csv; 01_DESeq2_PB_mdx23_vs_mdx52.csv", row_unit="one row per gene", status="new (not drawn)"),
+             NB(S, "A", "Supplementary Fig. 11A (continued). Counts and the correlation with DESeq2 given in the legend, computed from the edgeR and DESeq2 tables (not drawn). Unit: genes.",
+                [("Quantity", [a for a, _ in st], "Quantity."), ("Value", [float(b) if isinstance(b, float) else int(b) for _, b in st], "Value.")],
+                "genes", "Spearman correlation", exp={"Value": [float(b) if isinstance(b, float) else int(b) for _, b in st]},
+                source="2026-06-19_additional_9_analyses/passA/A1_edgeR_QLF_mdx23_vs_mdx52.csv; 01_DESeq2_PB_mdx23_vs_mdx52.csv", row_unit="one row per quantity", status="new (not drawn)")]
+    c = n[n.converged]
+    check(S, "B", "R22: membership flags of the mixed-model table equal the cell-wise set", set(n.gene[n.in_new_signature]) == (cw & set(n.gene)))
+    called = c[(c.FDR_converged < 0.05) & (c.log2FC_mdx23_vs_mdx52.abs() > 0.25)].sort_values("FDR_converged", kind="stable").reset_index(drop=True)
+    st2 = [("Genes fitted", len(n)), ("Genes converged (codes 1 and -10)", len(c)), ("FDR<0.05 among the converged genes", int((c.FDR_converged < 0.05).sum())),
+           ("Of which with |log2 fold change|>0.25", len(called)), ("Of which in the 136-gene cell-wise set", int(called.gene.isin(cw).sum())),
+           ("Of which lower in mdx52", int((called.log2FC_mdx23_vs_mdx52 > 0).sum())), ("Minimum FDR", float(c.FDR_converged.min()))]
+    items += [NB(S, "B", "Supplementary Fig. 11B (continued). One row per gene called by the nucleus-level mixed model (NEBULA, animal as subject; Benjamini-Hochberg FDR over the converged genes below 0.05 and |log2 fold change|>0.25), mdx52 against mdx23, with its membership in the cell-wise set (not drawn). Unit: nuclei (animal as a random effect).",
+                 [("Gene", L(called.gene), "Mouse gene."), ("log2 fold change, mdx52 against mdx23", L(-called.log2FC_mdx23_vs_mdx52), "Negative = lower in mdx52."),
+                  ("p value", L(called.p_mdx52), "Wald p value of the mdx52 coefficient (mdx23 as reference)."), ("FDR over the converged genes", L(called.FDR_converged), "Benjamini-Hochberg FDR recomputed over the converged genes."),
+                  ("Convergence code", L(called.convergence), "NEBULA convergence code."), ("In the 136-gene cell-wise set", L(called.gene.isin(cw)), "True for genes of the cell-wise set.")],
+                 "nuclei (animal as a random effect)", "NEBULA negative binomial mixed model (Wald), Benjamini-Hochberg", exp={"Gene": L(called.gene)},
+                 source="2026-06-19_additional_9_analyses/passA/A2_NEBULA_mdx23_vs_mdx52.csv", row_unit="one row per gene", status="new (not drawn)"),
+              NB(S, "B", "Supplementary Fig. 11B (continued). Counts and the minimum FDR given in the legend and the text, computed from the mixed-model table (not drawn). Unit: genes.",
+                 [("Quantity", [a for a, _ in st2], "Quantity."), ("Value", [float(b) if isinstance(b, float) else int(b) for _, b in st2], "Value.")],
+                 "genes", "none", exp={"Value": [float(b) if isinstance(b, float) else int(b) for _, b in st2]},
+                 source="2026-06-19_additional_9_analyses/passA/A2_NEBULA_mdx23_vs_mdx52.csv", row_unit="one row per quantity", status="new (not drawn)")]
+    return items
+
+
+def r22_s13():
+    """R-L2-42: the genes that differed between ASD and control nuclei of the HTR2C+ layer 5/6 cluster, before the intersection with the universe."""
+    S = "Supplementary Fig. 13"
+    v = rd(_r22_orig("2026-12-09_mast_rerun/results/velmeshev_2019_HTR2C_subcluster_significant_rerun_R432_MAST1280_noMT.csv"), index_col=0)
+    v0 = rd(_r22_orig("2026-04-27_results_inventory/public_gene_lists/Velmeshev_2019_ASD/velmeshev_2019_HTR2C_subcluster_significant.csv"), index_col=0)
+    check(S, "A", "R22: every listed gene is marked significant with adjusted p below 0.05 and |log2FC| above 0.25", bool(v.significant.all()) and bool((v.p_val_adj < 0.05).all()) and bool((v.avg_log2FC.abs() > 0.25).all()))
+    check(S, "A", "R22: the re-run list holds the genes of the list used by the overlap test, with the same log2 fold changes", set(v.index) == set(v0.index) and np.allclose(v.loc[v0.index, "avg_log2FC"], v0.avg_log2FC, atol=1e-9))
+    return [NB(S, "A", "Supplementary Fig. 13A (continued). One row per gene that differed between ASD and control nuclei of the HTR2C+ layer 5/6 cluster of the Velmeshev data (MAST 1.28.0 through Seurat FindMarkers, R 4.3.2 and Seurat 4.3.0.1, nuclei as the unit, mitochondrial genes excluded, Bonferroni-adjusted p below 0.05 and |log2 fold change| above 0.25; the list entered into the overlap test before its intersection with the expressed universe; not drawn). Unit: nuclei.",
+               [("Human gene", [str(x) for x in v.index], "Gene symbol in the human data."), ("Average log2 fold change, ASD against control", L(v.avg_log2FC), "Seurat FindMarkers avg_log2FC."),
+                ("Fraction of ASD nuclei expressing", L(v["pct.1"]), "pct.1."), ("Fraction of control nuclei expressing", L(v["pct.2"]), "pct.2."),
+                ("p value", L(v.p_val), "MAST p value."), ("Adjusted p value", L(v.p_val_adj), "Bonferroni-adjusted p value.")],
+               "nuclei", "MAST (Seurat FindMarkers), Bonferroni", exp={"Adjusted p value": L(v.p_val_adj)},
+               source="2026-12-09_mast_rerun/results/velmeshev_2019_HTR2C_subcluster_significant_rerun_R432_MAST1280_noMT.csv (re-run of 2026-12-09; same 63 genes as the list of the overlap test)", row_unit="one row per gene", status="new (not drawn)")]
+
+
+def r22_s14():
+    """R-L1-30, R-L2-32: STRING protein-protein interaction enrichment of the cell-wise set reported by the STRING API (expected edges, p)."""
+    S = "Supplementary Fig. 14"
+    a = rt(f"{RES}/LB2/api_concordance.tsv").set_index("set")
+    r = a.loc["CW"]
+    e = rt(f"{RES}/LB2/S136_edges.tsv"); e = e[e.combined_score >= 0.4]
+    check(S, "C", "R22: edges of the API enrichment call equal the local edge table", int(r.api_ppi_enrichment_edges) == len(e) and int(r.n_query) == len(canon136()))
+    return [NB(S, "C", "Supplementary Fig. 14C (continued). STRING protein-protein interaction enrichment of the 136 genes reported by the STRING v12.0 API (ppi_enrichment, Mus musculus, combined score at least 0.4, whole-genome background; values given in the legend; not drawn). Unit: genes.",
+               [("Query genes", [int(r.n_query)], "Genes submitted."), ("Edges observed", [int(r.api_ppi_enrichment_edges)], "Edges among the query genes."),
+                ("Edges expected", [int(r.api_expected_edges)], "Edges expected for a random set of proteins of the same size and degree distribution (STRING)."),
+                ("PPI enrichment p value", [float(r.api_ppi_p)], "p value of the STRING API; 0 means below the reporting floor of the API (below 1×10⁻¹⁶)."),
+                ("Edges in the local edge table", [len(e)], "Edges of the network block above.")],
+               "genes", "STRING PPI enrichment (API)", exp={"Edges observed": [len(e)]},
+               source="results/LB2/api_concordance.tsv (set CW); S136_edges.tsv", row_unit="one row", status="new (not drawn)")]
+
+
+R22_EXTRA = [("Fig. 2", "D", r22_fig2d), ("Fig. 3", "C", r22_fig3c), ("Fig. 4", "D", r22_fig4d), ("Supplementary Fig. 6", "", r22_s6),
+             ("Supplementary Fig. 8", "C", r22_s8c), ("Supplementary Fig. 11", "A", r22_s11), ("Supplementary Fig. 13", "A", r22_s13),
+             ("Supplementary Fig. 14", "C", r22_s14)]
+
+
+def r22_extend():
+    """Insert the R22 blocks after the last block of their panel (at the end of the sheet when the panel lies in a copied
+    multi-panel block; finalize_supp_files_v4.py orders the blocks of a re-lettered sheet by the final letters)."""
+    for name, panel, fn in R22_EXTRA:
+        items = next(it for n_, it in SHEETS if n_ == name)
+        new = fn()
+        panels = {x.panel for x in new}
+        assert panel in panels, (name, panel, panels)
+        pos = [i for i, it in enumerate(items) if it.kind == "new" and it.panel in panels or it.kind == "raw" and it.panel in panels]
+        at = (max(pos) + 1) if pos else len(items)
+        items[at:at] = new
+
+
 def build_sheets():
     add("Fig. 1", [whole("Fig1", "Fig. 1")])
     add("Fig. 2", [whole("Fig2", "Fig. 2")])
@@ -655,6 +964,7 @@ def build_sheets():
         else:
             add(nm, {7: s7_items, 8: s8_items, 10: s10_items, 11: s11_items, 12: s12_items, 13: s13_items, 14: s14_items, 15: s15_items,
                      17: s17_items, 19: s19_items, 20: s20_items, 21: s21_items, 22: s22_items}[n]())
+    r22_extend()   # R22 (2026-12-09): blocks added after the final pre-submission check
 
 
 def s19_items():
@@ -1116,9 +1426,13 @@ def _fig4_cellwise_items():
              ("Welch t test, mdx23 against mdx52", "t", float(sm.welch_t_23_vs_52), float(sm.welch_p_23_vs_52), True),
              ("Exact permutation test, mdx23 against mdx52", "none", None, float(sm.exact_perm_p_23_vs_52), True),
              ("Welch t test, WT against mdx52", "t", float(sm.welch_t_WT_vs_52), float(sm.welch_p_WT_vs_52), False)]
+    gv = {c: v.loc[v.Condition == c, "WT_normalised"].values for c in GT}   # R22 (R-L6-06, R-L10-09): Welch-Satterthwaite degrees of freedom
+    dfs = [2.0, _welch(gv["mdx23"], gv["mdx52"])[1], None, _welch(gv["WT"], gv["mdx52"])[1]]
+    check(S, "C", "R22: Welch t recomputed from the animal values equals the summary table", close(_welch(gv["mdx23"], gv["mdx52"])[0], float(sm.welch_t_23_vs_52), 1e-9) and close(_welch(gv["WT"], gv["mdx52"])[0], float(sm.welch_t_WT_vs_52), 1e-9))
     items.append(NB(S, "C", "Fig. 4C (continued). Tests on the animal means (4 animals per genotype) and the two genotype steps.",
                     [("Test", [x[0] for x in tests], "Test and comparison."), ("Statistic", [x[1] for x in tests], "Name of the test statistic."),
                      ("Statistic value", [x[2] for x in tests], "Value of the statistic; empty for the permutation test, which reports only p."),
+                     ("Degrees of freedom", dfs, "Kruskal-Wallis: groups minus one; Welch t test: Welch-Satterthwaite degrees of freedom; empty for the permutation test."),
                      ("p value", [x[3] for x in tests], "Two-sided p value."),
                      ("Shown in the panel", [x[4] for x in tests], "True when the p value is printed in the panel title.")],
                     "animals", "Kruskal-Wallis; Welch t; exact permutation",
@@ -1199,6 +1513,17 @@ def pfmt_txt(p, prefix="p="):
         return prefix + f"{p:.2g}"
     m, e = f"{p:.1e}".split("e")
     return prefix + m + "\u00d710" + str(int(e)).translate(SUP)
+
+
+def pfmt5(p, matched=False):
+    """R22 (R-L1-42, R-L2-12): the p labels of the redrawn Fig. 5a: two significant digits with trailing zeros kept between 0.001 and 1
+    (0.020), and a matched p at the floor of 20,000 draws (1/20,001) as the bound p<5×10⁻⁵."""
+    p = float(p)
+    if matched and p <= 1.0 / 20001 * (1 + 1e-6):
+        return "p<5\u00d710\u207b\u2075"
+    if p >= 0.05:
+        return "n.s."
+    return f"p={p:#.2g}" if p >= 0.001 else pfmt_txt(p)
 
 
 def fmt_p(p):
@@ -1450,8 +1775,8 @@ def fig5_items():
     assert len(b) == 12
     # R6 2026-10-13 (author decision on the expressed-gene universe): the left panel draws the class mean minus the
     # mean of all other expressed genes with the two-sided rank-sum p; the right panel the detection-matched shift.
-    lab_l = [pfmt_txt(p) if p < 0.05 else "n.s." for p in b.ranksum_p_two_sided]
-    lab_r = [pfmt_txt(p) if p < 0.05 else "n.s." for p in b.matched_p_one_sided]
+    lab_l = [pfmt5(p) for p in b.ranksum_p_two_sided]
+    lab_r = [pfmt5(p, matched=True) for p in b.matched_p_one_sided]
     cols = [("Contrast", L(b.contrast), "Gene ranking used: the three contrasts of PN_L6_Htr2c."),
             ("Gene class", [CLASS_LABEL[k] for k in b.set], "Curated gene class (mouse genes mapped one-to-one to human)."),
             ("Expressed genes in the ranking", L(b.universe), "Genes of the universe (7,687 expressed genes)."),
@@ -1463,7 +1788,7 @@ def fig5_items():
             ("p label printed in the left panel", lab_l, "p printed when p<0.05 (two significant digits, m×10^e below 0.001), otherwise n.s."),
             ("Detection-matched shift (bar, right panel)", L(b.matched_shift), "Mean signed Wilcoxon z of the class minus the mean of detection-matched random gene sets (20 detection bins, 20,000 draws); positive = lower in the genotype lacking more isoforms."),
             ("One-sided empirical p value (right panel)", L(b.matched_p_one_sided), "Fraction of the 20,000 matched draws at or above the observed shift (with the observed draw counted)."),
-            ("p label printed in the right panel", lab_r, "p printed when p<0.05 (two significant digits, m×10^e below 0.001), otherwise n.s."),
+            ("p label printed in the right panel", lab_r, "p printed when p<0.05 (two significant digits, m×10^e below 0.001; p<5×10⁻⁵ at the floor of 20,000 draws), otherwise n.s."),
             ("Benjamini-Hochberg q over five classes", L(b.BH_q_5classes), "q value of the matched p across the five classes tested per contrast (not drawn).")]
     expd = {"Contrast": s.set_index(["contrast", "set"]).loc[list(zip(b.contrast, b.set))].reset_index().contrast.tolist()}
     srx = s.set_index(["contrast", "set"]); arx = a.set_index(["contrast", "set"])
@@ -1476,8 +1801,8 @@ def fig5_items():
                  "Class mean minus rest (bar, left panel)": [arx.loc[k, "mean_stat_in"] - arx.loc[k, "mean_stat_out"] for k in keys],
                  "Benjamini-Hochberg q over five classes": [srx.loc[k, "BH_q_5classes"] for k in keys],
                  "Wilcoxon rank-sum p value, two-sided (left panel)": [srx.loc[k, "ranksum_p_two_sided"] for k in keys],
-                 "p label printed in the left panel": [pfmt_txt(srx.loc[k, "ranksum_p_two_sided"]) if srx.loc[k, "ranksum_p_two_sided"] < 0.05 else "n.s." for k in keys],
-                 "p label printed in the right panel": [pfmt_txt(arx.loc[k, "matched_p_one_sided"]) if arx.loc[k, "matched_p_one_sided"] < 0.05 else "n.s." for k in keys]})
+                 "p label printed in the left panel": [pfmt5(srx.loc[k, "ranksum_p_two_sided"]) for k in keys],
+                 "p label printed in the right panel": [pfmt5(arx.loc[k, "matched_p_one_sided"], matched=True) for k in keys]})
     check(S, "A", "rank-sum p of the summary equals the all-settings table", all(close(float(srx.loc[k, "ranksum_p_two_sided"]), float(arx.loc[k, "ranksum_p_two_sided"]), 1e-12) for k in keys))
     n136 = b[(b.contrast == CONTRASTS[2])].set_index("set")
     check(S, "A", "Dp140-loss step rows: matched p on the grid of the 20,000 draws ((k + 1) / 20,001)", all(abs(float(n136.loc[k_, "matched_p_one_sided"]) * 20001 - round(float(n136.loc[k_, "matched_p_one_sided"]) * 20001)) < 1e-6 for k_ in CLASSES))
@@ -1624,6 +1949,15 @@ def fig7_items():
             ("Expected overlap", L(o.popB_expected), "Targets times genes of the 136 divided by the universe."),
             ("Fold enrichment", L(o.popB_fold), "Observed overlap divided by the expected overlap."),
             ("Hypergeometric p value, one-sided", L(o.popB_p), "Probability of at least the observed overlap (not adjusted; the 13 regulons were chosen on the same animals).")]
+    cols += [("Population B: Benjamini-Hochberg q within the candidate regulons", L(o.popB_q13), "q value of the expressed-gene test over the candidate regulons."),   # R22 (R-L1-04)
+             ("Population A: genes targeted by any of the 192 regulons", L(o.popA_N), "Genes targeted by at least one regulon (the population of Methods), minus the transcription factor."),
+             ("Population A: targets", L(o.popA_K), "Regulon targets inside population A."), ("Population A: genes of the 136", L(o.popA_n), "Genes of the 136 inside population A."),
+             ("Population A: overlap", L(o.popA_k), "Targets among the 136 inside population A."), ("Population A: expected overlap", L(o.popA_expected), "Targets times genes of the 136 divided by the population."),
+             ("Population A: fold enrichment", L(o.popA_fold), "Observed overlap divided by the expected overlap."),
+             ("Population A: hypergeometric p value, one-sided", L(o.popA_p), "Probability of at least the observed overlap in population A."),
+             ("Population A: Benjamini-Hochberg q within the candidate regulons", L(o.popA_q13), "q value over the candidate regulons (the test reported in the text).")]
+    from statsmodels.stats.multitest import multipletests
+    check(S, "C", "R22: population A and B q values equal Benjamini-Hochberg over the candidate regulons", np.allclose(multipletests(o.popA_p, method="fdr_bh")[1], o.popA_q13, atol=1e-6) and np.allclose(multipletests(o.popB_p, method="fdr_bh")[1], o.popB_q13, atol=1e-6))
     exp = {"Regulon transcription factor": tfs}
     for h, c in [("Targets of the regulon, transcription factor removed", "n_targets"), ("Targets in the 136-gene set", "overlap_136"), ("Of which lower in mdx52", "overlap_down"),
                  ("Of which higher in mdx52", "overlap_up"), ("Expressed genes in the test universe", "popB_N"), ("Targets among the expressed genes", "popB_K"),
@@ -1633,8 +1967,8 @@ def fig7_items():
     exp["Drawn in the panel"] = [int(orr.loc[t, "overlap_136"]) > 0 for t in tfs]
     check(S, "C", "regulons without a target have overlap 0 in the table", all(int(orr.loc[t_, "overlap_136"]) == 0 for t_ in o.TF[~o.drawn]))
     print("Fig. 7C regulons without a target:", sorted(o.TF[~o.drawn]), "| highlighted:", HL, "with", int(orr.loc[HL, "overlap_136"]) if HL in orr.index else None, "links")
-    items.append(NB(S, "C", "Fig. 7C (continued). One row per candidate regulon: overlap of its targets with the 136-gene set and hypergeometric test (" + HL + " highlighted). Unit: genes. Test: one-sided hypergeometric test against the expressed genes.",
-                    cols, "genes", "hypergeometric test (one-sided), unadjusted", exp=exp,
+    items.append(NB(S, "C", "Fig. 7C (continued). One row per candidate regulon: overlap of its targets with the 136-gene set and hypergeometric test (" + HL + " highlighted). Unit: genes. Test: one-sided hypergeometric test in two populations, A, the genes targeted by at least one of the 192 regulons (the test reported in the text and Methods), and B, the expressed genes (the first test columns), with Benjamini-Hochberg q within the candidate regulons.",
+                    cols, "genes", "hypergeometric test (one-sided), populations A and B; Benjamini-Hochberg within the candidate regulons", exp=exp,
                     source="results/LC/G11b_target_overlap_candidates13.tsv", row_unit="one row per regulon"))
     items.append(Raw(S, "D", "DR:Fig7", *bspan("DR:Fig7", 3, 5), mode="supp", newprefix="Fig. 7D"))
     return items
@@ -1665,7 +1999,7 @@ def s8_items():
             ("Age on the horizontal axis, log10 of post-conception weeks (x)", L(lx), "x axis: base-10 logarithm of post-conception weeks."),
             ("Down-113 module score, mean z (y)", L(s.Down_MGIstrict), "Mean z score of the 113 genes lower in mdx52 (all 113 mapped by MGI-strict orthology) in the sample (orange points)."),
             ("Up-23 module score, mean z (y)", L(s.Up_MGIstrict), "Mean z score of the 23 genes higher in mdx52 (all 23 mapped) in the sample (green points).")]
-    items.append(NB(S, "C", "Supplementary Fig. 8C. One row per BrainSpan neocortical sample: module scores of the cell-wise Down-113 and Up-23 gene sets over development (points; 352 samples). Unit: samples from 42 donors. No test is drawn.",
+    items.append(NB(S, "C", "Supplementary Fig. 8C. One row per BrainSpan neocortical sample: module scores of the cell-wise Down-113 and Up-23 gene sets over development (points; 352 samples). Unit: samples from 42 donors. No test is drawn; the tests of the legend use the donor means (last two blocks).",
                     cols, "samples (BrainSpan donors are not independent across samples)", "none drawn", exp=exp,
                     source="results/LB1/g14_brainspan_samples.tsv", row_unit="one row per sample"))
     # LOWESS
@@ -1710,7 +2044,7 @@ def s8_items():
     exp["Down-113 half-width of the 95% interval (whisker)"] = [1.96 * sr[sr.period == p_].Down_MGIstrict.std(ddof=1) / math.sqrt((sr.period == p_).sum()) for p_ in per.period]
     exp["Up-23 half-width of the 95% interval (whisker)"] = [1.96 * sr[sr.period == p_].Up_MGIstrict.std(ddof=1) / math.sqrt((sr.period == p_).sum()) for p_ in per.period]
     exp["Marker position, log10 of the median post-conception weeks (x)"] = [float(np.log10(sr[sr.period == p_].pcw.median())) for p_ in per.period]
-    items.append(NB(S, "C", "Supplementary Fig. 8C (continued). One row per developmental period: period means with 95% intervals (markers and whiskers; 7 periods). Unit: samples. No test is drawn.",
+    items.append(NB(S, "C", "Supplementary Fig. 8C (continued). One row per developmental period: period means with 95% intervals (markers and whiskers; 7 periods). Unit: samples.",
                     cols, "samples", "none drawn (normal-approximation 95% interval)", exp=exp,
                     source="results/LB1/g14_brainspan_periods.tsv; g14_brainspan_samples.tsv", row_unit="one row per developmental period"))
     ref = [("Shaded interval, start (8 post-conception weeks)", math.log10(8)), ("Shaded interval, end (24 post-conception weeks)", math.log10(24)),
@@ -1759,11 +2093,11 @@ def s10_items():
     items = [Raw(S, "A", "DR:SuppFig10", *bspan("DR:SuppFig10", 0))]
     # ---- B
     ct = rd(f"{RES}/server/cw_by_celltype_overlap.csv")
-    ct = ct[ct.n_DE > 0].copy()
+    ct = ct.copy()   # R22 (R-L1-01, R-L2-26): every tested cell type; the one without a called gene (IN_Cck) is listed and not drawn
     ct["isPN"] = ct.cell_type.str.startswith("PN")
     ct = ct.sort_values(["isPN", "n_DE"], ascending=[False, False], kind="stable").reset_index(drop=True)
     assert int(ct.loc[ct.cell_type == "PN_L6_Htr2c", "n_DE"].iloc[0]) == NCW and set(ct.cell_type) <= set(DS.allowed_types())
-    ctr = rd(f"{RES}/server/cw_by_celltype_overlap.csv"); ctr = ctr[ctr.n_DE > 0].set_index("cell_type")
+    ctr = rd(f"{RES}/server/cw_by_celltype_overlap.csv"); ctr = ctr.set_index("cell_type")
     check(S, "B", "lower + higher equals the number of genes called, per cell type", ((ct.n_down_lower_in_mdx52 + ct.n_up_higher_in_mdx52) == ct.n_DE).all())
     check(S, "B", "same-direction overlap: down + up equals total", ((ct.overlap_down113_same_dir + ct.overlap_up23_same_dir) == ct.overlap136_same_dir).all())
     check(S, "B", "nuclei per genotype sum to the total", ((ct.n_WT + ct.n_mdx23 + ct.n_mdx52) == ct.n_total).all())
@@ -1784,7 +2118,9 @@ def s10_items():
     for h, c, d_ in spec:
         exp[h] = [ctr.loc[k, c] for k in ctl]
     exp["Excitatory projection neuron"] = [k.startswith("PN") for k in ctl]
-    items.append(NB(S, "B", "Supplementary Fig. 10B. One row per cell type with at least one gene called in the cell-wise mdx23-against-mdx52 comparison (" + f"{len(ct)}" + " cell types with at least 20 nuclei in both genotypes). Unit: nuclei (counts) and genes (calls). Test: Seurat Wilcoxon rank-sum, Bonferroni-adjusted. " + NOTE_CW,
+    cols.insert(2, ("Drawn in the panel", L(ct.n_DE > 0), "True for the cell types with at least one called gene; a cell type without a called gene is not drawn."))
+    exp["Drawn in the panel"] = [bool(ctr.loc[k, "n_DE"] > 0) for k in ctl]
+    items.append(NB(S, "B", "Supplementary Fig. 10B. One row per cell type tested in the cell-wise mdx23-against-mdx52 comparison (" + f"{len(ct)}" + " cell types with at least 20 nuclei in both genotypes). Cell types without a called gene are listed and not drawn. Unit: nuclei (counts) and genes (calls). Test: Seurat Wilcoxon rank-sum, Bonferroni-adjusted. " + NOTE_CW,
                     cols, "nuclei (cells); genes (calls)", "Seurat FindMarkers Wilcoxon rank-sum, Bonferroni", exp=exp,
                     source="results/server/cw_by_celltype_overlap.csv", row_unit="one row per cell type"))
     from scipy.stats import spearmanr
@@ -1793,6 +2129,11 @@ def s10_items():
     items.append(NB(S, "B", "Supplementary Fig. 10B (continued). Rank correlation between nuclei per cell type and genes called (computed from the block above; not drawn).",
                     [("Statistic", ["Spearman rank correlation, nuclei against genes called"], "Statistic."), ("Value", [float(rho)], f"Spearman rho over {len(ct)} cell types."), ("Cell types", [len(ct)], "Number of cell types.")],
                     "cell types", "Spearman rank correlation", exp={"Value": [float(rho2)], "Cell types": [len(ctr)]}, source="results/server/cw_by_celltype_overlap.csv", row_unit="one row", status="new (not drawn)"))
+    dr_ = ct[ct.n_DE > 0]; rho3 = spearmanr(dr_.n_total, dr_.n_DE)[0]
+    items.append(NB(S, "B", "Supplementary Fig. 10B (continued). The same correlation over the cell types drawn, those with at least one called gene (not drawn).",
+                    [("Statistic", ["Spearman rank correlation, nuclei against genes called, cell types drawn"], "Statistic."), ("Value", [float(rho3)], "Spearman rho over the cell types drawn."), ("Cell types", [len(dr_)], "Number of cell types.")],
+                    "cell types", "Spearman rank correlation", exp={"Value": [float(spearmanr(ctr[ctr.n_DE > 0].n_total, ctr[ctr.n_DE > 0].n_DE)[0])], "Cell types": [int((ctr.n_DE > 0).sum())]},
+                    source="results/server/cw_by_celltype_overlap.csv", row_unit="one row", status="new (not drawn)"))
     # ---- C
     summ = {}
     for mut in ("mdx23", "mdx52"):
@@ -1910,7 +2251,7 @@ def s10_items():
     items.append(NB(S, "F", "Supplementary Fig. 10F. One row per animal left out: the cell-wise mdx23-against-mdx52 test repeated without that animal, and the number of the 136 genes that pass again (8 re-runs). Unit: genes (136) in each re-run, computed from nuclei of the remaining animals. Test: Seurat Wilcoxon rank-sum, Bonferroni. " + NOTE_CW,
                     cols, "genes (136 per re-run); nuclei", "Seurat FindMarkers Wilcoxon rank-sum, Bonferroni (repeated 8 times)", exp=exp,
                     source="results/server/cw_loo_by_mouse.csv; cw_loo_by_mouse_long.csv", row_unit="one row per animal left out"))
-    items.append(NB(S, "F", "Supplementary Fig. 10F (continued). Genes passing in every re-run (recomputed from the per-gene table of the re-runs; quoted in the text, not drawn).",
+    items.append(NB(S, "F", "Supplementary Fig. 10F (continued). Genes passing in every re-run (recomputed from the per-gene table of the re-runs; not drawn).",
                     [("Quantity", ["Genes of the 136 that pass in all 8 re-runs", "Re-runs", "Genes of the 136"], "Quantity."), ("Value", [kept8, 8, NCW], "Value.")],
                     "genes", "none", exp={"Value": [int((l.groupby("gene").kept.sum() == 8).sum()), int(l.excluded_mouse.nunique()), int(l.gene.nunique())]},
                     source="results/server/cw_loo_by_mouse_long.csv", row_unit="one row per quantity", status="new (not drawn)"))
@@ -2502,6 +2843,66 @@ TEST_FIX = {("Fig. 1", "F"): "5×2 chi-square test across sub-clusters; logistic
             ("Supplementary Fig. 19", "D"): "Two-sided Mann–Whitney U test (excitatory vs glial cell types, cell types as the unit)"}
 
 
+# R22 (2026-12-09, final check R-L4-01, R-L2-23, R-L4-05): Contents cells set to the unit and test of the legend and the Row unit
+# filled for every panel. Keys are build keys (sheet, panel letter); finalize_supp_files_v4.py maps them to the final labels
+# (build Supplementary Fig. 11 is final 12, 14 is 17, 16 is 19, 19 is 11; build S11 A is final b, B is c; build S19 A is final b).
+_RU_BIN2 = "one row per 2-kb genomic bin"
+CONTENTS_FIX = {
+    ("Fig. 1", "C"): dict(row_unit="one row per layer class, donor and platform; one row per platform; one row per donor and platform",
+                          test="logistic regression with the donor as a covariate (two-sided Wald test); two-sided Cochran–Armitage trend test"),
+    ("Fig. 1", "F"): dict(row_unit="one row per sub-cluster, platform and donor; one row per platform and comparison"),
+    ("Fig. 2", "A"): dict(test="LOWESS smoothing (no test); two-sided Mann–Whitney U test (donor means, prenatal against postnatal); Spearman correlation"),
+    ("Fig. 2", "B"): dict(row_unit="one row per organoid stage"),
+    ("Fig. 2", "D"): dict(row_unit="one row per marker and Seurat cluster; one row per marker"),
+    ("Fig. 2", "F"): dict(row_unit="one row per stage and group; one row per stage", stat_unit="cells", test="two-sided Fisher exact test (per stage)"),
+    ("Fig. 3", "A"): dict(row_unit="none (schematic)"),
+    ("Fig. 3", "C"): dict(row_unit="one row per sub-cluster and drawn marker; one row per sub-cluster and marker of Supplementary Table 1"),
+    ("Fig. 3", "D"): dict(row_unit="one row per species, sub-cluster and gene"),
+    ("Fig. 6", "B"): dict(row_unit="one row per ligand–receptor pair; one row per pathway"),
+    ("Fig. 7", "B"): dict(row_unit="one row per regulon and animal; one row per regulon"),
+    ("Fig. 7", "C"): dict(row_unit="one row per regulon–target link; one row per candidate regulon",
+                          test="none (links); one-sided hypergeometric test in two populations, Benjamini–Hochberg within the candidate regulons"),
+    ("Fig. 7", "D"): dict(row_unit="one row per animal; one row per genotype; one row per comparison"),
+    ("Supplementary Fig. 1", "C"): dict(row_unit="one row per cell type"),
+    ("Supplementary Fig. 1", "D"): dict(row_unit="one row per 25-bp genomic bin"),
+    ("Supplementary Fig. 2", "A"): dict(row_unit="one row per long-read library"),
+    ("Supplementary Fig. 2", "B"): dict(row_unit="one row per diagnostic call and layer"),
+    ("Supplementary Fig. 2", "C"): dict(row_unit="one row per donor and platform"),
+    ("Supplementary Fig. 2", "D"): dict(row_unit="one row per library and fraction of calling reads retained"),
+    ("Supplementary Fig. 2", "E"): dict(row_unit="one row per layer and fraction of calling reads retained"),
+    ("Supplementary Fig. 3", "B"): dict(row_unit="one row per class"),
+    ("Supplementary Fig. 3", "C"): dict(row_unit="one row per diagnostic call and cell type"),
+    ("Supplementary Fig. 3", "D"): dict(row_unit="one row per nucleus (heat-map row)"),
+    ("Supplementary Fig. 4", "A"): dict(row_unit=_RU_BIN2), ("Supplementary Fig. 4", "B"): dict(row_unit=_RU_BIN2),
+    ("Supplementary Fig. 4", "C"): dict(row_unit=_RU_BIN2), ("Supplementary Fig. 4", "D"): dict(row_unit=_RU_BIN2),
+    ("Supplementary Fig. 5", "B"): dict(row_unit="one row per comparison",
+                                        test="one-sided hypergeometric test; Cochran–Mantel–Haenszel test (no continuity correction); two-sided Fisher exact test"),
+    ("Supplementary Fig. 5", "C"): dict(row_unit="one row per layer class and HTR2C status"),
+    ("Supplementary Fig. 5", "D"): dict(row_unit="one row per layer group and dataset",
+                                        test="two-sided Fisher exact test; Cochran–Mantel–Haenszel test (no continuity correction)"),
+    ("Supplementary Fig. 6", ""): dict(row_unit="one row per bar or donor point; one row per atlas and subclass"),
+    ("Supplementary Fig. 7", "A"): dict(row_unit="one row per sub-cluster and gene; one row per marker of sub-cluster 0"),
+    ("Supplementary Fig. 7", "B"): dict(row_unit="one row per dataset or donor-stratified model",
+                                        test="two-sided Fisher exact test per dataset; Mantel–Haenszel test with the donors as strata (continuity-corrected); logistic regression with the donor as a covariate (two-sided Wald test)"),
+    ("Supplementary Fig. 7", "C"): dict(row_unit="one row per sub-cluster"),
+    ("Supplementary Fig. 8", "A"): dict(row_unit="one row per sample or developmental period", stat_unit="samples"),
+    ("Supplementary Fig. 8", "B"): dict(row_unit="one row per exon row"),
+    ("Supplementary Fig. 8", "C"): dict(stat_unit="samples (points); donors (tests)", test="two-sided Mann–Whitney U test and Kruskal–Wallis test on donor means"),
+    ("Supplementary Fig. 10", "A"): dict(row_unit="one row per animal or genotype", stat_unit="animals (4 per genotype)", test="Kruskal–Wallis test"),
+    ("Supplementary Fig. 11", "A"): dict(row_unit="one row per bar; one row per gene; one row per quantity", stat_unit="animals (pseudo-bulk samples, 4 per genotype)",
+                                         test="edgeR quasi-likelihood F test, Benjamini–Hochberg; Spearman correlation with DESeq2"),
+    ("Supplementary Fig. 11", "B"): dict(row_unit="one row per convergence code; one row per gene; one row per quantity", stat_unit="nuclei (animal as a random effect)",
+                                         test="NEBULA negative binomial mixed model (Wald), Benjamini–Hochberg"),
+    ("Supplementary Fig. 14", "A"): dict(row_unit="one row per reference set and query set"),
+    ("Supplementary Fig. 14", "B"): dict(row_unit="one row per reference set"),
+    ("Supplementary Fig. 16", "A"): dict(row_unit="one row per bar or signature gene",
+                                         test="two-sided exact binomial test against an even split of signs, Benjamini–Hochberg over six comparisons; two-sided Fisher exact test of sign association"),
+    ("Supplementary Fig. 16", "B"): dict(row_unit="one row per bar",
+                                         test="two-sided exact binomial test against an even split of signs, Benjamini–Hochberg over six comparisons"),
+    ("Supplementary Fig. 19", "A"): dict(stat_unit="animals (pseudo-bulk samples, 4 per genotype)"),
+}
+
+
 def toc_rows():
     rows = []
     for name, items in SHEETS:
@@ -2516,6 +2917,13 @@ def toc_rows():
                        rows=0, status="unchanged", note="")] + pl
         for p in pl:
             rows.append((name, p))
+    used = set()
+    for name, p in rows:   # R22: Contents cells of the legend (see CONTENTS_FIX)
+        fx = CONTENTS_FIX.get((name, p["panel"]))
+        if fx:
+            used.add((name, p["panel"]))
+            p.update(fx)
+    assert used == set(CONTENTS_FIX), sorted(set(CONTENTS_FIX) - used)
     return rows
 
 

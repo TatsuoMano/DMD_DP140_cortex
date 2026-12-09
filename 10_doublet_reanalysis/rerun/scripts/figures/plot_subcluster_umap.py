@@ -24,7 +24,7 @@ um = pd.read_csv(UM); lab = pd.read_csv(LAB)[["cell", "subcluster"]]
 d = um.merge(lab, on="cell", how="inner"); assert len(d) == len(um) == len(lab), (len(um), len(lab), len(d))
 ct = pd.crosstab(d.subcluster_rederived.astype(str), d.subcluster.astype(str)); print("re-derived (rows) vs paper (cols):\n", ct.to_string())
 agree = sum(ct.max(axis=1)) / len(d); print(f"label agreement after best matching: {agree:.4f}")
-figprov.apply_arial()
+figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 COL = {0: "#1b9e77", 1: "#d95f02", 2: "#7570b3", 3: "#e7298a"}   # colour-vision-safe (Dark2)
 NAME = {0: "sc0 (IT-like)", 1: "sc1 (NP-like)", 2: "sc2 (NP-like)", 3: "sc3 (NP-like)"}
 fig = plt.figure(figsize=tuple(A_.figsize))

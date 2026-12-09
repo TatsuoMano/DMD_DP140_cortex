@@ -32,6 +32,21 @@ NG, NC = len(GENES), len(CLUSTERS)
 assert (NG, NC) == (34, 19) and len(df) == NG * NC, (NG, NC, len(df))
 assert GENES[-4:] == ["FOXG1", "LHX1", "CA8", "SKOR2"], GENES[-4:]
 assert CLUSTERS == list(range(NC)), CLUSTERS
+# R22 (R-L2-08, 2026-12-09): the rows were labelled with the Seurat cluster number (0-18), which the
+# reader cannot match to the numbered cell-type key of Fig. 2c (1-18). Each Seurat cluster carries one
+# cell type (organoid_umap_coords.csv); the rows are now labelled with that type's key number and
+# ordered by it, key 1 at the top as in the key of Fig. 2c. The two outerRG clusters (Seurat 8 and 12)
+# both carry key 14.
+COORDS = f"{ROOT}/Analysis/2026-12-07_organoid_D84_regional/F2_noD84/organoid_umap_coords.csv"
+_co = pd.read_csv(COORDS, usecols=["celltype", "seurat_clusters"])
+_c2t = _co.groupby("seurat_clusters")["celltype"].agg(lambda v: sorted(set(v)))
+assert all(len(v) == 1 for v in _c2t), "a Seurat cluster carries more than one cell type"
+_c2t = {int(k): v[0] for k, v in _c2t.items()}
+TYPES = sorted(set(_c2t.values()), key=str.lower)            # same key order as _F2A_organoid_umap.py
+KEY = {t: i for i, t in enumerate(TYPES, start=1)}
+assert len(TYPES) == 18 and set(_c2t) == set(CLUSTERS)
+ROWORDER = sorted(CLUSTERS, key=lambda c: (KEY[_c2t[c]], c))  # key 1 first
+YPOS = {c: NC - 1 - i for i, c in enumerate(ROWORDER)}        # key 1 at the top
 figprov.apply_arial()
 # Fixed rectangles (2026-09-25): italic gene labels at 6 pt need a 5.2 pt column pitch, so the plot takes the
 # full width and the colour bar and the size key share the band under the gene labels. 34 genes on this width
@@ -40,16 +55,17 @@ fig = plt.figure(figsize=FS); ax = fig.add_axes([0.104, 0.302, 0.874, 0.632])   
 cmap = LinearSegmentedColormap.from_list("seurat", ["#d3d3d3", "#0000ff"])
 vmin, vmax = df.avg_exp_scaled.min(), df.avg_exp_scaled.max()
 gi = {g: i for i, g in enumerate(GENES)}
-sc = ax.scatter(df.gene.map(gi), df.cluster, s=(df.pct_expressed / 100) * 26 + 0.6, c=df.avg_exp_scaled, cmap=cmap, vmin=vmin, vmax=vmax, edgecolor="none")
-ax.set_xticks(range(NG)); ax.set_xticklabels(GENES, rotation=90, fontsize=6, style="italic"); ax.set_yticks(range(NC)); ax.set_yticklabels(range(NC), fontsize=6)
-ax.set_ylabel("Seurat cluster", fontsize=6.5); ax.tick_params(length=2, pad=1); ax.set_xlim(-0.7, NG - 0.3); ax.set_ylim(-0.7, NC - 0.3)
+sc = ax.scatter(df.gene.map(gi), df.cluster.map(YPOS), s=(df.pct_expressed / 100) * 26 + 0.6, c=df.avg_exp_scaled, cmap=cmap, vmin=vmin, vmax=vmax, edgecolor="none")
+ax.set_xticks(range(NG)); ax.set_xticklabels(GENES, rotation=90, fontsize=6, style="italic"); ax.set_yticks([YPOS[c] for c in ROWORDER]); ax.set_yticklabels([str(KEY[_c2t[c]]) for c in ROWORDER], fontsize=6)
+ax.set_ylabel("Cell type (key number)", fontsize=6.5); ax.tick_params(length=2, pad=1); ax.set_xlim(-0.7, NG - 0.3); ax.set_ylim(-0.7, NC - 0.3)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.set_title(f"Marker expression, {NC} clusters", fontsize=7)
 cax = fig.add_axes([0.60, 0.115, 0.32, 0.028]); cb = fig.colorbar(sc, cax=cax, orientation="horizontal"); cb.set_label("scaled mean expression", fontsize=6, labelpad=2); cb.ax.tick_params(labelsize=6, length=2, pad=1)
 for p in (25, 50, 75): ax.scatter([], [], s=(p / 100) * 26 + 0.6, c="#555", edgecolor="none", label=f"{p}%")
 fig.legend(title="% expressing", fontsize=6, title_fontsize=6, frameon=False, loc="lower left", bbox_to_anchor=(0.09, 0.0), ncol=3, handletextpad=0.3, columnspacing=1.0, borderaxespad=0)   # under the plot, left of the colour bar (2026-09-25)
-figprov.save_figure(fig, A_.out, inputs=[CSV], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600},
+figprov.save_figure(fig, A_.out, inputs=[CSV, COORDS], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600},
                     note=f"Figure 2D from the direct DotPlot() export of the D84-excluded object (F2_noD84, "
-                         f"{NG} genes x {NC} clusters); figsize={FS}")
+                         f"{NG} genes x {NC} clusters); rows labelled by the cell-type key number of Fig. 2c, key 1 at the top; figsize={FS}")
 print(f"{NG} genes x {NC} clusters = {len(df)} dots; scaled mean {vmin:.3f}..{vmax:.3f}; genes: {', '.join(GENES)}")
+print("rows top to bottom (key, Seurat cluster, type):", [(KEY[_c2t[c]], c, _c2t[c]) for c in ROWORDER])
 print(df.groupby("gene").pct_expressed.max().sort_values(ascending=False).head(5))

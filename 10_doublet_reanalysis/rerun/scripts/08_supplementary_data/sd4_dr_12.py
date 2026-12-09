@@ -38,6 +38,7 @@ L11S = f"{F6}/L11s"   # stage 3 (2026-10-22): AUCell over ten seeds on the analy
 CWCT = "2026-09-29_cellwise_primary/results/server/cw_by_celltype_overlap.csv"   # genes called per cell type (final Figure S10F, build S10B)
 UMICT = "2026-09-15_pt_ct_markers/results/median_umi_by_celltype.csv"             # median UMI per cell type (L09)
 FOCUS = ["Zfp148(+)", "Hivep2(+)", "Satb2(+)", "Tcf4(+)", "Pou3f2(+)"]
+FOCUS_TSV = ["Fos(+)", "Hdac2(+)", "Klf7(+)"]   # R22 (2026-12-09, R-L1-49): per-seed values of the three regulons that the text names as nominal at every seed, from seeds_new_nuclei.tsv
 HM = f"{A}/2026-10-13_dp140_gradient_vs_decline/results"
 ORDER = ["Analysis", "Role", "Figure", "Unit", "Software call and parameters", "Input gene set or ranking", "Tested universe and counts", "Adjustment"]
 NC = drsupp.counts()
@@ -325,6 +326,9 @@ def extra_sheets(ck):
             for r in FOCUS:
                 fv = X["focus"][r]["per_seed"][str(sd)]
                 d[C_(lab, f"{short(r)} limma logFC")] = float(fv["limma_logFC"]); d[C_(lab, f"{short(r)} limma p")] = float(fv["limma_p"]); d[C_(lab, f"{short(r)} Wilcoxon q")] = float(fv["wilcox_q_mdx52"])
+            tt = stl[(stl.nuclei_set == key) & (stl.seed == sd)].set_index("regulon")
+            for r in FOCUS_TSV:
+                d[C_(lab, f"{short(r)} limma logFC")] = float(tt.loc[r, "limma_logFC"]); d[C_(lab, f"{short(r)} limma p")] = float(tt.loc[r, "limma_p"]); d[C_(lab, f"{short(r)} Wilcoxon q")] = float(tt.loc[r, "wilcox_q_mdx52"])
             if key == "new_3298":
                 ef = lj["per_seed"][str(sd)][C52]["focus"][ELK]
                 d[C_(lab, f"Elk4 mixed-model Wald q")] = float(ef["lmm_q_wald"]); d[C_(lab, f"Elk4 mixed-model t q (6 df)")] = float(ef["lmm_q_t6"])
@@ -339,6 +343,11 @@ def extra_sheets(ck):
         if key == "new_3298":
             cols += [(C_(lab, f"regulons at mixed-model Wald q<0.05 (n)"), f"Number of the {NREG} regulons at Benjamini–Hochberg q<0.05 by the Wald z test of the genotype term in a linear mixed model of the nucleus AUC with a random intercept for the animal (REML; mdx23 vs mdx52, eight animals; the model of the fixed-seed analysis), with this seed, on {desc}")]
         for r in FOCUS:
+            cols += [(C_(lab, f"{short(r)} limma logFC"), f"limma (lmFit, eBayes) logFC of the animal-mean AUC of the {short(r)} regulon, mdx23 minus mdx52, on {desc}"),
+                     (C_(lab, f"{short(r)} limma p"), f"Moderated t p of the {short(r)} regulon (animal means), on {desc}"),
+                     (C_(lab, f"{short(r)} Wilcoxon q"), f"Benjamini–Hochberg q (over the {NREG} regulons) of the two-sided Wilcoxon rank-sum test of the {short(r)} regulon AUC, nuclei of mdx23 vs mdx52, on {desc}")]
+            nf.update({C_(lab, f"{short(r)} limma logFC"): "0.0000", C_(lab, f"{short(r)} limma p"): "0.0000", C_(lab, f"{short(r)} Wilcoxon q"): "0.00E+00"})
+        for r in FOCUS_TSV:
             cols += [(C_(lab, f"{short(r)} limma logFC"), f"limma (lmFit, eBayes) logFC of the animal-mean AUC of the {short(r)} regulon, mdx23 minus mdx52, on {desc}"),
                      (C_(lab, f"{short(r)} limma p"), f"Moderated t p of the {short(r)} regulon (animal means), on {desc}"),
                      (C_(lab, f"{short(r)} Wilcoxon q"), f"Benjamini–Hochberg q (over the {NREG} regulons) of the two-sided Wilcoxon rank-sum test of the {short(r)} regulon AUC, nuclei of mdx23 vs mdx52, on {desc}")]
@@ -385,7 +394,7 @@ def extra_sheets(ck):
              f"Tests: limma on the animal means of the AUC (the model of the primary regulon test), mdx23 vs mdx52 with four animals each, nominal p<0.05; two-sided Wilcoxon rank-sum test of the nucleus AUC, mdx23 vs mdx52, Benjamini–Hochberg over the {NREG} regulons within each seed, with nuclei treated as independent; on the analyzed nuclei also the linear mixed model of the fixed-seed analysis (nucleus AUC with a random intercept for the animal, REML), with the Wald z test and the t test with 6 degrees of freedom, Benjamini–Hochberg over the {NREG} regulons within each seed.",
              lmm_note]
     sh.append(dict(name="AUCell seeds", df=df.astype(object).where(df.notna(), None), columns=cols, numfmt=nf,
-                   description=f"One row per AUCell seed ({seeds[0]} to {seeds[-1]}; {S0} is the fixed seed of the primary analysis), on the {f_(N_['n_nuclei'])} PN_L6_Htr2c nuclei retained after doublet removal: the regulons at nominal limma p<0.05 per animal, at nucleus-level Wilcoxon q<0.05 and at Wald q<0.05 in the nucleus-level linear mixed model, the limma logFC and p and the Wilcoxon q of Zfp148, Hivep2, Satb2, Tcf4 and Pou3f2, and the mixed-model Wald and 6-df t q of Elk4.",
+                   description=f"One row per AUCell seed ({seeds[0]} to {seeds[-1]}; {S0} is the fixed seed of the primary analysis), on the {f_(N_['n_nuclei'])} PN_L6_Htr2c nuclei retained after doublet removal: the regulons at nominal limma p<0.05 per animal, at nucleus-level Wilcoxon q<0.05 and at Wald q<0.05 in the nucleus-level linear mixed model, the limma logFC and p and the Wilcoxon q of Zfp148, Hivep2, Satb2, Tcf4, Pou3f2, Fos, Hdac2 and Klf7, and the mixed-model Wald and 6-df t q of Elk4.",
                    unit="Animal for limma (four per genotype; animal means of the nucleus AUC); nucleus for the Wilcoxon test (nuclei treated as independent); nucleus with a random intercept for the animal for the mixed model",
                    tests=["limma moderated t test of the animal-mean AUC, mdx23 vs mdx52, nominal p<0.05", f"Two-sided Wilcoxon rank-sum test of the nucleus AUC, mdx23 vs mdx52, Benjamini–Hochberg over {NREG} regulons",
                           f"Linear mixed model of the nucleus AUC with a random intercept for the animal (REML), Wald z test and t test with 6 degrees of freedom, mdx23 vs mdx52, Benjamini–Hochberg over {NREG} regulons"],

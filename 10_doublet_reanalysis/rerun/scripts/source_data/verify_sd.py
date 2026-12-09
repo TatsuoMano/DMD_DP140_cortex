@@ -93,7 +93,10 @@ SRC = {
     ("Supplementary Fig. 15", "E"): [M(f"2026-10-05_scdrs_scz_bd/{x}") for x in ("ctrl_noMHC/ASD_random_136.gsa.out", "results_noMHC/ASD_136set_mgi_noMHC.gsa.out",
                                      "results_scz_eur/ctrl/SCZEUR_random_136.gsa.out", "results_scz_eur/SCZEUR_136set_mgi_noMHC.gsa.out",
                                      "ctrl_noMHC/BD_random_136.gsa.out", "results_noMHC/BD_136set_mgi_noMHC.gsa.out")],
-    ("Supplementary Fig. 16", ""): [f"{ROOT}/Analysis/2026-06-19_additional_9_analyses/gandal_2022/Gandal2018_TableS1_Microarray_MetaAnalyses.csv", SIG,
+    ("Supplementary Fig. 16", "A"): [f"{ROOT}/Analysis/2026-06-19_additional_9_analyses/gandal_2022/Gandal2018_TableS1_Microarray_MetaAnalyses.csv", SIG,
+                                    f"{ROOT}/Analysis/2026-04-27_results_inventory/public_gene_lists/SFARI/sfari_gene_20260428.csv",
+                                    M("2026-09-24_mgi_strict_orthology/results/orthology_map.tsv"), f"{ROOT}/Analysis/2026-09-24_mgi_strict_orthology/data/hgnc_complete_set.txt"],
+    ("Supplementary Fig. 16", "B"): [f"{ROOT}/Analysis/2026-06-19_additional_9_analyses/gandal_2022/Gandal2018_TableS1_Microarray_MetaAnalyses.csv", SIG,
                                     f"{ROOT}/Analysis/2026-04-27_results_inventory/public_gene_lists/SFARI/sfari_gene_20260428.csv",
                                     M("2026-09-24_mgi_strict_orthology/results/orthology_map.tsv"), f"{ROOT}/Analysis/2026-09-24_mgi_strict_orthology/data/hgnc_complete_set.txt"],
     ("Supplementary Fig. 18", "A"): [M("2026-06-19_additional_9_analyses/results/results_S11/S11_LR_dotdata_PN_L6_Htr2c_by_genotype.csv")],
@@ -295,7 +298,7 @@ spot("S15D BD p (125, Down, Up)", "5.1×10⁻⁴、0.0019、0.060", (g2(p[("Bipo
 _, r = block_table("Supplementary Fig. 15", "Supplementary Fig. 15E (continued)")
 e = {y["GWAS"]: y["Empirical p (printed)"] for y in r}
 spot("S15E empirical p ASD / SCZ / BD", "0.50 / 0.98 / 0.23", (round(e["ASD"], 2), round(e["Schizophrenia"], 2), round(e["Bipolar disorder"], 2)), (round(e["ASD"], 2), round(e["Schizophrenia"], 2), round(e["Bipolar disorder"], 2)) == (0.5, 0.98, 0.23))
-_, r = block_table("Supplementary Fig. 16", "Supplementary Fig. 16.")
+_, r = block_table("Supplementary Fig. 16", "Supplementary Fig. 16A.")   # R22: panels a and b
 b = {(y["Set (subpanel)"][:5], y["Disorder"]): (y["Concordant genes"], y["Genes with an estimate"]) for y in r if y["Row type"] == "bar"}
 spot("S16 (final S19) ASD / SCZ / BD concordant", "ASD 76/114、SCZ 61/103、BD 71/103", (b[("125-g", "ASD")], b[("125-g", "SCZ")], b[("125-g", "BD")]), (b[("125-g", "ASD")], b[("125-g", "SCZ")], b[("125-g", "BD")]) == ((76, 114), (61, 103), (71, 103)))
 _, r = block_table("Supplementary Fig. 19", "Supplementary Fig. 19C (continued)")

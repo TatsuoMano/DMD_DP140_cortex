@@ -37,6 +37,7 @@ ROOT = (os.environ["DMD_ROOT"]); N = f"{ROOT}/Analysis/2026-09-03_full_reaudit/N
 BCD = f"{ROOT}/Analysis/2026-04-27_results_inventory/human_FCtx_longread"
 ap = argparse.ArgumentParser(); ap.add_argument("--panel", default="all"); ap.add_argument("--figsize", nargs=2, type=float); ap.add_argument("--out")
 A_ = ap.parse_args(); figprov.apply_arial(); A_.out = drfig.panel(A_.out)
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 if A_.panel != "S15A": raise SystemExit("R17 copy: --panel S15A only (the mouse rows of Figure 3d); the other panels are human")
 LAY = ["Ex_Neuron_L23", "Ex_Neuron_L4", "Ex_Neuron_L56"]; LAB = ["L2/3", "L4", "L5/6"]
 def ann(sample):
@@ -125,9 +126,11 @@ if A_.panel in ("S15", "S15A", "S15B", "S15C", "all"):
     ax = axes[0]
     HG = ["TSHZ2", "HTR2C", "RORB", "SYT6", "FEZF2"]
     hum = np.array([[100 * np.mean([float(r[f"g_{g}"] or 0) > 0 for r in sub if r["seurat_clusters"] == c]) for g in HG] for c in CL])
-    import pandas as _pd   # R17: mouse rows from the mirror (Figure 3c table), sc3 to sc0; HTR2C not shown for mouse, as before
+    import pandas as _pd   # R17: mouse rows from the mirror (Figure 3c table), sc3 to sc0
+    # R22 (R-L2-10, 2026-12-09): the mouse HTR2C cells were left blank (dash). They are now filled from the
+    # Htr2c column of the same table that Figure 3c draws (fraction of nuclei with at least one count).
     _EX = DR.mirror("2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_extra_genes.csv"); _ex = _pd.read_csv(_EX)
-    mou = np.array([[np.nan if g == "HTR2C" else round(100 * float((_ex.loc[_ex.subcluster.astype(str) == str(i), g[0] + g[1:].lower()] > 0).mean())) for g in HG] for i in [3, 2, 1, 0]])
+    mou = np.array([[round(100 * float((_ex.loc[_ex.subcluster.astype(str) == str(i), g[0] + g[1:].lower()] > 0).mean())) for g in HG] for i in [3, 2, 1, 0]])
     print("mouse rows sc3..sc0 (TSHZ2, HTR2C, RORB, SYT6, FEZF2):", mou.tolist())
     M = np.vstack([hum, mou])
     rows = [f"human {c} {NAME[c]}" for c in CL] + [f"mouse sc{i}" for i in [3, 2, 1, 0]]

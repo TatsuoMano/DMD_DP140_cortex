@@ -45,6 +45,7 @@ ap = argparse.ArgumentParser(); ap.add_argument("--panel", default="all")
 ap.add_argument("--figsize", nargs=2, type=float, default=cell(3, 1)); ap.add_argument("--out", default=OUT); A_ = ap.parse_args()
 FS = tuple(A_.figsize); OUT = drfig.panel(A_.out)
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 
 def _panel_axes(n, sel, figsize, **kw):
     """Return (fig, axes) where only the selected panel lands on the saved figure.
@@ -70,6 +71,7 @@ bars = [len(a1), len(sig), len(inset)]
 labs = ["tested", "FDR<0.05\n|log2FC|>0.25", f"also in the\n{N}-gene set"]
 ax.bar(range(3), bars, color=["#bdc3c7", "#2e86c1", "#c0392b"], edgecolor="black", linewidth=0.4)
 ax.set_yscale("log"); ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{int(v):,}")); ax.set_xticks(range(3)); ax.set_xticklabels(labs, fontsize=6); ax.tick_params(labelsize=6)
+ax.set_ylim(1, max(bars) * 3)   # R22 (R-L2-73): the bars start at 1 gene, so their heights are log counts
 for i, v in enumerate(bars):
     ax.text(i, v * 1.25, f"{v:,}", ha="center", fontsize=6.5, fontweight="bold")
 ax.set_ylabel("genes (log scale)", fontsize=6.5)

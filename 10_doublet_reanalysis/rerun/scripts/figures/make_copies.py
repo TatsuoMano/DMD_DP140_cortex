@@ -379,6 +379,7 @@ RECIPES["_F6_panels_PB50.py"] = (f"{FF}/_F6_panels_PB50.py", [
      'if HL not in tf_with:   # R17: the highlighted regulon has no target in the PB set, so it is not drawn and not in the key\n'
      '    leg = leg[1:]; leg[0].set_label("TF regulon"); print(f"{HL} has no PB target: no highlighted node")\n'
      'ax.set_ylim(-0.75, 1.5); ax.set_xlim(-0.08, 1.08)'),
+    ('            color="black", fontweight="bold", fontstyle="italic", zorder=6)', '            color="black", fontweight="bold", fontstyle="normal", zorder=6)   # R22 (R-L2-81): regulon names in roman, as in the legend and Fig. 7 (italics are for the gene)'),   # R22 (2026-12-09)
 ])
 
 SRV = "2026-09-29_cellwise_primary/results/server"
@@ -390,6 +391,7 @@ RECIPES["_S3F_per_mouse_pn_counts.py"] = (f"{FF}/_S3F_per_mouse_pn_counts.py", [
     ('OUT = f"{ROOT}/Manuscript/Figures/figures_for_final/SupFig04/sfig4_per_mouse_pn_counts"', 'OUT = "v4_s10a_per_mouse_pn_counts"'),
     ('A_ = ap.parse_args()', 'A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)'),
     ('note=f"Figure S3F per-animal PN_L6_Htr2c counts;', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S10A per-animal PN_L6_Htr2c counts (total {sum(sum(v) for v in by.values()):,});'),
+    ('ax.set_title(f"Per-animal cell number (total above)', 'ax.set_title(f"Nuclei per animal (total above)'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S10B: cell-wise vs-WT volcanos
@@ -407,6 +409,10 @@ RECIPES["plot_v4_s10c_cw_vsWT_volcanos.py"] = (f"{CWP}/plot_v4_s10c_cw_vsWT_volc
     # get an opaque white background (no data lie under them)
     ('ax.legend(loc="upper right", frameon=False, fontsize=6.0, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25, handlelength=0.8)',
      'ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=1, borderpad=0.15, fontsize=6.0, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25, handlelength=0.8)'),
+    ('plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})', 'plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.unicode_minus": True})   # R22 (R-L2-62): U+2212 in tick labels'),   # R22 (2026-12-09)
+    ('ymax = 0; summ = []', 'ymax = 0; summ = []; LIMS = []'),   # R22 (2026-12-09)
+    ('    lim = np.abs(X).max() * 1.05\n    ax.set_xlim(-lim, lim)\n', '    lim = np.abs(X).max() * 1.05; LIMS.append(lim)\n'),   # R22 (2026-12-09)
+    ('ax0.set_ylim(-0.03 * ymax * 1.08, ymax * 1.08)\n', 'ax0.set_ylim(-0.03 * ymax * 1.08, ymax * 1.08)\nfor ax in (ax0, ax1): ax.set_xlim(-max(LIMS), max(LIMS))   # R22 (R-L2-70): the two volcanos share one x range\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S10C: overlap of the three cell-wise contrasts
@@ -440,6 +446,7 @@ RECIPES["plot_v4_s10d_cw_vs_pb_log2fc.py"] = (f"{CWP}/plot_v4_s10d_cw_vs_pb_log2
      '        f"(p={p_rho:.2e}, n=136); Down-113 rho={rho_d:.4f}; Up-23 rho={rho_u:.4f}; same sign {same_sign}/136;',
      'note = (f"R17 {DR.VARIANT} mirror. Supplementary build key S10D: {N} genes, cell-wise vs PB log2FC (mdx52 vs mdx23); Spearman rho={rho:.4f} "\n'
      '        f"(p={p_rho:.2e}, n={N}); Down rho={rho_d:.4f}; Up rho={rho_u:.4f}; same sign {same_sign}/{N};'),
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S10E: leave-one-animal-out re-runs
@@ -489,6 +496,7 @@ RECIPES["plot_v4_s11d_mixed_model.py"] = (f"{CWP}/plot_v4_s11d_mixed_model.py", 
      '        f"total {n_sig_d + n_sig_u}/136; not converged {list(herc.index)} (q={float(herc.q.iloc[0]):.3g}); same sign cell-wise vs nebula {same_sign}/136; "',
      'note = (f"R17 {DR.VARIANT} mirror. Supplementary build key S11A: nebula NBGMM on the {N}, mdx23 vs mdx52; q<0.05 (BH within the set) Down {n_sig_d}/{NC[\'cw_down\']}, Up {n_sig_u}/{NC[\'cw_up\']}, "\n'
      '        f"total {n_sig_d + n_sig_u}/{N}; not converged {list(herc.index)}; same sign cell-wise vs nebula {same_sign}/{N}; "'),
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S11B-D: edgeR-QLF, NEBULA convergence, fgsea on the 12-animal three-level design (L04 of the
@@ -511,6 +519,8 @@ RECIPES["_S12_de_method_sensitivity.py"] = (f"{FF}/_S12_de_method_sensitivity.py
     ('ax.set_title(f"NEBULA convergence\\n{nfail:,} of {len(a2):,} genes fail ({100*nfail/len(a2):.1f}%)",',
      '_pct = 100 * nfail / len(a2); _pct = f"{_pct:.1f}" if _pct >= 0.1 or nfail == 0 else f"{_pct:.2f}"   # R17: 3 of 9,109 read 0.0%\n'
      'ax.set_title(f"NEBULA convergence\\n{nfail:,} of {len(a2):,} genes fail ({_pct}%)",'),
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
+    ('ax.set_xticklabels(labs, fontsize=6); ax.tick_params(labelsize=6)\nfor i, v in enumerate(bars):', 'ax.set_xticklabels(labs, fontsize=6); ax.tick_params(labelsize=6)\nax.set_ylim(1, max(bars) * 3)   # R22 (R-L2-73): the bars start at 1 gene, so their heights are log counts\nfor i, v in enumerate(bars):'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S12A-B: covariate sensitivity of the Down module (G3b of the mirror)
@@ -520,11 +530,13 @@ RECIPES["plot_s12a_cw_qc_corr.py"] = (f"{CWP}/plot_s12a_cw_qc_corr.py", [
     ('n = int(t[(t.set == "CW_Down113") & (t.covariate == "log_nCount")].n_cells.iloc[0]); assert n == 3482',
      'n = int(t[(t.set == SETS[0]) & (t.covariate == "log_nCount")].n_cells.iloc[0]); assert n == NC["pn"]'),
     ('f"S12A per-cell module-covariate correlations;', 'f"R17 {DR.VARIANT} mirror. S12A per-cell module-covariate correlations (n={n:,});'),
+    ('CL = ["log10 UMI", "mito %", "IEG score"]', 'CL = ["log10 UMI", "mitochondrial\\nfraction", "IEG score"]   # R22 (R-L2-74): the legend term'),   # R22 (2026-12-09)
 ])
 RECIPES["plot_s12b_cw_qc_models.py"] = (f"{CWP}/plot_s12b_cw_qc_models.py", [
     ('m = m[m.set == "CW_Down113"]', 'm = m[m.set == DS.mod("CW_Down113")]'),
     ('ax.set_title("Dp140-loss step of the Down-113 module", fontsize=7, loc="left")', 'ax.set_title(f"Dp140-loss step of the Down-{NC[\'cw_down\']} module", fontsize=7, loc="left")'),
     ('f"S12B CW Down-113 covariate models;', 'f"R17 {DR.VARIANT} mirror. S12B CW Down-{NC[\'cw_down\']} covariate models;'),
+    ('ax.set_xticklabels(["unadjusted", "adjusted for\\nlog10 UMI, mito, IEG"], fontsize=6.5)', 'ax.set_xticklabels(["unadjusted", "adjusted for log10 UMI,\\nmitochondrial fraction, IEG"], fontsize=6.5)   # R22 (R-L2-74)'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S13A: overlap with the Velmeshev HTR2C+ ASD DEGs (LB1 of the mirror)
@@ -538,6 +550,8 @@ RECIPES["plot_v4_s13a_overlap_136.py"] = (f"{CWP}/plot_v4_s13a_overlap_136.py", 
     ('assert k == len(hits) == 2', 'assert k == len(hits); print("hits:", hits)'),
     ('note="Figure S13A (trial v4): 136 cell-wise genes vs Velmeshev HTR2C+ ASD DEGs (MGI strict, N=7,687)")',
      'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S13A: {int(r.n)} cell-wise genes vs Velmeshev HTR2C+ ASD DEGs (MGI strict, N={int(r.N):,}), overlap {k}")'),
+    ('axA.set_ylabel("overlap with Velmeshev HTR2C+ ASD DEGs", fontsize=6.5)', 'axA.set_ylabel("genes in the overlap", fontsize=6.5)   # R22 (R-L2-31, R-L2-54)'),   # R22 (2026-12-09)
+    ('axA.set_title("Overlap with Velmeshev HTR2C+ ASD DEGs", fontsize=7, loc="left")', ('import sys as _sy; _sy.path.insert(0, "' + os.environ["DMD_ROOT"] + '/Manuscript/Figures/figures_for_final"); from _pfmt import arial_mathtext; arial_mathtext(); import matplotlib as _mpl; _mpl.rcParams["mathtext.sf"] = "Arial:italic"   # \\mathsf = italic Arial with italic digits\naxA.set_title(r"Overlap with Velmeshev $\\mathsf{HTR2C}$+ sub-cluster ASD DEGs", fontsize=7, loc="left")   # R22 (R-L2-31, R-L2-54): the sub-cluster named, gene symbol in italics (Arial-mapped mathtext)\naxA.title.set_math_fontfamily("custom"); axA._left_title.set_math_fontfamily("custom")')),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S13B: Down module per Velmeshev donor (G6 rescored with the new sets, D3)
@@ -547,6 +561,7 @@ RECIPES["plot_s13b_cw_down113_donor.py"] = (f"{CWP}/plot_s13b_cw_down113_donor.p
     ('ax.set_ylabel("Down-113 module\\n(HTR2C+ L5/6 neurons, per donor)"', 'ax.set_ylabel(f"{SETN} module\\n(HTR2C+ L5/6 neurons, per donor)"'),
     ('ax.set_title(f"Down-113 module by donor group\\n', 'ax.set_title(f"{SETN} module by donor group\\n'),
     ('f"S13B CW Down-113 per donor;', 'f"R17 {DR.VARIANT} mirror. S13B CW {SETN} per donor;'),
+    ('ax.set_ylabel(f"{SETN} module\\n(HTR2C+ L5/6 neurons, per donor)", fontsize=6.5)', ('import sys as _sy; _sy.path.insert(0, "' + os.environ["DMD_ROOT"] + '/Manuscript/Figures/figures_for_final"); from _pfmt import arial_mathtext; arial_mathtext(); import matplotlib as _mpl; _mpl.rcParams["mathtext.sf"] = "Arial:italic"   # \\mathsf = italic Arial with italic digits (\\mathit sets digits upright); R22 (R-L2-31, R-L2-54): the 975 HTR2C-expressing nuclei of all sub-clusters, named apart from the HTR2C+ sub-cluster of (a)\nax.set_ylabel(f"{SETN} module\\n($\\\\mathsf{{HTR2C}}$-expressing L5/6, per donor)", fontsize=6.5); ax.yaxis.label.set_math_fontfamily("custom")')),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S14A-B: hypergeometric overlaps and the expression-matched null (M07 of the mirror). The
@@ -586,6 +601,8 @@ RECIPES["_C1_enrichment_sensitivity.py"] = (f"{FF}/_C1_enrichment_sensitivity.py
      '    _e = _inv.transform(_t.get_window_extent())\n'
      '    if _e[0][1] <= _thr <= _e[1][1]:\n'
      '        _t.set_y(_thr + 0.015 * (ax.get_ylim()[1] - ax.get_ylim()[0])); print("fold label moved above the p=0.05 line:", _t.get_text())'),
+    ('ax.text(len(ref_order) - 0.5, -np.log10(0.05), " p=0.05",\n        va="bottom", ha="right", fontsize=6, color="black", alpha=0.7)', 'ax.text(len(ref_order) - 0.5, -np.log10(0.05), " p=0.05",\n        va="bottom", ha="left", fontsize=6, color="black", alpha=0.7)   # R22 (R-L2-78): in the margin right of the bars, clear of the GenCC fold label\nax.set_xlim(-0.55, len(ref_order) - 0.5 + 0.42)'),   # R22 (2026-12-09)
+    ('    ax2.text(xi + w / 2, obs[order2.index((k, _))] + 0.6, f"{mn.loc[k, \'fold_vs_matched\']:.2f}x\\np={mn.loc[k, \'empirical_p\']:.2f}", ha="center", fontsize=6)', '    ax2.text(xi + w / 2, obs[order2.index((k, _))] + 1.0, f"{mn.loc[k, \'fold_vs_matched\']:.2f}x\\np={mn.loc[k, \'empirical_p\']:#.2g}", ha="center", va="bottom", fontsize=6)   # R22 (R-L1-43, R-L2-78): two significant digits as in the legend (p=0.092), raised off the bar'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S14C: STRING network of the cell-wise signature (LB2 of the mirror)
@@ -632,6 +649,11 @@ RECIPES["_S15_scdrs_three_gwas.py"] = (f"{FF}/_S15_scdrs_three_gwas.py", [
     ('obs = read_gsa(P(t, "magma_set")).loc["DP140_loss_136"]', 'obs = read_gsa(P(t, "magma_set")).loc[MK("DP140_loss_136")]'),
     ('ax.set_title("136 genes vs 1,000 matched random sets", fontsize=FS6, pad=3)', 'ax.set_title(f"{NC[\'cw_called\']} genes vs {len(rnd):,} matched random sets", fontsize=FS6, pad=3)'),
     ('f"S15 observed 136-gene MAGMA p', 'f"S15 observed {NC[\'cw_called\']}-gene MAGMA p'),
+    ('plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})\narial_mathtext()\n', 'plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.unicode_minus": True})   # R22 (R-L2-62): U+2212 in tick labels\narial_mathtext()\nfrom _psup import ptext   # R22 (R-L2-76)\n'),   # R22 (2026-12-09)
+    ('    fig = plt.figure(figsize=cell(1, 1))\n    ax = fig.add_axes(AX_RECT)\n', '    _FS = (cell(1, 1)[0], cell(1, 1)[1] * 1.25)   # R22 (R-L2-50): 25% taller so the 20 row labels do not touch; same margins in inches\n    fig = plt.figure(figsize=_FS)\n    ax = fig.add_axes((0.33, 0.104, 0.63, 0.824))\n'),   # R22 (2026-12-09)
+    ('f"S15 scDRS per cell type, {t} ({T[t][\'gwas\']}), extended MHC region excluded; class p={pcls:.3g}; figsize={cell(1, 1)}")', 'f"S15 scDRS per cell type, {t} ({T[t][\'gwas\']}), extended MHC region excluded; class p={pcls:.3g}; figsize={_FS}")'),   # R22 (2026-12-09)
+    ('        ax.text(b + se + 0.03, yi, f"p={sci(p)}", va="center", fontsize=FS55)\n', '        if p < 0.001: ptext(ax, b + se + 0.03, yi, p, va="center", fontsize=FS55)   # R22 (R-L2-76): exponent attached\n        else: ax.text(b + se + 0.03, yi, f"p={sci(p)}", va="center", fontsize=FS55)\n'),   # R22 (2026-12-09)
+    ('    ax.set_title(f"MAGMA, {NC[\'cw_called\']} genes and arms", fontsize=FS6, pad=3)', '    ax.set_title(f"MAGMA, {NC[\'cw_called\']} genes, Down-{NC[\'cw_down\']} and Up-{NC[\'cw_up\']}", fontsize=FS6, pad=3)   # R22 (R-L2-76): "arms" was not defined'),   # R22 (2026-12-09)
 ])
 
 
@@ -645,6 +667,7 @@ RECIPES["plot_S20_diff_heatmap.py"] = (f"{R}/Analysis/2026-09-07_cellchat_rerun/
     ('note=f"Supplementary Figure S20{lab}:', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S17{lab}:'),
     ('figprov.save_figure(fig, f"{OUT}/S20_cbar_{k}",', 'figprov.save_figure(fig, drfig.panel(f"v4_s17_cbar_{k}"),'),
     ('note=f"Supplementary Figure S20 color scale,', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S17 color scale,'),
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
 ])
 
 
@@ -678,6 +701,7 @@ RECIPES["plot_v4_s19a_pb_volcano.py"] = (f"{CWP}/plot_v4_s19a_pb_volcano.py", [
     ('ax.legend(loc="lower right", frameon=False, fontsize=6, handlelength=1, labelspacing=0.3)',
      'ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=True, facecolor="white", edgecolor="none", framealpha=1, borderpad=0.15, fontsize=6, handlelength=0.8, labelspacing=0.3, columnspacing=0.8, handletextpad=0.4, borderaxespad=0.1)\n'
      'assert np.nanmax(Y) < 9.3, np.nanmax(Y)   # the legend band is above every point'),
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S19C-D: PB Down module per animal and steps by cell type (panels of analysis_pb_modules.py).
@@ -720,6 +744,8 @@ RECIPES["analysis_pb_modules_panels.py"] = (f"{R}/Analysis/2026-09-03_full_reaud
      '    _p2 = lambda p: f"{float(p):#.2g}" if 0.001 <= float(p) < 1 else f"{float(p):.2g}"   # stage 3: two significant digits, trailing zero kept\n'
      '    ax.set_title((f"{NAME} per animal\\nWelch p={_p2(r.welch_p_23_vs_52)}\\nexact p={_p2(r.exact_p_23_vs_52)}" if FS[0] < 2.0 else\n'
      '                  f"Mean expression of the 31 down genes,\\none point per animal (PN_L6_Htr2c)\\nWelch p={_p2(r.welch_p_23_vs_52)}, exact p={_p2(r.exact_p_23_vs_52)}"), fontsize=7)'),
+    ('figprov.apply_arial()\nr = pd.DataFrame(rows)', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\nr = pd.DataFrame(rows)'),   # R22 (2026-12-09)
+    ('    ax.set_title((f"{NAME} per animal\\nWelch p={_p2(r.welch_p_23_vs_52)}\\nexact p={_p2(r.exact_p_23_vs_52)}" if FS[0] < 2.0 else', '    if FS[0] < 2.0:   # R22 (R-L2-72): the contrast of the two p values is named; in the empty lower left of the axes, the title has no room for it\n        ax.text(0.03, 0.02, f"mdx23 vs mdx52\\nWelch p={_p2(r.welch_p_23_vs_52)}\\nexact p={_p2(r.exact_p_23_vs_52)}", transform=ax.transAxes, ha="left", va="bottom", fontsize=6.5)\n    ax.set_title((f"{NAME} per animal" if FS[0] < 2.0 else'),   # R22 (2026-12-09)
 ])
 
 
@@ -733,6 +759,8 @@ RECIPES["_F4A_ranked_shift_universe_primary.py"] = (f"{FF}/_F4A_ranked_shift_uni
     ('sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom _pfmt import', 'sys.path.insert(0, os.path.join(DR.DMD_ROOT, "Manuscript/Figures/figures_for_final"))   # R17: _pfmt.py of the original folder\nfrom _pfmt import'),
     ('note=(f"Figure S20A build key (final S14A), R6:', 'note=(f"R17 {DR.VARIANT} mirror. Supplementary build key S20A:'),
     ('against all expressed genes (mode {MODE}, universe 7,687)', 'against all expressed genes (mode {MODE}, universe {NU:,})'),
+    ('\narial_mathtext()\n', '\narial_mathtext()\nfrom _psup import ptext   # R22 (R-L2-76): exponent kept against its mantissa in the rotated p labels\n'),   # R22 (2026-12-09)
+    ('            ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")\n', '            if p < 0.05: ptext(ax, xi + (i - 1) * w, max(v, 0) + off, p, ha="center", fontsize=6, rotation=90, va="bottom")\n            else: ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S20B: membership of the PB set (the composite used the fixed-name Fig04/fig4b_pb50_membership;
@@ -809,6 +837,9 @@ RECIPES["_F4B_membership_PB50.py"] = (f"{FF}/_F4B_membership_PB50.py", [
      '            f"{PGL}/SynGO_extracted/genes.xlsx",\n'
      '            f"{PGL}/GENCC/gencc_submissions_20260428.csv",\n'
      '            f"{PGL}/DDG2P/G2P_all_2026-04-28.csv"],'),
+    ('label=f"Down ({sum(1 for d in DIR.values() if d==\'DP140_loss_Down\')})")', 'label="lower in mdx52")   # R22 (R-L2-58): counts of all 40 dropped; the bars hold 21'),   # R22 (2026-12-09)
+    ('label=f"Up ({sum(1 for d in DIR.values() if d==\'DP140_loss_Up\')})")', 'label="higher in mdx52")   # R22 (R-L2-58)'),   # R22 (2026-12-09)
+    ('    fig.text(0.24, 0.02, f"all four: {genes}", fontsize=6.5, color="#34495e", ha="left")\n', '    _t4 = fig.text(0.24, 0.02, "all four: ", fontsize=6.5, color="#34495e", ha="left")   # R22 (R-L2-54): gene symbols in italics\n    ax_b.annotate(genes, xy=(1, 0), xycoords=_t4, ha="left", va="bottom", fontsize=6.5, color="#34495e", fontstyle="italic", annotation_clip=False)\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S20C: STRING network of the PB set (the composite used the fixed-name
@@ -838,6 +869,10 @@ RECIPES["_F4C_string_PB50.py"] = (f"{FF}/_F4C_string_PB50.py", [
     ('inputs=[str(TIERS),str(JOUT)]', 'inputs=[str(TIERS),str(JOUT),APIJ]'),
     ('note="Figure 5C STRING (v12, mouse, score >= 0.4) network of the 50 pseudo-bulk genes, frozen query")',
      'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S20C: STRING (v12, mouse, score >= 0.4) network of the {len(genes)} pseudo-bulk genes, LB2 query")'),
+    ('pos=nx.spring_layout(G,seed=7,k=1.1)\n', 'pos=nx.spring_layout(G,seed=7,k=1.1)\n# R22 (R-L2-30): a node lying on an edge it is not part of (Dcx on Pde10a-Pde8b) is moved off that edge, perpendicular to it\n_span=max(np.ptp([v[0] for v in pos.values()]), np.ptp([v[1] for v in pos.values()])); _thr=0.09*_span\nfor _it in range(50):\n    _mv=False\n    for _u,_v in G.edges():\n        _a,_b=np.asarray(pos[_u],float),np.asarray(pos[_v],float); _d=_b-_a; _L=np.hypot(*_d)\n        for _w in G.nodes():\n            if _w in (_u,_v): continue\n            _c=np.asarray(pos[_w],float); _t=float((_c-_a)@_d)/_L**2\n            if not 0.05<_t<0.95: continue\n            _q=_a+_t*_d; _r=_c-_q; _dist=np.hypot(*_r)\n            if _dist<_thr:\n                _n=_r/_dist if _dist>1e-9 else np.array([-_d[1],_d[0]])/_L\n                pos[_w]=_q+_n*_thr*1.05; _mv=True; print(f"  R22: moved {_w} off the edge {_u}-{_v} ({_dist/_span:.3f} -> {_thr*1.05/_span:.3f} of the span)")\n    if not _mv: break\n'),   # R22 (2026-12-09)
+    ('mp.Patch(color="#E69F00",label="Dp140-loss Down")', 'mp.Patch(color="#E69F00",label="lower in mdx52")'),   # R22 (2026-12-09)
+    ('mp.Patch(color="#009E73",label="Dp140-loss Up")', 'mp.Patch(color="#009E73",label="higher in mdx52")'),   # R22 (2026-12-09)
+    ('ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)\\n{ppi[\'number_of_edges\']} edges vs {ppi[\'expected_number_of_edges\']} expected, p={ppi_p_str}",fontsize=7)', 'ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)",fontsize=7,pad=12)   # R22 (R-L2-76): second line drawn below it with the exponent attached\nfrom _psup import ptext\nptext(ax, 0.5, 1.0, ppi_p, prefix=f"{ppi[\'number_of_edges\']} edges vs {ppi[\'expected_number_of_edges\']} expected, p=", fontsize=7, transform=ax.transAxes, ha="center", va="bottom")'),   # R22 (2026-12-09)
 ])
 
 
@@ -861,6 +896,13 @@ RECIPES["plot_s22_gradient_panels.py"] = (f"{R}/Analysis/2026-10-13_dp140_gradie
     ('note=f"Figure S22 build key:', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S22:'),
     ('points = 15 mouse types (many-to-one), text = Spearman over 12 classes (collapsed, primary) and 15 types"',
      'points = {int(c15.n)} mouse types (many-to-one), text = Spearman over {int(c12.n)} classes (collapsed, primary) and {int(c15.n)} types"'),
+    ('Human nuclei with DP140 (%', 'Human nuclei with Dp140 (%'),   # R22 (2026-12-09)
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
+    ('    ax.set_yticks([0, 0.1, 0.2, 0.3]);', '    ax.set_yticks([-0.1, 0, 0.1, 0.2, 0.3]);   # R22 (R-L2-75): a tick below zero, where ODC lies\n   '),   # R22 (2026-12-09)
+    ('[SHORT[t] for t in m.mouse_type]', 'list(m.mouse_type)   # R22 (R-L2-75): the cell-type names of the legend and Fig. 4d (PN_ and IN_ prefixes kept)\n                         '),   # R22 (2026-12-09)
+    ('        if a_.arrow_patch is not None and np.hypot(dx, dy) <= 9.5:', '        if a_.arrow_patch is not None and np.hypot(dx, dy) <= 6.5 and a_.get_text() not in RELAXED:   # R22 (R-L2-50): a label beside another marker keeps its leader line'),   # R22 (2026-12-09)
+    ('RECT = [0.14, 0.23, 0.65, 0.74]', 'RECT = [0.155, 0.23, 0.635, 0.74]   # R22: the "−0.1" tick label is wider; the y-axis title stays on the page (same rectangle in all four panels)'),   # R22 (2026-12-09)
+    ('    for a_ in anns:   # no leader line for a label that sits next to its point\n', '    _OVR = {("v4_s22a_step140_vs_dp140_FCtx1_PacBio", "IN_Vip"): (0, 7, "center", "bottom")}   # R22 (R-L2-50): the automatic place sat on the IN_Sst leader line; above its point, with a leader line\n    for a_ in anns:\n        if (stem, a_.get_text()) in _OVR:\n            _dx, _dy, _ha, _va = _OVR[(stem, a_.get_text())]; a_.set_position((_dx, _dy)); a_.set_ha(_ha); a_.set_va(_va); RELAXED.add(a_.get_text())\n    _ov = [c for c in check_labels(fig, ax, anns, m.x.values, m[step].values, [st, leg], ambiguity=False) if c[0] in [k[1] for k in _OVR if k[0] == stem]]\n    assert not _ov, _ov\n    for a_ in anns:   # no leader line for a label that sits next to its point\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S8C: BrainSpan module of the cell-wise Down and Up sets (LB1 g14 of the mirror)
@@ -868,6 +910,8 @@ RECIPES["plot_s8_brainspan_cw_module.py"] = (f"{CWP}/plot_s8_brainspan_cw_module
     ('("Down_MGIstrict", "#E69F00", "Down-113, LOWESS"), ("Up_MGIstrict", "#009E73", "Up-23, LOWESS")',
      '("Down_MGIstrict", "#E69F00", f"Down-{NC[\'cw_down\']}, LOWESS"), ("Up_MGIstrict", "#009E73", f"Up-{NC[\'cw_up\']}, LOWESS")'),
     ('f"S8 CW Down-113 / Up-23 BrainSpan module;', 'f"R17 {DR.VARIANT} mirror. S8C CW Down-{NC[\'cw_down\']} / Up-{NC[\'cw_up\']} BrainSpan module;'),
+    ('XL = ["8 pcw", "18", "birth"', 'XL = ["8 pcw", "18 pcw", "birth"'),   # R22 (2026-12-09)
+    ('from statsmodels.nonparametric.smoothers_lowess import lowess\n', 'from statsmodels.nonparametric.smoothers_lowess import lowess\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62, R-L2-71): U+2212 in tick labels; "18 pcw" carries its unit\n'),   # R22 (2026-12-09)
 ])
 
 
@@ -910,6 +954,11 @@ RECIPES["_S2_mouse_umaps.py"] = (f"{FF}/_S2_mouse_umaps.py", [
      'figprov.save_figure(fig, drfig.panel(out), inputs=[SRC, META], script=__file__, note=f"R17 {DR.VARIANT} mirror. Supplementary build key S9{name}: {len(d):,} nuclei, {int(d.reinstated.sum())} reinstated at transferred coordinates (black), {int(d.celltype.isna().sum())} without a cell type; figsize={FS}",'),
     ('("A", "Sample", plt.cm.tab20, "sfig2a_umap_by_sample", PAIR), ("B", "celltype", plt.cm.tab20, "sfig2b_umap_by_ident", PAIR)',
      '("A", "Sample", plt.cm.tab20, "v4_s9a_umap_by_sample", PAIR), ("B", "celltype", plt.cm.tab20, "v4_s9b_umap_by_celltype", PAIR)'),
+    ('label=f"reinstated ({len(_r):,})")]', 'label=f"label transfer ({len(_r):,})")]'),   # R22 (2026-12-09)
+    ('d = pd.read_csv(SRC).sample(frac=1, random_state=0); figprov.apply_arial()\n', 'd = pd.read_csv(SRC).sample(frac=1, random_state=0); figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
+    ('    for i, c in enumerate(cats):\n', '    _num = []   # R22 (R-L2-50): numerals collected, separated where they overlap, then drawn\n    for i, c in enumerate(cats):\n'),   # R22 (2026-12-09)
+    ('            ax.text(_sub.UMAP_1.median(), _sub.UMAP_2.median(), str(i + 1), fontsize=6, fontweight="bold", ha="center", va="center",\n                    path_effects=[pe.withStroke(linewidth=1.6, foreground="white")], zorder=5)\n', '            _num.append([_sub.UMAP_1.median(), _sub.UMAP_2.median(), str(i + 1)])\n'),   # R22 (2026-12-09)
+    ('    _r = d[d.reinstated]   # R17:', '    _R = d.UMAP_1.max() - d.UMAP_1.min()\n    for _it in range(200):   # push overlapping numeral pairs apart vertically (box about 0.04 R per digit wide, 0.065 R high)\n        _moved = False\n        for _a in range(len(_num)):\n            for _b in range(_a + 1, len(_num)):\n                _wx = 0.02 * _R * (len(_num[_a][2]) + len(_num[_b][2])) + 0.01 * _R; _hy = 0.065 * _R\n                _dx = _num[_b][0] - _num[_a][0]; _dy = _num[_b][1] - _num[_a][1]\n                if abs(_dx) < _wx and abs(_dy) < _hy:\n                    _sh = (_hy - abs(_dy)) / 2 + 1e-3; _sg = 1 if _dy >= 0 else -1\n                    _num[_b][1] += _sg * _sh; _num[_a][1] -= _sg * _sh; _moved = True\n        if not _moved: break\n    for _x, _y, _t in _num:\n        ax.text(_x, _y, _t, fontsize=6, fontweight="bold", ha="center", va="center", path_effects=[pe.withStroke(linewidth=1.6, foreground="white")], zorder=5)\n    _r = d[d.reinstated]   # R17:'),   # R22 (2026-12-09)
 ])
 
 
@@ -928,6 +977,16 @@ RECIPES["_A6_gandal_crossdisorder.py"] = (f"{FF}/_A6_gandal_crossdisorder.py", [
     ('EXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q)); assert round(EXP_ASD, 1) == 64.1, EXP_ASD', 'EXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q))   # R17: old assert 64.1 is of the old set'),
     ('pdf = A_.out or os.path.join(FIG_DIR, "fig4_supp_Gandal_concordance")', 'pdf = drfig.panel(A_.out)'),
     ('note=f"Figure S16 Gandal 2018 cross-disorder', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S16 Gandal 2018 cross-disorder'),
+    ('fig, axes = plt.subplots(1, 2, figsize=FS, sharey=True, constrained_layout=True)   # Figure S8, 3x1 cell\n', '# R22 (R-L2-79, R-L2-33): the two sub-plots become panels a and b (one file each, same page and axes rectangle), the disorders\n# follow the order of the title (ASD, BD, SCZ), and the concordance expected from the two sign margins (independence) is drawn\n# for every full-set bar with its two-sided Fisher exact p on the 2x2 table of mouse sign by human sign\nDPLOT = ["ASD", "BD", "SCZ"]\nEXP = {}\nfor _d in DPLOT:\n    _v = out.dropna(subset=[f"{_d}_concordant"]); _md = _v.dp140_loss_sign < 0; _hd = _v[f"{_d}_log2FC"] < 0\n    _a = float(_md.mean()); _q = float(_hd.mean())\n    _tab = [[int((_md & _hd).sum()), int((_md & ~_hd).sum())], [int((~_md & _hd).sum()), int((~_md & ~_hd).sum())]]\n    EXP[_d] = (100 * (_a * _q + (1 - _a) * (1 - _q)), float(stats.fisher_exact(_tab)[1]), _tab, len(_v))\n    print(f"{_d} expected concordance under independence: {EXP[_d][0]:.2f}% (mouse down {_a:.3f}, {_d} down {_q:.3f}; n={len(_v)}); Fisher two-sided p={EXP[_d][1]:.3g}; table {_tab}")\nFS1 = cell(3, 2, cols=6)\nfigs = [plt.figure(figsize=FS1) for _ in range(2)]; axes = [_f.add_axes([0.155, 0.115, 0.83, 0.735]) for _f in figs]; fig = figs[0]\n'),   # R22 (2026-12-09)
+    ('    xs = np.arange(len(disorders))\n    pcts = [st[d][2] for d in disorders]\n    colors = [ASD_ORANGE if d == "ASD" else GREY for d in disorders]\n', '    xs = np.arange(len(DPLOT))\n    pcts = [st[d][2] for d in DPLOT]\n    colors = [ASD_ORANGE if d == "ASD" else GREY for d in DPLOT]\n'),   # R22 (2026-12-09)
+    ('    ax.set_xticklabels(disorders, fontsize=6.5)', '    ax.set_xticklabels(DPLOT, fontsize=6.5)'),   # R22 (2026-12-09)
+    ('    ax.set_ylim(0, 100)\n', '    ax.set_ylim(0, 108)\n'),   # R22 (2026-12-09)
+    ('    for i, d in enumerate(disorders):\n', '    for i, d in enumerate(DPLOT):\n'),   # R22 (2026-12-09)
+    ('        ax.text(i, pcts[i] + 2.5, f"{pct:.1f}%\\n{k}/{n}\\n{ptxt}",', '        _top = max(pcts[i], EXP[d][0]) if ax is axes[0] else pcts[i]   # labels start above the dotted segment\n        ax.text(i, _top + 2.5, f"{pct:.1f}%\\n{k}/{n}\\n{ptxt}",'),   # R22 (2026-12-09)
+    ('axes[1].set_ylabel("")\n', ''),   # R22 (2026-12-09)
+    ('_v = out.dropna(subset=["ASD_concordant"]); _a = float((_v.dp140_loss_sign < 0).mean()); _q = float((_v.ASD_log2FC < 0).mean())\nEXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q))   # R17: old assert 64.1 is of the old set\naxes[0].hlines(EXP_ASD, -0.31, 0.31, color="black", lw=0.9, ls=":", zorder=4)\naxes[0].text(0, EXP_ASD - 1.5, f"{EXP_ASD:.1f}%\\nexpected", ha="center", va="top", fontsize=6)\nprint(f"ASD expected concordance under independence: {EXP_ASD:.2f}% (mouse down {_a:.3f}, ASD down {_q:.3f})")\n', 'from matplotlib.lines import Line2D as _L2\nfor i, d in enumerate(DPLOT):\n    axes[0].hlines(EXP[d][0], i - 0.31, i + 0.31, color="black", lw=0.9, ls=":", zorder=4)\nfor _ax, _full in zip(axes, (True, False)):\n    _h = [_L2([0], [0], color="black", ls="--", lw=0.9, alpha=0.7, label="50%")] + ([_L2([0], [0], color="black", ls=":", lw=0.9, label="expected from the two sign margins")] if _full else [])\n    _ax.legend(handles=_h, loc="upper center", ncol=2, frameon=False, fontsize=6, handlelength=1.8, borderaxespad=0.1, columnspacing=1.0)\n'),   # R22 (2026-12-09)
+    ('pdf = drfig.panel(A_.out)\nfigprov.save_figure(fig, pdf, inputs=[GANDAL, F3, _SFARI_CSV, OUT_MAP, HGNC_TXT], script=__file__, savefig_kwargs={"bbox_inches": None},\n                    note=f"R17 {DR.VARIANT} mirror. Supplementary build key S16 Gandal 2018 cross-disorder directional concordance, MGI strict 1:1 join (Ensembl, else Entrez, else HGNC symbol); figsize={FS}")\n', 'for _f, _sfx, _what in zip(figs, ("a", "b"), ("full set", "SFARI Score 1+2 subset")):\n    pdf = drfig.panel(A_.out + "_" + _sfx)\n    figprov.save_figure(_f, pdf, inputs=[GANDAL, F3, _SFARI_CSV, OUT_MAP, HGNC_TXT], script=__file__, savefig_kwargs={"bbox_inches": None},\n                        note=f"R22 {DR.VARIANT} mirror. Supplementary build key S16{_sfx.upper()} ({_what}) Gandal 2018 cross-disorder directional concordance, MGI strict 1:1 join (Ensembl, else Entrez, else HGNC symbol); margin-expected concordance and Fisher p (full set): " + "; ".join(f"{d} {EXP[d][0]:.1f}% p={EXP[d][1]:.2g}" for d in DPLOT) + f"; figsize={FS1}")\n'),   # R22 (2026-12-09)
+    ('        ax.text(i, _top + 2.5, f"{pct:.1f}%\\n{k}/{n}\\n{ptxt}",\n                ha="center", va="bottom", fontsize=6)\n', '        from _psup import ptext   # R22 (R-L2-76): exponent kept against its mantissa\n        _tp = ptext(ax, i, _top + 2.5, p, ha="center", va="bottom", fontsize=6)\n        ax.annotate(f"{pct:.1f}%\\n{k}/{n}", xy=(0.5, 1), xycoords=_tp, xytext=(0, 2.6 if p < 0.001 else 0.6), textcoords="offset points", ha="center", va="bottom", fontsize=6, linespacing=1.2)\n'),   # R22 (2026-12-09)
 ])
 
 # Supplementary build key S18: ligand/receptor dot plots (L10 dot data of the mirror). The composite used the fixed-name
@@ -940,6 +999,8 @@ RECIPES["_S10AB_LR_dotplots.py"] = (f"{FF}/_S10AB_LR_dotplots.py", [
     ('A_ = ap.parse_args()', 'A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)'),
     ('note=f"Figure S10A LR genes in PN_L6_Htr2c by genotype;', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S18A LR genes in PN_L6_Htr2c by genotype;'),
     ('note=f"Figure S10B ligand genes by cell type in WT;', 'note=f"R17 {DR.VARIANT} mirror. Supplementary build key S18B ligand genes by cell type in WT;'),
+    ('    sc = dot(ax, dB, cts, genes); ax.set_title("Scaled ligand expression across mPFC cell types (WT)", fontsize=7)', '    sc = dot(ax, dB, cts, genes); ax.set_title("Scaled ligand expression across mPFC cell types (WT)", fontsize=7)\n    _cb = fig.colorbar(sc, ax=ax, fraction=0.04, pad=0.015, shrink=0.6, aspect=12); _cb.set_label("scaled expression", fontsize=6); _cb.ax.tick_params(labelsize=6)   # R22 (R-L2-36): panel b has its own colour scale (z across the 20 types spans a wider range than in a); the dot-size key is that of a'),   # R22 (2026-12-09)
+    ('figprov.apply_arial()\n', 'figprov.apply_arial()\nplt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels\n'),   # R22 (2026-12-09)
 ])
 
 

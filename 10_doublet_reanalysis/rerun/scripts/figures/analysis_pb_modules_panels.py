@@ -99,6 +99,7 @@ def _fig(FS):
     return plt.subplots(figsize=FS, constrained_layout=True)
 FIGD = None   # R17: --out required
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 r = pd.DataFrame(rows).set_index("set").loc["PB_Down31"]
 COL = {"WT": "#7f8c8d", "mdx23": "#3b6db5", "mdx52": "#c0392b"}
 
@@ -114,7 +115,9 @@ if A_.panel in ("D", "both"):
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["WT", "mdx23", "mdx52"], fontsize=6.5)
     ax.set_ylabel((f"{NAME} module per animal\n(WT mean = 1)" if not QUAL else f"{NAME}{QUAL} module\nper animal (WT mean = 1)"), fontsize=6.5); ax.tick_params(labelsize=6)
     _p2 = lambda p: f"{float(p):#.2g}" if 0.001 <= float(p) < 1 else f"{float(p):.2g}"   # stage 3: two significant digits, trailing zero kept
-    ax.set_title((f"{NAME} per animal\nWelch p={_p2(r.welch_p_23_vs_52)}\nexact p={_p2(r.exact_p_23_vs_52)}" if FS[0] < 2.0 else
+    if FS[0] < 2.0:   # R22 (R-L2-72): the contrast of the two p values is named; in the empty lower left of the axes, the title has no room for it
+        ax.text(0.03, 0.02, f"mdx23 vs mdx52\nWelch p={_p2(r.welch_p_23_vs_52)}\nexact p={_p2(r.exact_p_23_vs_52)}", transform=ax.transAxes, ha="left", va="bottom", fontsize=6.5)
+    ax.set_title((f"{NAME} per animal" if FS[0] < 2.0 else
                   f"Mean expression of the 31 down genes,\none point per animal (PN_L6_Htr2c)\nWelch p={_p2(r.welch_p_23_vs_52)}, exact p={_p2(r.exact_p_23_vs_52)}"), fontsize=7)
     for sp_ in ("top", "right"): ax.spines[sp_].set_visible(False)
     figprov.save_figure(fig, (A_.out if A_.panel == "D" and A_.out else f"{FIGD}/fig3d_pb_down31_per_animal"),

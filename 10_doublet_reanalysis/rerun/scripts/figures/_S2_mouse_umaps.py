@@ -22,6 +22,7 @@ ROOT = None; SRC = DR.mirror("2026-09-03_full_reaudit/L_panel_data/data/mouse_um
 META = DR.mirror("2026-04-27_results_inventory/S4_scCODA/L01_nuclei_metadata.csv.gz")   # placed by M00_place_fetched.py (fetch-map row, stage 3 B1)
 OUTD = None   # R17: panel folder only
 d = pd.read_csv(SRC).sample(frac=1, random_state=0); figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 _m = pd.read_csv(META, usecols=["barcode", "UMAP_1", "UMAP_2", "umap_source", "cell_type"]).set_index("barcode")
 assert len(_m) == len(d) == DR.manifest()["nuclei"]["all_total"] and set(_m.index) == set(d.cell), "L01 metadata and mouse_umap.csv differ"
 assert np.allclose(_m.loc[d.cell, "UMAP_1"].values, d.UMAP_1.values) and np.allclose(_m.loc[d.cell, "UMAP_2"].values, d.UMAP_2.values), "UMAP coordinates differ"
@@ -45,16 +46,29 @@ for name, col, cmap, out, FS in [("A", "Sample", plt.cm.tab20, "v4_s9a_umap_by_s
     _na = d[d[col].isna()]   # R17: nuclei without a cell type (unassigned or pending), drawn first in grey
     if len(_na): ax.scatter(_na.UMAP_1, _na.UMAP_2, s=0.4, c="#d0d0d0", edgecolor="none", rasterized=True)
     ax.scatter(dd.UMAP_1, dd.UMAP_2, s=0.4, c=[PAL[c] for c in dd[col]], edgecolor="none", rasterized=True)   # one call in shuffled order: no category overplots another
+    _num = []   # R22 (R-L2-50): numerals collected, separated where they overlap, then drawn
     for i, c in enumerate(cats):
         n = int((dd[col] == c).sum()); ax.scatter([], [], s=6, color=PAL[c], label=(str(c) if col == "Sample" else f"{i + 1} {c}"))
         if col == "celltype":
             _sub = dd[dd[col] == c]
-            ax.text(_sub.UMAP_1.median(), _sub.UMAP_2.median(), str(i + 1), fontsize=6, fontweight="bold", ha="center", va="center",
-                    path_effects=[pe.withStroke(linewidth=1.6, foreground="white")], zorder=5)
+            _num.append([_sub.UMAP_1.median(), _sub.UMAP_2.median(), str(i + 1)])
+    _R = d.UMAP_1.max() - d.UMAP_1.min()
+    for _it in range(200):   # push overlapping numeral pairs apart vertically (box about 0.04 R per digit wide, 0.065 R high)
+        _moved = False
+        for _a in range(len(_num)):
+            for _b in range(_a + 1, len(_num)):
+                _wx = 0.02 * _R * (len(_num[_a][2]) + len(_num[_b][2])) + 0.01 * _R; _hy = 0.065 * _R
+                _dx = _num[_b][0] - _num[_a][0]; _dy = _num[_b][1] - _num[_a][1]
+                if abs(_dx) < _wx and abs(_dy) < _hy:
+                    _sh = (_hy - abs(_dy)) / 2 + 1e-3; _sg = 1 if _dy >= 0 else -1
+                    _num[_b][1] += _sg * _sh; _num[_a][1] -= _sg * _sh; _moved = True
+        if not _moved: break
+    for _x, _y, _t in _num:
+        ax.text(_x, _y, _t, fontsize=6, fontweight="bold", ha="center", va="center", path_effects=[pe.withStroke(linewidth=1.6, foreground="white")], zorder=5)
     _r = d[d.reinstated]   # R17: reinstated nuclei at their transferred coordinates, on top in both panels
     ax.scatter(_r.UMAP_1, _r.UMAP_2, s=1.0, c="black", edgecolor="none", rasterized=True, zorder=4)
     from matplotlib.lines import Line2D as _L2
-    _extra = ([_L2([0], [0], marker="o", ls="", ms=2.4, color="#d0d0d0", label=f"no type ({len(_na):,})")] if len(_na) else []) + [_L2([0], [0], marker="o", ls="", ms=2.4, color="black", label=f"reinstated ({len(_r):,})")]
+    _extra = ([_L2([0], [0], marker="o", ls="", ms=2.4, color="#d0d0d0", label=f"no type ({len(_na):,})")] if len(_na) else []) + [_L2([0], [0], marker="o", ls="", ms=2.4, color="black", label=f"label transfer ({len(_r):,})")]
     # Same limits as the partner panel of this pair, by the same rule (16% padding on the
     # data range). Autoscale plus adjustable="box" gives each panel its own visible range,
     # so the same embedding came out at two scales and the clouds did not correspond.

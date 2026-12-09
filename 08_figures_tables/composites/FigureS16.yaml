@@ -1,7 +1,7 @@
 name: FigureS16
 figure_label: false   # N56 (2026-09-27): no figure title on the composite; the number is in the legend
 target: journal:nature-communications
-cols: 3
+cols: 6
 gutter_mm: 3
 label_style: lower
 row_height: cell
@@ -9,5 +9,12 @@ allow_short_rows: true
 out_dir: .
 note: "R17 (2026-10-22): mouse panels redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main), new v4 panel names; the earlier composite stays in Figures/composite/. Before: Supplementary S15"
 rows:
-- - file: panels/v4_s16_gandal_concordance.pdf
-    cell: 3x1
+- - file: panels/v4_s16_gandal_concordance_a.pdf
+    cell: 3x2
+    label: A
+  - file: panels/v4_s16_gandal_concordance_b.pdf
+    cell: 3x2
+    label: B
+# R22 (2026-12-09, R-L2-79, R-L2-33): the two sub-plots are panels a (full set) and b (SFARI Score 1+2 subset), one file each
+# (_A6_gandal_crossdisorder.py copy, same page and axes rectangle), disorders in the title order ASD, BD, SCZ, margin-expected
+# concordance drawn for all three full-set bars. Before: one unlettered 3x1 panel v4_s16_gandal_concordance.pdf (_before_R22_supp_2026-12-09/).

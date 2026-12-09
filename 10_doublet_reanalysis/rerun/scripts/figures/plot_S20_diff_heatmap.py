@@ -24,6 +24,7 @@ from matplotlib.cm import ScalarMappable
 sys.path.insert(0, os.path.expanduser("~/bin"))
 import figprov
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 plt.rcParams.update({"pdf.fonttype": 42})
 HERE = os.path.dirname(os.path.abspath(__file__))
 M, OUT = DR.mirror("2026-09-07_cellchat_rerun/data/matrices"), drfig.PANELS

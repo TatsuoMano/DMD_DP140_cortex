@@ -27,6 +27,19 @@ SUB = f"{A}/2026-10-15_mouse_substrain_check/results"          # mirror (A is th
 L09 = f"{A}/2026-09-15_pt_ct_markers/results"
 L15 = f"{A}/2025-10-15_cluster_markers"
 M14LOG = os.path.join(DR.MIRROR, "_run_logs", "M14e.log")
+L13F = os.path.join(DR.MIRROR, "_fetched", "L13")   # R22 (2026-12-09): GEO processed cell metadata of L13 (sha256 against outputs.sha256), barcoded nuclei per animal
+
+
+def _l13_barcoded():
+    """R22 (R-L1-19): barcoded nuclei per animal (nuclei of the count matrices, at least 200 UMIs) and QC-passed nuclei from the L13 cell metadata."""
+    import hashlib
+    f = os.path.join(L13F, "DMD_mPFC_sci3_cell_metadata.csv.gz")
+    want = {l.split()[1].lstrip("./"): l.split()[0] for l in open(os.path.join(L13F, "outputs.sha256")) if l.strip()}
+    h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+    assert h == want["DMD_mPFC_sci3_cell_metadata.csv.gz"], "L13 cell metadata: sha256 differs from outputs.sha256"
+    m = pd.read_csv(f, usecols=["animal", "qc_pass"])
+    q = m.qc_pass.astype(str).str.upper() == "TRUE"
+    return m.groupby("animal").size(), m[q].groupby("animal").size(), json.load(open(os.path.join(L13F, "L13_summary.json")))["counts"]
 GENOS = ["WT", "mdx23", "mdx52"]
 GLAB = {"WT": "Wild type", "mdx23": "mdx23", "mdx52": "mdx52"}
 
@@ -75,8 +88,12 @@ def sheet_calls(ck, M, NC):
     frac = d.scDbl_calls / d.n
     ck.series("scDblFinder rate = calls / QC nuclei", frac.values, d.scDbl_rate.values, tol=1e-5, src="01_doublet_calls_per_animal.tsv")
     kw = stats.kruskal(*[frac[d.genotype == g].values for g in GENOS])
+    bc, qc, l13 = _l13_barcoded()
+    ck.eq("R22: barcoded nuclei over the 12 animals = L13_summary.json barcoded", int(bc.sum()), int(l13["barcoded"]), src="L13 cell metadata; L13_summary.json")
+    ck.eq("R22: QC-passed nuclei per animal of the L13 metadata = the doublet-call table", [int(qc[a]) for a in d.animal], d.n.astype(int).tolist(), src="L13 cell metadata; 01_doublet_calls_per_animal.tsv")
     df = pd.DataFrame({
         "Animal": d.animal, "Genotype": d.genotype.map(GLAB), "Random seed": d.seed.astype(int),
+        "Barcoded nuclei (n)": [int(bc[a]) for a in d.animal],
         "Quality-control-passed nuclei (n)": d.n.astype(int), "In the annotation clustering (n)": d.n_in_old_set.astype(int),
         "Not in the annotation clustering (n)": (d.n - d.n_in_old_set).astype(int),
         "DoubletFinder pK": d.pK.astype(float), "BCmvn maximum": pos, "Homotypic proportion": d.homotypic_prop.astype(float),
@@ -89,6 +106,7 @@ def sheet_calls(ck, M, NC):
         "Nuclei without a cell type (n)": den.loc[d.animal, "n_unassigned"].astype(int).values})
     cols = [("Animal", "Animal identifier"), ("Genotype", "Wild type, mdx23 or mdx52"),
             ("Random seed", "Seed of the per-animal doublet calls, scDblFinder and DoubletFinder (RNGkind L'Ecuyer-CMRG)"),
+            ("Barcoded nuclei (n)", f"Nuclei of the animal in the per-nucleus count matrices (at least 200 UMIs; {f_(int(bc.sum()))} over the 12 animals; GEO processed files)"),
             ("Quality-control-passed nuclei (n)", "Nuclei of the animal passing quality control (more than 200 and fewer than 10,000 detected genes, mitochondrial read fraction below 5%)"),
             ("In the annotation clustering (n)", f"Of these, nuclei in the clustering used for the cell-type annotation ({f_(d.n_in_old_set.sum())} over the 12 animals)"),
             ("Not in the annotation clustering (n)", f"Quality-control-passed nuclei that were not in the annotation clustering and received labels by label transfer ({f_((d.n - d.n_in_old_set).sum())} over the 12 animals; sheet Label transfer)"),
@@ -110,7 +128,7 @@ def sheet_calls(ck, M, NC):
     sh = dict(name="Doublet calls per animal", df=df[[c for c, _ in cols]], columns=cols, numfmt=nf,
               description=f"Per animal, the quality-control-passed nuclei, the DoubletFinder settings and the position of the BCmvn maximum, the scDblFinder calls (the primary doublet calls), the nuclei labeled by transfer and retained, and the retained nuclei with and without a cell type ({len(df)} animals).",
               unit="Animal", tests=[f"Kruskal-Wallis test of the per-animal scDblFinder doublet fraction across the three genotypes (H = {kw.statistic:.3f}, p = {kw.pvalue:.2f})"],
-              sources=[f"{S1}/01_doublet_calls_per_animal.tsv", f"{S1}/01_doublet_calls_per_nucleus.tsv", f"{S1}/02_label_transfer_793.tsv", f"{S1B}/06_denominators_by_animal.tsv", os.path.join(DR.MIRROR, "dr_manifest.json")],
+              sources=[os.path.join(L13F, "DMD_mPFC_sci3_cell_metadata.csv.gz"), f"{S1}/01_doublet_calls_per_animal.tsv", f"{S1}/01_doublet_calls_per_nucleus.tsv", f"{S1}/02_label_transfer_793.tsv", f"{S1B}/06_denominators_by_animal.tsv", os.path.join(DR.MIRROR, "dr_manifest.json")],
               notes=[f"Totals: {f_(d.n.sum())} quality-control-passed nuclei, {f_(d.scDbl_calls.sum())} scDblFinder doublets ({100 * d.scDbl_calls.sum() / d.n.sum():.1f}%; {int(d.scDbl_calls.min())} to {int(d.scDbl_calls.max())} per animal), {f_(rein.sum())} labeled by transfer and retained, {f_(retained.sum())} retained in total, {f_(den.n_analysis_eligible.sum())} with a cell type.",
                      f"The BCmvn maximum lay inside the searched range in {int((pos == 'Inside the range').sum())} of 12 animals (at the lower end in {int((pos == 'At the lower end').sum())}, at the upper end in {int((pos == 'At the upper end').sum())}).",
                      f"The per-animal doublet fraction did not differ among genotypes (Kruskal-Wallis p = {kw.pvalue:.2f}; mean {', '.join(f'{GLAB[g]} {100 * frac[d.genotype == g].mean():.1f}%' for g in GENOS)}).",
@@ -571,6 +589,11 @@ def build3():
               "UMI, unique molecular identifier; WT, wild type.")
     notes = ["Doublets were called per animal on the quality-control-passed nuclei with scDblFinder (expected rate 10%), with DoubletFinder at 5% and 15% as sensitivity call sets; the procedure is described in Methods.",
              f"The analyses by cell type use the {f_(M['nuclei']['analysis_total'])} nuclei with a cell type ({f_(NC['pn'])} in PN_L6_Htr2c)."]
+    rules = _t(f"{S1}/04_rules.tsv").set_index("rule")   # R22 (R-L1-19): agreement of the re-clustering with the annotation clustering, as in Methods
+    ari = float(rules.loc["3-2e1", "value"]); maj = rules.loc["3-2e2", "value"]
+    mv, mn = float(str(maj).split()[0]), int(re.search(r"n = ([\d,]+)", str(maj)).group(1).replace(",", ""))
+    ck.eq("R22: agreement values of the re-clustering read from 04_rules.tsv", (round(ari, 3), round(mv, 3), mn), (0.815, 0.908, 3277), src="stage1_results/04_rules.tsv")
+    notes.append(f"Agreement of the re-clustering after doublet removal (sheet Re-clustered clusters) with the annotation clustering, over the nuclei that carry an annotation label: adjusted Rand index {ari:.3f} against the 42 annotation clusters; {100 * mv:.1f}% of the {f_(mn)} retained PN_L6_Htr2c nuclei of the annotation clustering fell in re-clustered clusters where PN_L6_Htr2c was the strict majority of those labels.")
     pts = [f"Title: {title}.",
            f"{len(sheets)} data sheets in three groups: the doublet calls and relabeling (Doublet calls per animal, Doublet fraction per cluster, Label transfer, Relabeled cell types, Re-clustered clusters), the cell types (Cluster assignment, Cluster markers, Marker detection), and the genetic background (five sheets).",
            f"Kruskal-Wallis p of the per-animal doublet fraction across genotypes {x1['kw_p']:.2f}; {x2['n_above']} annotation clusters above the scaled threshold; {x3['n_reinstated']} nuclei labeled by transfer and retained; {x6['n_clusters']} display clusters with {f_(x6['n_markers'])} marker rows."]

@@ -37,12 +37,14 @@ sd4_a.build14()
 sd4_a.build15()
 sd4_b.build16()
 import sd4_j
-sd4_j.add_sysndd()              # 2026-11-04 (R17p; mirror copy 2026-11-06, R17r): SysNDD Definitive sensitivity class added to key 15 and its row to key 13
+sd4_j.add_sysndd()   # 2026-11-04 (R17p): SysNDD Definitive sensitivity class added to key 15 and its row to key 13
 
 sd4_f.annotate(MAN)
 sd4_g.annotate(MAN)
 import sd4_h
 sd4_h.annotate(MAN)
+import sd4_dr_r22
+sd4_dr_r22.apply(MAN)   # R22 (2026-12-09): changes after the final pre-submission check (each logged in the manifest, r22_patches)
 sd4_g.dump_numbers(drsupp.NUMBERS)
 MAN["text_rewrites"] = drsupp.text_log()
 MAN["deferred"] = DEFERRED
@@ -111,7 +113,7 @@ def change(k):
         10: "None (byte-identical to v3)",
         11: "Rebuilt on 2026-10-06 from the v3 workbook: the ASD GWAS row rewritten and rows added for the PGC3 schizophrenia (European ancestry) and bipolar disorder files (figshare file, md5, license, what was used); the other 15 rows are the v3 cells",
         12: "The 11 v3 rows kept; the cell-wise test moved to the top as the primary analysis; 7 rows and a Role column added (the mixed-model row names NEBULA as primary); on 2026-10-06 the MAGMA and scDRS rows rewritten for three GWAS, the MHC exclusion and the three controls of the 136-gene test",
-        13: "None (byte-identical to v3)",
+        13: "One row added to the Gene sets sheet on 2026-11-04 (SysNDD Definitive, sensitivity class; sd4_j, R17p); the 11 v3 rows unchanged",
         14: "New: cell-wise tests of all genes in three contrasts, and gene counts per cell type", 15: "New: class-level tests (main, sensitivity settings, animal-level ranking with BH q over 5 classes); README of 2026-10-13 (R6) names the two-sided rank-sum against all expressed genes as the primary test and the expression-matched comparison as the sensitivity check (text in sd4_a.build15)",
         16: "New: overlap of the 136 and the 50 genes with resources, GO tests, STRING edges, and the STRING null; README test rows of 2026-10-13 (R6) label the hypergeometric test against the expressed genes primary and the expression-matched null a sensitivity check (text in sd4_b)"}[k]
 

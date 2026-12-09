@@ -22,6 +22,7 @@ OUTA = OUTB = None   # R17: --out required
 ap = argparse.ArgumentParser(); ap.add_argument("--panel", default="both"); ap.add_argument("--figsize", nargs=2, type=float); ap.add_argument("--out"); A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)
 cmap = LinearSegmentedColormap.from_list("rdbu", ["#3b6db5", "#d3d3d3", "#c0392b"])
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 def dot(ax, df, xorder, yorder, smax=22):
     xi = {g: i for i, g in enumerate(xorder)}; yi = {g: i for i, g in enumerate(yorder)}
     d = df[df.group.isin(xorder) & df.gene.isin(yorder)]
@@ -46,5 +47,6 @@ if A_.panel in ("B", "both"):
     cts = sorted(dB.group.unique(), key=lambda c: (0 if c.startswith("PN") else 1 if c.startswith("IN") else 2, c))
     FS = tuple(A_.figsize) if (A_.figsize and A_.panel == "B") else cell(2, 1)
     fig, ax = plt.subplots(figsize=FS, constrained_layout=True)
-    sc = dot(ax, dB, cts, genes); ax.set_title("Scaled ligand expression across mPFC cell types (WT)", fontsize=7)   # mouse samples are mPFC (2026-09-27); legend(fig, ax, sc, 22, bbox=(1.12, 0.45))
+    sc = dot(ax, dB, cts, genes); ax.set_title("Scaled ligand expression across mPFC cell types (WT)", fontsize=7)
+    _cb = fig.colorbar(sc, ax=ax, fraction=0.04, pad=0.015, shrink=0.6, aspect=12); _cb.set_label("scaled expression", fontsize=6); _cb.ax.tick_params(labelsize=6)   # R22 (R-L2-36): panel b has its own colour scale (z across the 20 types spans a wider range than in a); the dot-size key is that of a   # mouse samples are mPFC (2026-09-27); legend(fig, ax, sc, 22, bbox=(1.12, 0.45))
     figprov.save_figure(fig, (A_.out if A_.panel == "B" and A_.out else OUTB), inputs=[f"{R}/S11_ligand_dotdata_by_celltype.csv"], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600}, note=f"R17 {DR.VARIANT} mirror. Supplementary build key S18B ligand genes by cell type in WT; figsize={FS}")

@@ -40,7 +40,7 @@ COR = DR.mirror("2026-10-13_dp140_gradient_vs_decline/results/correlations.tsv")
 PANELS = drfig.PANELS
 NDOWN = drfig.counts()["cw_down"]
 FS = (3.484, 2.471)                      # 3x2 cell, cols 6, the composite target (180 mm, 3 mm gutter)
-RECT = [0.14, 0.23, 0.65, 0.74]
+RECT = [0.155, 0.23, 0.635, 0.74]   # R22: the "−0.1" tick label is wider; the y-axis title stays on the page (same rectangle in all four panels)
 GCOL = {"excitatory": "#c0392b", "interneuron": "#3b6db5", "glia": "#7f8c8d"}
 GLAB = {"excitatory": "Excitatory", "interneuron": "Interneuron", "glia": "Glia"}
 SETLAB = {"FCtx1_PB_pub": "FCtx1 PacBio, published calls", "FCtx1_ONT_rule": "FCtx1 Nanopore, junction rule",
@@ -51,6 +51,7 @@ SHORT = {"PN_L23_IT": "L23_IT", "PN_L4_IT": "L4_IT", "PN_L5_IT": "L5_IT", "PN_L6
          "IN_Cck": "Cck", "Astrocyte": "Astrocyte", "ODC": "ODC", "OPC": "OPC", "Microglia": "Microglia"}
 
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 plt.rcParams.update({"pdf.fonttype": 42, "axes.unicode_minus": True})
 arial_mathtext()
 
@@ -178,7 +179,8 @@ def panel(key, step, stem, order):
     ax.axhline(0, color="black", lw=0.5)
     ax.set_xscale("function", functions=(lambda v: np.sign(v) * np.sqrt(np.abs(v)), lambda v: np.sign(v) * np.square(v)))
     ax.set_xlim(-0.04, XMAX); ax.set_ylim(*YLIM)
-    ax.set_yticks([0, 0.1, 0.2, 0.3]); ax.set_xticks([0, 1, 2, 5, 10, 15]); ax.set_xticklabels(["0", "1", "2", "5", "10", "15"])
+    ax.set_yticks([-0.1, 0, 0.1, 0.2, 0.3]);   # R22 (R-L2-75): a tick below zero, where ODC lies
+    ax.set_xticks([0, 1, 2, 5, 10, 15]); ax.set_xticklabels(["0", "1", "2", "5", "10", "15"])
     ax.set_xlabel(f"Human nuclei with Dp140 (%, square-root axis)\n{SETLAB[key]}", fontsize=6.5)
     ax.set_ylabel(STEPLAB[step], fontsize=6.5); ax.tick_params(labelsize=6)
     st = ax.text(0.02, 0.99, f"{int(c12.n)} classes: Spearman ρ = {r2(c12.r)}, {p2(c12.p_perm)}\n"
@@ -189,15 +191,22 @@ def panel(key, step, stem, order):
     m = m.sort_values("ord")
     leg = ax.legend(fontsize=6, frameon=False, loc="upper left", bbox_to_anchor=(1.0, 1.0), handletextpad=0.2, borderaxespad=0.2)
     n0 = len(ax.texts)
-    figprov.label_points(ax, m.x.values, m[step].values, [SHORT[t] for t in m.mouse_type], fontsize=6,
+    figprov.label_points(ax, m.x.values, m[step].values, list(m.mouse_type)   # R22 (R-L2-75): the cell-type names of the legend and Fig. 4d (PN_ and IN_ prefixes kept)
+                         , fontsize=6,
                          pad_w=30.0, pad_h=7.5, point_pad_w=6.0, point_pad_h=5.0,
                          arrowprops=dict(arrowstyle="-", lw=0.3, color="#999999", shrinkA=0.5, shrinkB=3.0))
     anns = ax.texts[n0:]
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
     moved, bad = resolve(fig, ax, anns, m.x.values, m[step].values, [st, leg])
+    _OVR = {("v4_s22a_step140_vs_dp140_FCtx1_PacBio", "IN_Vip"): (0, 7, "center", "bottom")}   # R22 (R-L2-50): the automatic place sat on the IN_Sst leader line; above its point, with a leader line
+    for a_ in anns:
+        if (stem, a_.get_text()) in _OVR:
+            _dx, _dy, _ha, _va = _OVR[(stem, a_.get_text())]; a_.set_position((_dx, _dy)); a_.set_ha(_ha); a_.set_va(_va); RELAXED.add(a_.get_text())
+    _ov = [c for c in check_labels(fig, ax, anns, m.x.values, m[step].values, [st, leg], ambiguity=False) if c[0] in [k[1] for k in _OVR if k[0] == stem]]
+    assert not _ov, _ov
     for a_ in anns:   # no leader line for a label that sits next to its point
         dx, dy = a_.get_position()
-        if a_.arrow_patch is not None and np.hypot(dx, dy) <= 9.5:
+        if a_.arrow_patch is not None and np.hypot(dx, dy) <= 6.5 and a_.get_text() not in RELAXED:   # R22 (R-L2-50): a label beside another marker keeps its leader line
             a_.arrow_patch.set_visible(False)
     print(stem, "moved in second pass:", moved, "remaining:", bad if bad else "none",
           "| placed with a leader line only (nearest marker not its own):", sorted(RELAXED)); RELAXED.clear()

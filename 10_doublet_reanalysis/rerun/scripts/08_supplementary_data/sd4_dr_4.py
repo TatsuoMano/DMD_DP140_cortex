@@ -67,7 +67,7 @@ def build4():
     A4.insert(1, "Retained nuclei (n)", den.loc[ca.index, "n_all"].astype(int))
     A4.insert(2, "Nuclei with a cell type (n)", ca.sum(axis=1).astype(int))
     A4.insert(3, "Nuclei without a cell type (n)", den.loc[ca.index, "n_unassigned"].astype(int))
-    A4.insert(4, "Nuclei awaiting a decision (n)", den.loc[ca.index, "n_pending"].astype(int))
+    ck.eq("no nucleus awaits a decision (R22: the all-zero column is not written)", int(den.loc[ca.index, "n_pending"].sum()), 0, src="denominators_by_animal.csv")
     A4 = A4.reset_index().rename(columns={"Sample": "Animal"})
     c4a = [("Denominator", "All nuclei of the animal with a cell type, or its excitatory projection neurons (cell types starting with PN_)"), ("Cell type", "Cell type"),
            ("Mean % per animal, WT", "Mean over the four wild-type animals of the per-animal percentage"), ("Mean % per animal, mdx23", "Mean over the four mdx23 animals"),
@@ -82,8 +82,7 @@ def build4():
            ("Kruskal–Wallis p of per-animal counts (three genotypes)", "Kruskal–Wallis test of the per-animal numbers of PN_L6_Htr2c nuclei across the three genotypes (same value on the three rows)")]
     c4c = [("Animal", "Animal identifier"), ("Genotype", "WT, mdx23, or mdx52"), ("Retained nuclei (n)", "Nuclei of the animal after doublet removal (including the nuclei labeled by transfer)"),
            ("Nuclei with a cell type (n)", "Retained nuclei with a cell type: the denominator of the percentages"),
-           ("Nuclei without a cell type (n)", "Retained nuclei that received no cell type in the relabeling of six types (not in any percentage)"),
-           ("Nuclei awaiting a decision (n)", "Nuclei of a type whose status awaited a decision")] + [(c, f"Nuclei of the animal assigned to {c}") for c in ca.columns]
+           ("Nuclei without a cell type (n)", "Retained nuclei that received no cell type in the relabeling of six types (not in any percentage)")] + [(c, f"Nuclei of the animal assigned to {c}") for c in ca.columns]
     x = P4.set_index(["Denominator", "Cell type"])
     pe = x.loc[("Excitatory projection neurons", "PN_L6_Htr2c")]; pa = x.loc[("All nuclei with a cell type", "PN_L6_Htr2c")]
     nq = int((P4[["Kruskal–Wallis q (BH within denominator)", "Mann–Whitney q (BH within denominator)"]] < 0.05).any(axis=None))
@@ -106,7 +105,7 @@ def build4():
              ("Benjamini–Hochberg", "Over the cell types within each denominator")]
     abbrev = "BH, Benjamini–Hochberg; CT, corticothalamic; IN, interneuron; IT, intratelencephalic; ODC, oligodendrocytes; OPC, oligodendrocyte precursor cells; PN, projection neuron; SD, standard deviation; WT, wild type."
     notes = [f"Percentages use the {f_(M['nuclei']['analysis_total'])} nuclei with a cell type; the {f_(int(den.n_unassigned.sum()))} retained nuclei without a cell type are counted in the sheet Nuclei per animal only.",
-             f"{len(types)} cell types (the allowed types of dr_manifest.json)."]
+             f"{len(types)} cell types (the cell types of the annotation)."]
     pts = [f"Three sheets: Proportions ({len(P4)} rows), PN_L6_Htr2c nuclei (3 rows), Nuclei per animal (12 rows).", "Unit: the animal (four per genotype)."]
     finish(4, title, sheets, unit, tests, abbrev, notes, ck, pts, extra=dict(dr_variant=DR.VARIANT), with_rows=True)
 

@@ -83,8 +83,8 @@ ax_s = fig.add_axes([0.055, 0.16, 0.085, 0.30])    # per-database totals
 x = np.arange(len(order))
 down = [sum(1 for _, d in members[k] if d == "DP140_loss_Down") for k in order]
 upn = [combos[k] - d for k, d in zip(order, down)]
-ax_b.bar(x, down, color=COL_D, edgecolor="black", linewidth=0.35, label=f"Down ({sum(1 for d in DIR.values() if d=='DP140_loss_Down')})")
-ax_b.bar(x, upn, bottom=down, color=COL_U, edgecolor="black", linewidth=0.35, label=f"Up ({sum(1 for d in DIR.values() if d=='DP140_loss_Up')})")
+ax_b.bar(x, down, color=COL_D, edgecolor="black", linewidth=0.35, label="lower in mdx52")   # R22 (R-L2-58): counts of all 40 dropped; the bars hold 21
+ax_b.bar(x, upn, bottom=down, color=COL_U, edgecolor="black", linewidth=0.35, label="higher in mdx52")   # R22 (R-L2-58)
 for xi, k in zip(x, order):
     ax_b.text(xi, combos[k] + 0.6, str(combos[k]), ha="center", fontsize=7)
 ax_b.set_ylim(0, max(combos.values()) * 1.28)
@@ -127,7 +127,8 @@ for sp in ax_s.spines.values():
 quad = [k for k in order if len(k) == 4]
 if quad:
     genes = ", ".join(sorted(g[0] + g[1:].lower() for g, _ in members[quad[0]]))   # mouse symbol style (Camk2a)
-    fig.text(0.24, 0.02, f"all four: {genes}", fontsize=6.5, color="#34495e", ha="left")
+    _t4 = fig.text(0.24, 0.02, "all four: ", fontsize=6.5, color="#34495e", ha="left")   # R22 (R-L2-54): gene symbols in italics
+    ax_b.annotate(genes, xy=(1, 0), xycoords=_t4, ha="left", va="bottom", fontsize=6.5, color="#34495e", fontstyle="italic", annotation_clip=False)
 
 figprov.save_figure(
     fig, _A.out or OUT, savefig_kwargs={"bbox_inches": None},

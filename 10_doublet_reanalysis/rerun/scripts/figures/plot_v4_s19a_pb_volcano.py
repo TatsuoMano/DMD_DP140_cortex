@@ -48,6 +48,7 @@ isStep = np.array([g in STEP for g in genes]) & sig
 assert isDown.sum() + isUp.sum() == sig.sum() == len(DS.pb_sets()[0]), (int(sig.sum()), len(DS.pb_sets()[0]))
 
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 fig = plt.figure(figsize=FS); ax = fig.add_axes(RECT)
 bg = ~sig & np.isfinite(X) & np.isfinite(Y)

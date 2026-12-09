@@ -63,8 +63,9 @@ def P(t, k):
     return DR.mirror(os.path.relpath(p, DR.MIRROR))
 MK = (lambda k: k) if DS.replay() else (lambda k: k.rsplit("_", 1)[0])   # new data: DP140_loss, DP140_Down, DP140_Up
 figprov.apply_arial()
-plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.unicode_minus": True})   # R22 (R-L2-62): U+2212 in tick labels
 arial_mathtext()
+from _psup import ptext   # R22 (R-L2-76)
 sci = lambda p: f"{p:#.2g}" if p >= 0.001 else pfmt(p, prefix="")   # 0.050, not 0.05, as in the text
 
 
@@ -91,8 +92,9 @@ def panel_scdrs(t):
     colors = [COL_HTR2C if n == "PN_L6_Htr2c" else COL_PN if n.startswith("PN_") else COL_OTHER for n in names]
     pn, ot = g.loc[g.index.str.startswith("PN_"), "assoc_mcz"], g.loc[~g.index.str.startswith("PN_"), "assoc_mcz"]
     pcls = mannwhitneyu(pn, ot, alternative="greater").pvalue
-    fig = plt.figure(figsize=cell(1, 1))
-    ax = fig.add_axes(AX_RECT)
+    _FS = (cell(1, 1)[0], cell(1, 1)[1] * 1.25)   # R22 (R-L2-50): 25% taller so the 20 row labels do not touch; same margins in inches
+    fig = plt.figure(figsize=_FS)
+    ax = fig.add_axes((0.33, 0.104, 0.63, 0.824))
     y = np.arange(len(names))
     ax.barh(y, z, color=colors, edgecolor="black", lw=0.3, height=0.72)
     ax.axvline(0, color="#333", lw=0.6)
@@ -107,7 +109,7 @@ def panel_scdrs(t):
     ax.text(0.98, 0.03, f"PN class vs others\n{ptxt}", transform=ax.transAxes,
             ha="right", va="bottom", fontsize=FS55)
     save(fig, f"v4_s15_scdrs_{t}", [P(t, "group")],
-         f"S15 scDRS per cell type, {t} ({T[t]['gwas']}), extended MHC region excluded; class p={pcls:.3g}; figsize={cell(1, 1)}")
+         f"S15 scDRS per cell type, {t} ({T[t]['gwas']}), extended MHC region excluded; class p={pcls:.3g}; figsize={_FS}")
     print(f"  scdrs {t}: class p={pcls:.3g}, top {g.index[-1]} z={g.assoc_mcz.iloc[-1]:.2f}, min q={g.q.min():.3g}")
 
 
@@ -124,12 +126,13 @@ def panel_magma():
     y -= np.repeat([0, 0.6, 1.2], 3)                      # a gap between the three GWAS
     for yi, (t, lab, n, b, se, p) in zip(y, rows):
         ax.errorbar(b, yi, xerr=se, fmt="o", color="#34495e", ecolor="#7f8c8d", capsize=1.5, ms=2.6, lw=0.7)
-        ax.text(b + se + 0.03, yi, f"p={sci(p)}", va="center", fontsize=FS55)
+        if p < 0.001: ptext(ax, b + se + 0.03, yi, p, va="center", fontsize=FS55)   # R22 (R-L2-76): exponent attached
+        else: ax.text(b + se + 0.03, yi, f"p={sci(p)}", va="center", fontsize=FS55)
     ax.axvline(0, color="#c0392b", ls="--", lw=0.7)
     ax.set_yticks(y); ax.set_yticklabels([f"{t} {lab}" for t, lab, *_ in rows], fontsize=FS55)
     ax.tick_params(labelsize=FS55, length=2)
     ax.set_xlim(-0.5, 1.05); ax.set_xlabel("MAGMA gene-set β ± SE", fontsize=FS6)
-    ax.set_title(f"MAGMA, {NC['cw_called']} genes and arms", fontsize=FS6, pad=3)
+    ax.set_title(f"MAGMA, {NC['cw_called']} genes, Down-{NC['cw_down']} and Up-{NC['cw_up']}", fontsize=FS6, pad=3)   # R22 (R-L2-76): "arms" was not defined
     ins = [P(t, k) for t in ("ASD", "SCZ", "BD") for k in ("magma_set", "magma_dirs")]
     save(fig, "v4_s15_magma_three_gwas", ins, f"S15 MAGMA {NC['cw_called']}/Down-{NC['cw_down']}/Up-{NC['cw_up']} for ASD, SCZ, BD, MHC genes excluded; figsize={cell(1, 1)}")
     for r in rows:

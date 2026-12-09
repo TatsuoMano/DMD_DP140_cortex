@@ -32,7 +32,9 @@ sig = d.wilcox_q < 0.05
 down = sig & (d.X < 0); up = sig & (d.X > 0); cand = d.candidate13.astype(bool)
 assert len(d) == 192; print("q<0.05:", int(sig.sum()), "lower", int(down.sum()), "higher", int(up.sum()), "candidates", int(cand.sum()))
 
-figprov.apply_arial()
+figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
+import sys as _sx; _sx.path.insert(0, (os.environ["DMD_ROOT"] + "/Manuscript/Figures/figures_for_final"))
+from _pfmt import arial_mathtext as _amt; _amt()   # R22: before any draw, or mathtext keeps its DejaVu fonts cached
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 fig = plt.figure(figsize=FS); ax = fig.add_axes(RECT)
 ax.scatter(d.X[~sig], d.Y[~sig], s=7, color=C_BG, edgecolor="none", zorder=1, label=f"q ≥ 0.05 ({int((~sig).sum())})")
@@ -66,7 +68,9 @@ for sub, xt, ha, ys in [(L, -0.20, "left", ys_L), (R, 0.40, "right", np.linspace
     for (g, r), yt in zip(sub.iterrows(), ys):
         ax.annotate(g, (r.X, r.Y), xytext=(xt, yt), textcoords="data", fontsize=6, style="italic", color="#555",
                     ha=ha, va="center", zorder=6, arrowprops=LEAD)
-ax.set_xlabel("Cohen's d over nuclei (mdx52 − mdx23)", fontsize=6.5)
+# R22 (R-L2-61, 2026-12-09): d in italic (Arial italic through the Arial-mapped mathtext set at the top); the
+# direction mdx52 − mdx23 stays in the label, and panel d states its own direction (mdx23 − mdx52)
+ax.set_xlabel(r"Cohen's $\mathit{d}$ over nuclei (mdx52 − mdx23)", fontsize=6.5)
 ax.set_ylabel("−log10 q (Wilcoxon, BH)", fontsize=6.5)
 ax.set_title("Regulon activity across nuclei", fontsize=7)
 ax.tick_params(labelsize=6); ax.set_yticks([0, 5, 10, 15, 20])

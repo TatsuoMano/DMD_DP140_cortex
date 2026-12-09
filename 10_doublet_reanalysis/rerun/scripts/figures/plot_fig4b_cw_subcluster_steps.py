@@ -14,6 +14,7 @@ import drfig; DR, DS = drfig.setup()
 # --- end of R17 preamble ---
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_fb_common import *
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 MOD = sys.argv[sys.argv.index("--module") + 1] if "--module" in sys.argv else "CW_Down113"
 NAME = {"CW_Down113": f"Down-{NC['cw_down']}", "PB_Down31": f"Down-{NC['pb_down']}"}[MOD]          # in-panel set names (author 2026-09-29: no CW / PB)
 QUAL = {"CW_Down113": "", "PB_Down31": " (animal-level)"}[MOD]      # the animal-level set says so, in the axis label

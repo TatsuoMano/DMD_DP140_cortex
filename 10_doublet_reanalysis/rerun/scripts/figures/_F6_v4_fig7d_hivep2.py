@@ -133,7 +133,7 @@ for sp in ["top", "right"]:
 TFS = 7
 lines = [
     [("Hivep2 regulon", "normal")],
-    [("mdx23 vs mdx52: ", "normal"), ("d", "italic"), (f"={hd:+.2f}", "normal")],
+    [("mdx23 − mdx52: ", "normal"), ("d", "italic"), (f"={hd:+.2f}", "normal")],   # R22 (R-L2-61): direction stated as a difference, as in the x label of panel a (mdx52 − mdx23)
     [("p", "italic"), (f"={hp:#.2g}, BH ", "normal"), ("q", "italic"), (f"={hq:#.2g}", "normal")],   # stage 3: two significant digits as in the legend
 ]
 fig.canvas.draw()

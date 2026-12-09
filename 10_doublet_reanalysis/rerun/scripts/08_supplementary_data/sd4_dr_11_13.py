@@ -4,7 +4,7 @@ doublet rerun (stage 3, B1; 2026-10-22).
 Both files describe external resources; only a few cells depend on the mouse data:
   key 11  'Cross-disorder cortical expression' (genes of the signature located in the cortical table) and 'MGI homology and
           marker lists' (expressed genes resolved to current symbols); since 2026-12-08 also 'Cerebral organoid scISO-seq' (28126_D84
-          excluded from the organoid analysis as not telencephalic; counts from the per-cell export of the analysis without it). The other cells are those of the v4 build of 2026-10-15
+          excluded from the organoid analysis as not telencephalic; counts from the per-cell export of the analysis without it) and, since 2026-12-09, a row for the first-trimester whole-brain atlas of the regional check (braun2023; release, collection and counts read from the projection script and log). The other cells are those of the v4 build of 2026-10-15
           (sd4_f2.build11, read from candidate/supplementary_data_v4.bak_before_DR/, the copy made before this rebuild); the two
           cells are recomputed from the mirror (gandal_gene_table.tsv, orthology_map_summary.json of M07).
   key 13  the two columns 'Expressed in PN_L6_Htr2c ...' are recomputed with the code of v3/build_supp_data_B.sd13 on the expressed
@@ -12,7 +12,7 @@ Both files describe external resources; only a few cells depend on the mouse dat
           definitions), re-read from the public gene lists where the code of sd13 computes them.
 """
 from sd4_common import *
-import collections
+import collections, re
 sys.path.insert(0, DR.script_dir("06_gene_sets_genetics/mgi_strict_orthology"))
 import analysis_01_reference_sets as ar   # noqa: E402  (retargeted copy)
 
@@ -80,15 +80,45 @@ def build11():
                                     "28126_D84 also had Iso-Seq but was excluded because no cell had a FOXG1 count and most of its cells projected to the fetal cerebellum "
                                     "or hindbrain (Supplementary Data 2, sheet Regional check). The source study profiled six organoids and presented four in its main analysis. "
                                     "Counts generated with Cell Ranger 8.0.1 against refdata-gex-GRCh38-2020-A")
+    # 2026-12-09 (author): the first-trimester whole-brain atlas used for the regional check (Methods, braun2023) gets its own row.
+    # The release and the cell counts are read from the projection log. The drpaths guard refuses reading the original script, so the
+    # collection id, the sampling cap, the neighbour count and the component count (project_to_braun.py: COLLECTION, CAP, K, PCA) are
+    # written here and checked against the Regional check note of key 2 and the Data availability statement of the candidate.
+    plog = open(f"{NOD}/logs/projection.log", encoding="utf8").read()
+    rel = re.search(r"\] census (\d{4}-\d{2}-\d{2})", plog).group(1)
+    n_all = int(re.search(r"Braun primary cells in Census: ([\d,]+)", plog).group(1).replace(",", ""))
+    n_ref = int(re.search(r"stratified reference subsample: ([\d,]+) cells", plog).group(1).replace(",", ""))
+    mrow, n_gen = (int(x) for x in re.search(r"reference matrix: \((\d+), (\d+)\)", plog).groups())
+    coll, cap, kk, npc = "4d8fed08-2d6d-4692-b5ea-464f1d072077", 1500, 30, 50
+    ck.eq("reference matrix rows = stratified subsample", mrow, n_ref, src="logs/projection.log")
+    ck.eq("atlas release and counts as in the Methods and the summary document of the reanalysis", (rel, n_all, n_ref, n_gen), ("2025-11-08", 1665937, 218505, 3532), src="logs/projection.log; summary document of the reanalysis")
+    k2 = _read(f"{OUTDIR}/Supplementary_Data_2.xlsx")[0]   # key 2 (final Supplementary Data 3), copied by sd4_a.copy_unchanged() earlier in this run
+    note4 = [r[2] for r in k2 if r[0] == "Note" and r[1] == "Regional check: 4"][0]
+    for phrase in (f"CELLxGENE Census release {rel}", f"at most {cap:,} cells per dissection region and cell type", f"from {n_all:,} cells", f"{n_ref:,} cells",
+                   f"{n_gen:,} genes", f"{npc} principal components", f"{kk} nearest atlas cells"):
+        ck.eq(f"Regional check note 4 states: {phrase}", phrase in note4, True, src="candidate/supplementary_data_v4/Supplementary_Data_2.xlsx (README)")
+    cand = open(os.path.join(NR_, "candidate", "manuscript_nc_trial_v4.md"), encoding="utf8").read()
+    ck.eq("Data availability names the collection and the release", f"collection {coll}" in cand and f"CELLxGENE Census release {rel}" in cand, True, src="candidate/manuscript_nc_trial_v4.md")
+    brow = {"Dataset or resource": "First-trimester human whole-brain atlas (regional check of the organoids)", "Citation key": "braun2023",
+            "Files, release, or accession": f"CELLxGENE Census release {rel}, collection {coll} (primary cells of the collection, read with the cellxgene_census API)",
+            "Size": f"{n_all:,} primary cells in the Census; {n_ref:,} sampled for the projection (at most {cap:,} per dissection region and cell type) on {n_gen:,} genes",
+            "Labels and notes": ("Dissection region of each atlas cell, grouped as telencephalon, forebrain (not split), diencephalon, midbrain, hindbrain, cerebellum, "
+                                 f"choroid plexus, and whole brain (not split); {npc} principal components learned on the atlas alone, and the region of each organoid cell "
+                                 f"taken from its {kk} nearest atlas cells by cosine distance (Supplementary Data 2, sheet Regional check; settings in Supplementary Data 12)")}
+    ck.eq("atlas row has the sheet columns", set(brow), set(df.columns), src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
+    pos = df.index.get_loc(o)
+    df = pd.concat([df.iloc[:pos + 1], pd.DataFrame([brow], columns=df.columns), df.iloc[pos + 1:]], ignore_index=True)
+    ck.eq("rows after the atlas row", len(df), 18, src="template 17 rows + 1")
     # R17m (2026-10-26): the Methods no longer say how the short-read matrices were made (review record R17m); the FCtx row says it
     import r17m_notes
     k = df.index[df["Dataset or resource"] == "Human frontal cortex single-nucleus isoform RNA sequencing (donors FCtx1 and FCtx2)"]
     ck.eq("FCtx row", len(k), 1, src="supplementary_data_v4.bak_before_DR/Supplementary_Data_11.xlsx")
     df.at[k[0], "Labels and notes"] = r17m_notes.fctx_cell(str(df.at[k[0], "Labels and notes"]))
     title = [r[2] for r in readme if r[0] == "Title"][0]
-    sh = dict(name="Datasets and resources", df=df, columns=_cols(readme, "Datasets and resources", df), description=[r[2] for r in readme if r[0] == "Sheet"][0],
+    sh = dict(name="Datasets and resources", df=df, columns=_cols(readme, "Datasets and resources", df), description=[r[2] for r in readme if r[0] == "Sheet"][0].replace("(17 rows)", "(18 rows)"),
               unit="Not applicable (list of resources).", tests=["None"], sources=[f"{BAK}/Supplementary_Data_11.xlsx", f"{MGIR}/results/gandal_gene_table.tsv", f"{MGIR}/results/orthology_map_summary.json",
-                                                                                f"{NOD}/F2_noD84/organoid_umap_coords.csv", f"{ORIG}/2026-09-03_full_reaudit/L_panel_data/data/organoid_umap_coords.csv"], notes=[])
+                                                                                f"{NOD}/F2_noD84/organoid_umap_coords.csv", f"{ORIG}/2026-09-03_full_reaudit/L_panel_data/data/organoid_umap_coords.csv",
+                                                                                f"{NOD}/scripts/project_to_braun.py", f"{NOD}/logs/projection.log"], notes=[])
     notes = [r[2] for r in readme if r[0] == "Note"]
     # R17m (2026-10-26): the template README already holds the CC2 notes, which finish() appends again (Notes 2-5 were repeated as
     # 6-9); the template copies are dropped so that each CC2 note appears once, in its finish() form
@@ -99,7 +129,7 @@ def build11():
     notes = [x for x, t in zip(notes, tpl) if t not in cc2]
     abbrev = [r[2] for r in readme if r[0] == "Abbreviations"][0]
     finish(11, title, [sh], "Not applicable (list of resources).", [("None", "Descriptive table.")], abbrev, notes, ck,
-           ["One sheet (17 rows); the cells on the signature genes in the cortical table and on the expressed genes resolved by MGI are recomputed from the rerun; the organoid row lists 28126_D84 as excluded from the analysis (2026-12-08); the other cells are those of the 2026-10-15 build."],
+           ["One sheet (18 rows); the cells on the signature genes in the cortical table and on the expressed genes resolved by MGI are recomputed from the rerun; the organoid row lists 28126_D84 as excluded from the analysis (2026-12-08); the row of the first-trimester whole-brain atlas used for the regional check was added (2026-12-09); the other cells are those of the 2026-10-15 build."],
            extra=dict(dr_variant=DR.VARIANT, template=f"{BAK}/Supplementary_Data_11.xlsx"))
 
 

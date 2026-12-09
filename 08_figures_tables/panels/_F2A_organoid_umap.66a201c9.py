@@ -82,7 +82,7 @@ cols = {"CajalRetzius": "#c9b200", "ChoroidPlexus": "#CC79A7", "Cycling_RG": "#0
 assert set(cols) == set(types), sorted(set(types) ^ set(cols))
 counts = df["celltype"].value_counts()
 
-figprov.apply_arial()
+figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 # Key to the right of the plot, not under it. Putting it under cost the embedding its
 # height, and the partner panel then had to match that reduced height and carried the
 # space the key would have used as blank. The plot takes the full height instead.

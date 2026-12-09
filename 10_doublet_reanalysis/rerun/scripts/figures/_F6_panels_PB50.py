@@ -153,7 +153,7 @@ for tf in tf_with:
     ax.scatter(x, y, marker="s", s=210 if hi else 150,
                color="#c0392b" if hi else "#4a4a4a", edgecolor="black", lw=0.7, zorder=4)
     ax.text(x, y + 0.14, tf, fontsize=6.5 if hi else 6, ha="center", va="bottom",
-            color="black", fontweight="bold", fontstyle="italic", zorder=6)
+            color="black", fontweight="bold", fontstyle="normal", zorder=6)   # R22 (R-L2-81): regulon names in roman, as in the legend and Fig. 7 (italics are for the gene)
 from matplotlib.lines import Line2D
 leg = [Line2D([0], [0], marker="s", color="w", markerfacecolor="#c0392b", markeredgecolor="black", markersize=6, label=f"TF regulon ({HL})"),
        Line2D([0], [0], marker="s", color="w", markerfacecolor="#4a4a4a", markeredgecolor="black", markersize=5.5, label="TF regulon (other)"),

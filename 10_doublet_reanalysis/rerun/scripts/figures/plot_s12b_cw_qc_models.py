@@ -20,7 +20,7 @@ def bars(rows, off, col, lab):
     ax.bar(x + off, b, 0.36, color=col, edgecolor="black", lw=0.4, yerr=[b - lo, hi - b], capsize=3, label=lab); return b, lo, hi
 bc, lc, hc = bars(cell_, -0.18, "#c0392b", "per nucleus")
 ba, la, ha = bars(anim, 0.18, "#7f8c8d", "per animal (n=4 vs 4)")
-ax.set_xticks(x); ax.set_xticklabels(["unadjusted", "adjusted for\nlog10 UMI, mito, IEG"], fontsize=6.5)
+ax.set_xticks(x); ax.set_xticklabels(["unadjusted", "adjusted for log10 UMI,\nmitochondrial fraction, IEG"], fontsize=6.5)   # R22 (R-L2-74)
 ax.set_ylabel("reduction in mdx52 vs mdx23\n(module units, ± 95% CI)", fontsize=6.5); ax.tick_params(labelsize=6)
 ax.axhline(0, color="black", lw=0.6)
 ax.set_ylim(-0.08, 0.62); ax.set_xlim(-0.446, 1.446)

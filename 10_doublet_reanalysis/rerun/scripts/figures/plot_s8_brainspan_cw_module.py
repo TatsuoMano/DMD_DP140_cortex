@@ -10,13 +10,14 @@ import drfig; DR, DS = drfig.setup()
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_fb_common import *
 from statsmodels.nonparametric.smoothers_lowess import lowess
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62, R-L2-71): U+2212 in tick labels; "18 pcw" carries its unit
 s = pd.read_csv(f"{LB1}/g14_brainspan_samples.tsv", sep="\t"); per = pd.read_csv(f"{LB1}/g14_brainspan_periods.tsv", sep="\t").set_index("period")
 assert len(s) == 352 and s.Down_MGIstrict.notna().all() and s.Up_MGIstrict.notna().all()
 FS = (180 / 25.4, 47.5 / 25.4); AXM = (0.44, 0.34, 1.86, 0.33); w, h = FS; l, b, r, t = AXM
 RECT = [l / w, b / h, (w - l - r) / w, (h - b - t) / h]
 fig, ax = fixed_fig(FS, RECT)
 lx = np.log10; pcw = s.pcw.values
-XT = [8, 18, 40, 93, 650, 2200]; XL = ["8 pcw", "18", "birth", "1 yr", "11 yr", "40 yr"]
+XT = [8, 18, 40, 93, 650, 2200]; XL = ["8 pcw", "18 pcw", "birth", "1 yr", "11 yr", "40 yr"]
 ax.axvspan(lx(8), lx(24), color="#fff3cd", alpha=.7, zorder=0); ax.axvline(lx(40), color="#888", ls="--", lw=.6, zorder=1); ax.axhline(0, color="#bbb", lw=.6, zorder=1)
 out = {}
 for colname, col, lab in [("Down_MGIstrict", "#E69F00", f"Down-{NC['cw_down']}, LOWESS"), ("Up_MGIstrict", "#009E73", f"Up-{NC['cw_up']}, LOWESS")]:

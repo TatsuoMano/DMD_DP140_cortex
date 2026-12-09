@@ -44,6 +44,7 @@ same_sign = int((np.sign(df.x) == np.sign(df.y)).sum())
 rho, _ = spearmanr(df.x, df.y)
 
 figprov.apply_arial()
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 fig = plt.figure(figsize=FS)
 ax = fig.add_axes(RECT); ax.set_box_aspect(1)
 lim = PAIR.pair_lim()

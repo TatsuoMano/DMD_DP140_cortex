@@ -45,7 +45,7 @@ pbsig = set(pb.index[pb.padj < 0.05])
 d["pb"] = call & d.gene.isin(pbsig)
 print("signature genes with pseudo-bulk padj<0.05:", int(d.pb.sum()))
 
-figprov.apply_arial()
+figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 fig = plt.figure(figsize=FS)
 ax = fig.add_axes(RECT)

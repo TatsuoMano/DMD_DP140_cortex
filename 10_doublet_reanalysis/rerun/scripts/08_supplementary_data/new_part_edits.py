@@ -103,4 +103,16 @@ EDITS = [
     ("sd4_dr_11_13.py", "key 11 organoid row: four runs (28126_D84, 19101_D137, 21792_D89, 21792_D145), 22,310 cells, 'Three iPSC lines at four collection times'",
      "three runs analyzed (21792_D89, 19101_D137, 21792_D145; 13,292 cells, counts from F2_noD84/organoid_umap_coords.csv) and 28126_D84 (9,018 cells) listed as excluded, not telencephalic, with a pointer to the Regional check sheet of key 2; two iPSC lines in the analysis; checks of the template cells and of the counts per run",
      "28126_D84 has no FOXG1-positive cell and 89.8% of its cells projected to the fetal cerebellum or hindbrain (Braun et al. 2023); it was excluded from the organoid analysis"),
+    # R22 (2026-12-09): final pre-submission check the reconciled tables of the final pre-submission check of 2026-12-09; author approval of 2026-12-09
+    ("sd4_dr_3.py", "sheet Doublet calls per animal without the barcoded nuclei; README notes without the agreement of the re-clustering",
+     "column 'Barcoded nuclei (n)' from the L13 cell metadata (_fetched/L13, sha256 against outputs.sha256; QC-passed counts per animal checked against the doublet-call table); a global note with the adjusted Rand index 0.815 and the 90.8% majority share of the 3,277 PN_L6_Htr2c nuclei (stage1_results/04_rules.tsv, rules 3-2e1 and 3-2e2)",
+     "R-L1-19: the Methods quote 5,797-9,888 barcoded nuclei per animal, the adjusted Rand index and the majority share; none was in a workbook"),
+    ("sd4_dr_4.py", "sheet Nuclei per animal with the all-zero column 'Nuclei awaiting a decision (n)'; note '(the allowed types of dr_manifest.json)'",
+     "the column is not written (a check asserts that it is zero for every animal); note '(the cell types of the annotation)'",
+     "R-L7-10, R-L4-18, R-L7-09: a working-status column and a pipeline file name in an uploaded file"),
+    ("sd4_dr_12.py", "AUCell seeds: per-seed values of Zfp148, Hivep2, Satb2, Tcf4 and Pou3f2",
+     "also Fos, Hdac2 and Klf7 (limma logFC and p, Wilcoxon q per seed, from seeds_new_nuclei.tsv)",
+     "R-L1-49: the Results say these three are nominal at every seed and cite Supplementary Data 14"),
+    ("sd4_dr_r22.py", "(new part)", "text, row, column and sheet changes of the final check applied to the built workbooks of keys 1, 2, 3, 7, 9, 10, 11, 12, 13, 14, 15 and 16; each change logged in the manifest (r22_patches)",
+     "R22 rows of the four reconciled tables that concern the Supplementary Data workbooks"),
 ]

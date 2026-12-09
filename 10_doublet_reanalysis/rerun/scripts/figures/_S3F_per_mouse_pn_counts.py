@@ -34,7 +34,7 @@ for i, (k, ys) in enumerate(by.items()):
     ax.text(i, max(ys) + 25, f"{sum(ys):,}", ha="center", fontsize=6)
 ax.set_xticks(range(3)); ax.set_xticklabels(by.keys(), fontsize=6.5); ax.tick_params(labelsize=6)
 ax.set_ylabel("PN_L6_Htr2c nuclei per animal", fontsize=6.5)
-ax.set_title(f"Per-animal cell number (total above)\nKruskal–Wallis p={kw:.2f}, n=4 per genotype", fontsize=7)
+ax.set_title(f"Nuclei per animal (total above)\nKruskal–Wallis p={kw:.2f}, n=4 per genotype", fontsize=7)
 ax.set_ylim(0, max(max(v) for v in by.values()) * 1.2)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 figprov.save_figure(fig, A_.out, inputs=[SRC], script=__file__, savefig_kwargs={"bbox_inches": None}, note=f"R17 {DR.VARIANT} mirror. Supplementary build key S10A per-animal PN_L6_Htr2c counts (total {sum(sum(v) for v in by.values()):,}); figsize={FS}")

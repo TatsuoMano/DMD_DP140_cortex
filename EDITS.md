@@ -2,7 +2,7 @@
 
 The files are copies of the project files named in MANIFEST.tsv (`source_in_project`), with four kinds of edit. (1) Absolute paths
 of the analysis servers and of the local workstation were replaced by environment variables (first table). (2) Wording edits
-(806 lines in 224 files, listed in the last table by kind): names of internal audit folders in paths and comments, references to
+(816 lines in 229 files, listed in the last table by kind): names of internal audit folders in paths and comments, references to
 review records and to the review tooling, wording-pass, manuscript-round and review remarks, the journal's name, another project's
 name, local tool paths and logs, host and machine names, a temporary path, two sentences of a report and a comment on how an
 analysis was commissioned, internal decision labels and references to working documents of the organoid reanalysis, and Japanese
@@ -37,7 +37,7 @@ How the replacement was written in each language:
 
 Checks after editing: every Python file parses (`ast.parse`), every R file parses (`parse()` in R 4.3.2 on the Linux analysis server), every shell file passes `bash -n`, and every notebook is valid JSON.
 
-Files edited: 265; replacements: 564; `import os` added: 16.
+Files edited: 280; replacements: 613; `import os` added: 16.
 
 | file | line (source numbering) | replaced prefix | variable | note |
 |---|---|---|---|---|
@@ -121,6 +121,7 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `02_human_single_cell/full_reaudit_F_allen_htr2c/extract_genes.py` | 62 | `${SERVER_MNT}/` | `SERVER_MNT` | Python string |
 | `02_human_single_cell/full_reaudit_F_allen_htr2c/extract_genes.py` | 67 | `${SERVER_MNT}/` | `SERVER_MNT` | Python string |
 | `02_human_single_cell/full_reaudit_F_allen_htr2c/aggregate_htr2c.py` | 29 | `${SERVER_MNT}/` | `SERVER_MNT` | Python string |
+| `02_human_single_cell/full_reaudit_F_allen_htr2c/analysis_plot_htr2c_subclass.py` | 79 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `03_development_organoids/organoid_longread/cellranger.sh` | 8 | `${SERVER_MNT}/` | `SERVER_MNT` |  |
 | `03_development_organoids/organoid_longread/030_long-read_organoid.Rmd` | 12 | `${ISOFORM_BRAIN_TRX_ROOT}` | `ISOFORM_BRAIN_TRX_ROOT` | notebook or text: written as ${VAR} |
 | `03_development_organoids/organoid_longread/030_long-read_organoid.Rmd` | 241 | `${ORGANOID_LR_ROOT}` | `ORGANOID_LR_ROOT` | notebook or text: written as ${VAR} |
@@ -216,6 +217,11 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `08_figures_tables/panels/_A6_gandal_crossdisorder.py` | 43 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_A6_gandal_crossdisorder.py` | 51 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_A6_gandal_crossdisorder.py` | 66 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.py` | 23 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.py` | 48 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.py` | 152 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.6fab3902.py` | 50 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.6fab3902.py` | 53 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.6fab3902.py` | 55 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -232,6 +238,7 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.cfc81946.py` | 67 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.cfc81946.py` | 70 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.cfc81946.py` | 72 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F1B_umap_htr2c.py` | 8 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.a3deee0a.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.b3f6248a.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1C_celltype_rate.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -272,21 +279,33 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `08_figures_tables/panels/_S15_scdrs_three_gwas.0f534e2c.py` | 33 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S15_scdrs_three_gwas.8d0f9009.py` | 33 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S17_dataset_coverage.9a76eb48.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S17_dataset_coverage.f7a8c99a.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1AB_locus_coverage.py` | 22 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1C_isoform_rates.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1D_isoform_composition.py` | 27 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1E_dp140_zoom.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1F_fctx_umap.8f5cdec1.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1F_fctx_umap.cfc1bbb8.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S2_mouse_umaps.py` | 15 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S3F_per_mouse_pn_counts.py` | 12 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S4DE_saturation.8ed10fee.py` | 34 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S4DE_saturation.a184b72d.py` | 34 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S9C_dmd_exon_profile.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_UMAP_pair.4254c3f7.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_UMAP_pair.6a240c7b.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_UMAP_pair.6eeade04.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_generate_cellchat_integration.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_generate_cellchat_integration.py` | 27 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_generate_cellchat_integration.py` | 7 | `(import)` | `os` | added 'import os' for os.environ |
+| `08_figures_tables/panels/_F1C_celltype_rate.d9ba41c8.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F2C_dp140_by_timepoint.1576dc74.py` | 29 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S17_dataset_coverage.5b3e1352.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1C_isoform_rates.2060a5d3.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1D_isoform_composition.f1be5c92.py` | 27 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1E_dp140_zoom.4f91c1e4.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1F_fctx_umap.5397b9c4.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S9C_dmd_exon_profile.7ea23172.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_UMAP_pair.f1cdf7fc.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/server_scripts/00_probe_inputs.R` | 9 | `${DMD_SCI3_ROOT}` | `DMD_SCI3_ROOT` | comment |
 | `10_doublet_reanalysis/server_scripts/05_pseudobulk_deseq2_12animals.R` | 51 | `${DMD_SCI3_ROOT}` | `DMD_SCI3_ROOT` | R string |
 | `10_doublet_reanalysis/server_scripts/05_pseudobulk_edger_nebula_12animals.R` | 99 | `${DMD_SCI3_ROOT}` | `DMD_SCI3_ROOT` | R string |
@@ -508,6 +527,32 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 614 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 615 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 616 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 622 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 856 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 861 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 924 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 929 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 998 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1182 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1185 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1187 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1188 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1220 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1223 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1225 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1226 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1269 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1380 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1393 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1394 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1395 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1399 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1400 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1437 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1445 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1452 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1464 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1472 | `${DMD_ROOT}` | `DMD_ROOT` | notebook or text: written as ${VAR} |
 | `10_doublet_reanalysis/rerun/scripts/figures/M12b_analysis_lc_target_overlap.py` | 28 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/_A3_tenm_adgrl.py` | 50 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/_A6_gandal_crossdisorder.py` | 42 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -538,20 +583,23 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 351 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 356 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 357 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 555 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 558 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 560 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 562 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 696 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 880 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 920 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 923 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 936 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 967 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 554 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 564 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 570 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 573 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 575 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 577 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 720 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 924 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 969 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 971 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 972 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 995 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1028 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1030 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1032 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fb_common.py` | 15 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_pair_log2fc.py` | 11 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/plot_s13b_cw_down113_donor.py` | 23 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s22_gradient_panels.py` | 32 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_subcluster_umap.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig3b_cw_volcano.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -560,6 +608,7 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig5b_membership_136.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig5c_string_136.py` | 31 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig7a_regulon_cellwise.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig7a_regulon_cellwise.py` | 36 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig7b_targets_136.py` | 30 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s10b_celltype_landscape.py` | 32 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s10c_cw_vsWT_volcanos.py` | 22 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -568,6 +617,7 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s10f_cw_loo.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s11d_mixed_model.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s13a_overlap_136.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s13a_overlap_136.py` | 62 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_s19a_pb_volcano.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/run_panels.py` | 13 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/source_data/_drsd.py` | 23 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
@@ -585,42 +635,41 @@ Files edited: 265; replacements: 564; `import os` added: 16.
 | `03_development_organoids/organoid_regional_reanalysis/rerun_noD84_step2.R` | 7 | `${ORGANOID_LR_ROOT}` | `ORGANOID_LR_ROOT` | R string |
 | `03_development_organoids/organoid_regional_reanalysis/joint_six_runs/composition.py` | 22 | `${ORGANOID_LR_ROOT}` | `ORGANOID_LR_ROOT` | Python string |
 | `03_development_organoids/organoid_regional_reanalysis/joint_six_runs/summarize.py` | 23 | `${ORGANOID_LR_ROOT}` | `ORGANOID_LR_ROOT` | Python string |
-| `08_figures_tables/panels/_UMAP_pair.4254c3f7.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_UMAP_pair.f1cdf7fc.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_UMAP_pair.110959a3.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_UMAP_pair.6e03ba25.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.4132c764.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_UMAP_pair.6a240c7b.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F1CDEF_deep_layer_panels.28cf56e9.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F2C_dp140_by_timepoint.25d6a3f9.py` | 34 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F2C_dp140_by_timepoint.25d6a3f9.py` | 38 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_F2A_organoid_umap.0ba65cb0.py` | 31 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_F2B_marker_dotplot.6683a042.py` | 22 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_UMAP_pair.a28d5416.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F2A_organoid_umap.66a201c9.py` | 31 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F2B_marker_dotplot.da9593db.py` | 22 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F2D_newbornn_vs_others.72e26723.py` | 30 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F2D_newbornn_vs_others.72e26723.py` | 12 | `(import)` | `os` | added 'import os' for os.environ |
-| `08_figures_tables/panels/_S1F_fctx_umap.8f5cdec1.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S1F_fctx_umap.5397b9c4.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_F1C_celltype_rate.d9ba41c8.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S1E_dp140_zoom.4f91c1e4.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.b2dfdfee.py` | 39 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1F_fctx_umap.a2ee86d1.py` | 20 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F1C_celltype_rate.dc441667.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1E_dp140_zoom.8921496c.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13_technology_comparison.4a82caf2.py` | 19 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` | 30 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13_technology_comparison.dc0b1f0d.py` | 19 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S4DE_saturation.bcd7bee0.py` | 34 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S1AB_locus_coverage.f447240a.py` | 22 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S1D_isoform_composition.f1be5c92.py` | 27 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S1C_isoform_rates.2060a5d3.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S17_dataset_coverage.5b3e1352.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S17_dataset_coverage.f7a8c99a.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_F1B_umap_htr2c.py` | 8 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1D_isoform_composition.ae249d22.py` | 27 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S1C_isoform_rates.bb436f04.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S17_dataset_coverage.d4fe6489.py` | 21 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_F1B_umap_htr2c.cef35fc1.py` | 8 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` | 28 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` | 29 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` | 10 | `(import)` | `os` | added 'import os' for os.environ |
+| `08_figures_tables/panels/_S13S14S15_supp_panels.d684521f.py` | 30 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.6bb6f3c8.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` | 29 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.py` | 23 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.py` | 48 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.py` | 152 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_S9C_dmd_exon_profile.7ea23172.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` | 23 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` | 48 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` | 152 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_S9C_dmd_exon_profile.aa00c1ad.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 
 Paths written relative to the home directory (`~/Dropbox/Research/DMD-research/...`) were kept as they are; replace that prefix
 with the value of `DMD_ROOT` before running.
@@ -637,7 +686,7 @@ One file name is written differently from the project: the summary document of t
 `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` and `build_source_data_a.py` read (not included) appears as
 organoid_reanalysis_summary.md.
 
-Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritten header blocks and 134 removed lines in 227 files (one row per line, or per block, and kind).
+Wording edits, rewritten headers and removed lines: 816 edited lines, 6 rewritten header blocks and 134 removed lines in 232 files (one row per line, or per block, and kind).
 
 | file | line (source numbering) | kind |
 |---|---|---|
@@ -726,14 +775,15 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `08_figures_tables/composites/FigureS7.yaml` | 9 | local tool path |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.6fab3902.py` | 5 | review tooling |
 | `08_figures_tables/panels/_C1_enrichment_sensitivity.cfc81946.py` | 5 | review tooling |
+| `08_figures_tables/panels/_F1CDEF_deep_layer_panels.28cf56e9.py` | 20 | review remark |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.4132c764.py` | 20 | review remark |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.6bb6f3c8.py` | 20 | review remark |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.a3deee0a.py` | 20 | review remark |
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.b3f6248a.py` | 20 | review remark |
 | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` | 13 | review remark |
 | `08_figures_tables/panels/_F1_panels_DE.py` | 13 | review remark |
-| `08_figures_tables/panels/_F2A_organoid_umap.0ba65cb0.py` | 5 | internal document reference |
-| `08_figures_tables/panels/_F2A_organoid_umap.0ba65cb0.py` | 73 | review remark |
+| `08_figures_tables/panels/_F2A_organoid_umap.66a201c9.py` | 5 | internal document reference |
+| `08_figures_tables/panels/_F2A_organoid_umap.66a201c9.py` | 73 | review remark |
 | `08_figures_tables/panels/_F2A_organoid_umap.py` | 71 | review remark |
 | `08_figures_tables/panels/_F2C_dp140_by_timepoint.1576dc74.py` | 56 | review remark |
 | `08_figures_tables/panels/_F2C_dp140_by_timepoint.25d6a3f9.py` | 7 | internal document reference |
@@ -758,17 +808,22 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `08_figures_tables/panels/_S13S14S15_supp_panels.82220b71.py` | 40 | audit folder name |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` | 24 | review remark |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` | 40 | audit folder name |
+| `08_figures_tables/panels/_S13S14S15_supp_panels.d684521f.py` | 24 | review remark |
+| `08_figures_tables/panels/_S13S14S15_supp_panels.d684521f.py` | 40 | audit folder name |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` | 39 | audit folder name |
 | `08_figures_tables/panels/_S1F_fctx_umap.5397b9c4.py` | 4 | review remark |
 | `08_figures_tables/panels/_S1F_fctx_umap.8f5cdec1.py` | 4 | review remark |
+| `08_figures_tables/panels/_S1F_fctx_umap.a2ee86d1.py` | 4 | review remark |
 | `08_figures_tables/panels/_S1F_fctx_umap.cfc1bbb8.py` | 4 | review remark |
 | `08_figures_tables/panels/_S4DE_saturation.8ed10fee.py` | 4 | review remark |
 | `08_figures_tables/panels/_S4DE_saturation.a184b72d.py` | 4 | review remark |
 | `08_figures_tables/panels/_S4DE_saturation.bcd7bee0.py` | 4 | review remark |
 | `08_figures_tables/panels/_S9C_dmd_exon_profile.7ea23172.py` | 58 | manuscript-round remark |
+| `08_figures_tables/panels/_S9C_dmd_exon_profile.aa00c1ad.py` | 58 | manuscript-round remark |
+| `08_figures_tables/panels/_UMAP_pair.110959a3.py` | 41 | comment translated |
 | `08_figures_tables/panels/_UMAP_pair.6a240c7b.py` | 38 | comment translated |
+| `08_figures_tables/panels/_UMAP_pair.6e03ba25.py` | 41 | comment translated |
 | `08_figures_tables/panels/_UMAP_pair.6eeade04.py` | 38 | comment translated |
-| `08_figures_tables/panels/_UMAP_pair.a28d5416.py` | 41 | comment translated |
 | `08_figures_tables/panels/_UMAP_pair.f1cdf7fc.py` | 38 | comment translated |
 | `08_figures_tables/supplementary_data_builders/apply_edits.py` | 2 | journal name |
 | `08_figures_tables/supplementary_data_builders/build_source_data_a.py` | 2 | journal name |
@@ -791,20 +846,20 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `08_figures_tables/supplementary_data_builders/build_source_data_b.py` | 987 | audit folder name |
 | `08_figures_tables/supplementary_data_builders/build_source_data_b.py` | 1210 | comment wording |
 | `08_figures_tables/supplementary_data_builders/build_source_data_c.py` | 2 | journal name |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 615 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1214 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1220 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1276 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1285 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2645 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2646 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2647 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2648 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2649 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2650 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2651 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2652 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 2739 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 925 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1539 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1545 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1601 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1610 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3053 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3054 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3055 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3056 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3057 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3058 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3059 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3060 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3147 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 2 | journal name |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 7 | internal document reference |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 48 | comment wording |
@@ -1104,50 +1159,51 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/DRTEXT_DECISIONS.tsv` | 330 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/DRTEXT_DECISIONS.tsv` | 331 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 5 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 28 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 47 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 52 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 61 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 63 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 63 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 29 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 48 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 53 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 62 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 64 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 64 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 65 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 66 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 70 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 149 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 150 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 151 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 152 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 153 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 67 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/README.md` | 71 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 154 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 215 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 372 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 373 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 375 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 379 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 155 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 156 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 157 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 158 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 159 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 220 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 377 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 378 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 380 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 419 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 420 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 453 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 485 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 525 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 526 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 527 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 764 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 766 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 783 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 784 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 785 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 786 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 787 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 384 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 385 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 424 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 425 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 458 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 490 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 530 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 531 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 532 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 769 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 771 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 788 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 789 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 790 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 791 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 793 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 794 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 795 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 796 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 790 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 791 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 792 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 793 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 794 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 795 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 796 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 798 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 799 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 800 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 801 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/SUPP_EDITS.tsv` | 805 | internal decision wording |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/drsupp.py` | 174 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/drsupp.py` | 312 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/new_part_edits.py` | 3 | review record reference |
@@ -1211,9 +1267,10 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_c.py` | 319 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 57 | internal decision wording |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 73 | internal document reference |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 83 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 131 | audit folder name |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 152 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 94 | internal document reference |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 112 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 161 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_11_13.py` | 182 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 10 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 17 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 17 | wording-pass note |
@@ -1221,37 +1278,19 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 19 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 20 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 21 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 142 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 175 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 196 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 256 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 276 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 287 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 143 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 176 | manuscript-round remark |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 197 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 257 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 277 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_12.py` | 288 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 12 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 12 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 14 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 15 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 72 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 225 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 281 | manuscript-round remark |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 527 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 528 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 529 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 530 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 531 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 532 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 533 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 534 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 535 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 536 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 537 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 538 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 539 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 540 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 541 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 542 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 543 | removed: analysis outside the article |
-| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 544 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 85 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 243 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 299 | manuscript-round remark |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 545 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 546 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 547 | removed: analysis outside the article |
@@ -1315,8 +1354,26 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 605 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 606 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 607 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 608 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 609 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 610 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 611 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 612 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 613 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 614 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 615 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 616 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 617 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 618 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 619 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 620 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 621 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 622 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 623 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 624 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 625 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 639 | removed: analysis outside the article |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_3.py` | 640 | removed: analysis outside the article |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_56.py` | 64 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_56.py` | 89 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_f.py` | 27 | audit folder name |
@@ -1355,6 +1412,8 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 292 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 332 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 380 | journal name |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1435 | journal name |
+| `10_doublet_reanalysis/rerun/scripts/figures/FIG_EDITS.tsv` | 1462 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/M12b_analysis_lc_target_overlap.py` | 4 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/figures/M12b_analysis_lc_target_overlap.py` | 34 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/figures/_C1_enrichment_sensitivity.py` | 5 | review tooling |
@@ -1366,17 +1425,17 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/figures/_F6_v4_fig7d_hivep2.py` | 157 | comment wording |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F7_subcluster_PB.py` | 25 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/figures/_S13S14S15_supp_panels.py` | 30 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/figures/_S13S14S15_supp_panels.py` | 47 | audit folder name |
+| `10_doublet_reanalysis/rerun/scripts/figures/_S13S14S15_supp_panels.py` | 48 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 158 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 181 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 261 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 262 | audit folder name |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 339 | journal name |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 475 | journal name |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 539 | journal name |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 601 | journal name |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 715 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 750 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 482 | journal name |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 551 | journal name |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 618 | journal name |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 739 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 778 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s22_gradient_panels.py` | 4 | internal review file |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s22_gradient_panels.py` | 17 | journal name |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s22_gradient_panels.py` | 42 | journal name |
@@ -1392,23 +1451,23 @@ Wording edits, rewritten headers and removed lines: 806 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/source_data/README.md` | 25 | review record reference |
 | `10_doublet_reanalysis/rerun/scripts/source_data/README.md` | 25 | wording-pass note |
 | `10_doublet_reanalysis/rerun/scripts/source_data/_drsd.py` | 1 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 399 | review record reference |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 723 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 733 | wording-pass note |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 664 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1283 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1289 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1346 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1355 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2751 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2752 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2753 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2754 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2755 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2756 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2757 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2758 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 2851 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 404 | review record reference |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 736 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_parts_dr.py` | 746 | wording-pass note |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 974 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1608 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1614 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1671 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1680 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3159 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3160 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3161 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3162 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3163 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3164 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3165 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3166 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3259 | review remark |
 | `10_doublet_reanalysis/rerun/tests/smoke_empty_set.py` | 2 | review tooling |
 | `10_doublet_reanalysis/rerun/tests/smoke_g2_settings.py` | 2 | review tooling |
 | `10_doublet_reanalysis/rerun/tests/smoke_new_naming.py` | 52 | review tooling |

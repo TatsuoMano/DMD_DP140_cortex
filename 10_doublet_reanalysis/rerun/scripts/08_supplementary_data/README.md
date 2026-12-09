@@ -19,6 +19,7 @@ originals are not edited. Report: review record stage3_supp_data.
 | `scan_residue.py` | Scan of the text cells of built workbooks for counts of the 2026-09 data (since the audit also "(23)", "the 31", "19 higher" and the like). |
 | `DRTEXT_DECISIONS.tsv` | The reviewed sites of `drtext()`: one row per place, rule and masked context, with the decision (rewrite or keep) and the reason. |
 | `new_part_edits.py` | The changes to the new parts (no recipe), appended to `SUPP_EDITS.tsv` by `make_supp_copies.py`. |
+| `sd4_dr_r22.py` | R22 (2026-12-09): the changes of the final pre-submission check applied to the built workbooks of keys 1, 2, 3, 7, 9 to 16 (texts, the stale Supplementary Fig. 7 d row of key 10, run labels and two sheets of key 15 with the second animal-level run and the sweep of Supplementary Table 2, citation column of key 11, note order of key 13); called by the driver after `sd4_h` (recipe in `recipes_build.py`); every change logged in the manifest (`r22_patches`). |
 
 Run (main): `DR_VARIANT=main python3.13 build_supp_data_v4.py` (after `python3 make_supp_copies.py`). Since stage-3 F (2026-10-22)
 key 9 is built by `sd4_dr_9.py` and a failure stops the build (no deferred keys).
@@ -69,3 +70,12 @@ eight-animal runs are no longer written. Key 3 (final Supplementary Data 4) rena
 ("annotation clustering", "labeled by transfer and retained") and drops the two zero "awaiting a decision" columns. Workbook text
 uses the terms of the final procedure; the changes are in `new_part_edits.py` and
 in the recipes (`recipes_e.py`, `recipes_g.py`, `supp_recipes.py`).
+
+## Final pre-submission check (R22, 2026-12-09)
+
+Tables: the reconciled tables of the final pre-submission check of 2026-12-09; diff of the rebuilt files against the package:
+the cell-by-cell diff kept with the project records. Builder changes: `sd4_dr_3.py` (barcoded nuclei per animal from
+the L13 cell metadata; the agreement of the re-clustering as a README note), `sd4_dr_4.py` (all-zero awaiting column dropped), `sd4_dr_12.py`
+(per-seed Fos, Hdac2 and Klf7), `sd4_dr_r22.py` (the rest). The presentation of the final files (article figure names and lower-case panel
+letters, en dashes in two-person test names and two-entity compounds, American spelling, presynaptic and postsynaptic) is applied by
+`Manuscript/Reviews/nc_rebuild_2026-09-28/v4/finalize_supp_files_v4.py` (`present()`).

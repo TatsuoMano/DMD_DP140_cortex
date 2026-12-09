@@ -27,7 +27,7 @@ d["spec"] = d.delta52.abs() - d.delta23.abs()
 PATH = ["CADM", "GABA-B", "Glutamate", "CNTN", "ADGRL", "EPHA", "NCAM", "GABA-A"]
 COL = dict(zip(PATH, ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#999999", "#F0E442", "#56B4E9"]))   # Okabe-Ito (colour-vision safe), 2026-09-25
 MK = dict(zip(PATH, ["o", "s", "^", "v", "D", "P", "X", "h"]))   # shape as well as colour (r4 PD-r4-399)
-figprov.apply_arial()
+figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 if _A.panel == "scatter":
     # square scatter at the left of the panel, key in the right part; the top-15 bars are left to panel B (pairs)
     fig = plt.figure(figsize=tuple(_A.figsize) if _A.figsize else cell(2, 1))

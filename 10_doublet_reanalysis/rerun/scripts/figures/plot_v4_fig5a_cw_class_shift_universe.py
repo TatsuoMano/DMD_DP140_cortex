@@ -74,31 +74,34 @@ def bars(ax, col, pcol, off, panel, fs_tick):
         sub = m[m.contrast == c].set_index("set").loc[sets]
         ax.bar(x + (i - 1) * w, sub[col], w, color=face[i], edgecolor=edge[i], hatch=hat[i], lw=0.4, label=clab[i])
         for xi, (k, v, p) in enumerate(zip(sets, sub[col], sub[pcol])):
-            t = pfmt(p) if p < 0.05 else "n.s."
+            # R22 (R-L2-12, 2026-12-09): no draw of 20,000 reached the observed shift, so the empirical p sits at its
+            # floor 1/20,001; printed as the bound "p<5×10⁻⁵" rather than the point value "p=5.0×10⁻⁵"
+            t = (r"p<$5\times10^{-5}$" if (pcol == "matched_p_one_sided" and p <= 1.0 / 20001 * (1 + 1e-6))
+                 else (pfmt(p) if p < 0.05 else "n.s."))
             ax.text(xi + (i - 1) * w, max(v, 0) + off, t, ha="center", fontsize=6, rotation=90, va="bottom")
             drawn.append((panel, c, k, v, p, t))
     ax.axhline(0, color="black", lw=0.6); ax.set_xticks(x); ax.set_xticklabels(lab, fontsize=fs_tick)
-    ax.tick_params(labelsize=7); ax.tick_params(axis="x", labelsize=fs_tick)
+    ax.tick_params(labelsize=6.5); ax.tick_params(axis="x", labelsize=fs_tick)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
 
 fig = plt.figure(figsize=FS)
 ax = fig.add_axes(RECT_L)
-bars(ax, "unmatched_shift", "ranksum_p_two_sided", 0.015, "left", 8)
+bars(ax, "unmatched_shift", "ranksum_p_two_sided", 0.015, "left", 7)   # R22 (R-L2-63): 8 pt -> 7 pt; the composite scales this page by 1.035, so 7 pt prints at 7.2 pt
 ax.set_xlim(-0.579, 3.579); ax.set_ylim(-0.1, 1.85)
 ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8])
 ax.spines["left"].set_bounds(-0.1, 0.8)   # the axis line ends with the ticks; the space above holds the p labels and the key
-ax.set_ylabel("mean cell-wise z, class minus rest\n(all expressed genes)", fontsize=8)
+ax.set_ylabel("mean cell-wise z, class minus rest\n(all expressed genes)", fontsize=7)
 ax.legend(fontsize=6, frameon=False, loc="upper left", borderaxespad=0.2)
 ax.set_title("Cell-wise rankings, against all expressed genes\n"
-             "(positive = lower in the genotype lacking more isoforms)", fontsize=7.5, loc="left")
+             "(positive = lower in the genotype lacking more isoforms)", fontsize=7, loc="left")
 
 ax = fig.add_axes(RECT_R)
 bars(ax, "matched_shift", "matched_p_one_sided", 0.01, "right", 7)
 ax.set_xlim(-0.45, 3.45); ax.set_ylim(-0.1, 0.6)
-ax.set_ylabel("shift of mean cell-wise z\nvs detection-matched genes", fontsize=8)
-ax.set_title("Detection-matched shift", fontsize=7.5, loc="left")
+ax.set_ylabel("shift of mean cell-wise z\nvs detection-matched genes", fontsize=7)
+ax.set_title("Detection-matched shift", fontsize=7, loc="left")
 
 figprov.save_figure(fig, OUT, inputs=[SUMMARY, ALL], script=__file__, savefig_kwargs={"bbox_inches": None},
                     note=(f"Figure 5a (R17, {DR.VARIANT} mirror): left, class mean minus rest of the cell-wise Wilcoxon z against all "
@@ -106,7 +109,7 @@ figprov.save_figure(fig, OUT, inputs=[SUMMARY, ALL], script=__file__, savefig_kw
                           "one-sided empirical p (20 detection bins, 20,000 draws); SFARI 1+2 / SynGO / SynGO post-only / "
                           f"GenCC NDD, three contrasts, LD G2 main setting; page {FS}, axes {RECT_L} / {RECT_R}"),
                     extra={"setting": "main", "classes_drawn": sets, "primary": "rank-sum, all expressed genes",
-                           "p_label": "_pfmt.pfmt (2 significant digits; m x 10^e below 0.001); n.s. if p >= 0.05"})
+                           "p_label": "_pfmt.pfmt (2 significant digits; m x 10^e below 0.001); n.s. if p >= 0.05; matched p at the floor 1/20,001 printed as p<5x10^-5 (R22)"})
 plt.close(fig)
 for panel, c, k, v, p, t in drawn:
     print(f"{panel:<6}{c:<34}{k:<17}value {v:+.3f}  p {p:.4g}  label {t}")

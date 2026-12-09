@@ -1,0 +1,458 @@
+"""R22 (2026-12-09): changes to the built Supplementary Data after the final pre-submission check of the package
+the reconciled tables of the final pre-submission check of 2026-12-09; the author
+approved every recommended fix on 2026-12-09).
+
+Run by the driver (build_supp_data_v4.py, through recipes_build.py) after all parts and annotations and before the re-open
+check. The workbooks are in build keys (key 10 = final Supplementary Data 1, and so on); finalize_supp_files_v4.py relabels
+them. Texts written here name figures and files in their final form and are converted to the build form by bk(), so that the
+finalize step gives the final labels back.
+
+Each text change names the build key, the sheet, the phrase that must be in the cell (the number of cells that hold it is
+asserted) and its replacement. Each structural change (row removed, column header renamed, values mapped, sheet added, README
+rows inserted or moved) updates the manifest entry of the file. Every change is logged to MAN['r22_patches'] and printed.
+"""
+import os, re, json
+import numpy as np
+import pandas as pd
+import openpyxl
+from openpyxl.styles import Font, Alignment
+from openpyxl.utils import get_column_letter
+from sd4_common import *   # noqa: F401,F403  (DR, OUTDIR, MAN, NR, A)
+
+LOG = []
+_CAND = f"{NR}/candidate"
+_DATAMAP = {int(k): int(v) for k, v in json.load(open(f"{_CAND}/supp_data_numbering_v4.json"))["map"].items()}
+_FIGMAP = {int(k): int(v) for k, v in json.load(open(f"{_CAND}/supp_fig_numbering_v4.json"))["map"].items()}
+_LET = json.load(open(f"{NR}/v4/relabel_map_v4_applied.json"))["map"]
+_IDATA = {v: k for k, v in _DATAMAP.items()}
+_IFIG = {v: k for k, v in _FIGMAP.items()}
+
+
+def bk(t):
+    """Final-form references in a new text -> the build form that finalize_supp_files_v4.py maps back."""
+    def sfig(m):
+        n_b = _IFIG[int(m.group(1))]
+        l = (m.group(2) or "").upper()
+        if l:
+            inv = {b: a for a, b in _LET.get(f"S{n_b}", {}).items()}
+            l = inv.get(l, l)
+        return f"Supplementary Fig. {n_b}{l}"
+    def mfig(m):
+        n = int(m.group(1)); l = (m.group(2) or "").upper()
+        if l:
+            inv = {b: a for a, b in _LET.get(str(n), {}).items()}
+            l = inv.get(l, l)
+        return f"Fig. {n}{l}"
+    t = re.sub(r"Supplementary Fig\. (\d+)([a-h])?(?![A-Za-z0-9])", sfig, t)
+    t = re.sub(r"(?<!Supplementary )(?<![A-Za-z])Fig\. (\d+)([a-h])?(?![A-Za-z0-9])", mfig, t)
+    t = re.sub(r"Supplementary Data (\d+)", lambda m: f"Supplementary Data {_IDATA[int(m.group(1))]}", t)
+    return t
+
+
+def _path(key):
+    return f"{OUTDIR}/Supplementary_Data_{key}.xlsx"
+
+
+def _entry(key):
+    return next(e for e in MAN["files"] if int(e["key"]) == int(key))
+
+
+def _log(key, sheet, what, old, new, reason):
+    LOG.append(dict(key=key, sheet=sheet, change=what, old=old, new=new, reason=reason))
+
+
+def text(wb, key, sheet, old, new, reason, count=1):
+    """Replace a phrase in the text cells of a sheet; the phrase must be in exactly `count` cells."""
+    ws = wb[sheet]
+    hits = [c for row in ws.iter_rows() for c in row if isinstance(c.value, str) and old in c.value]
+    assert len(hits) == count, (key, sheet, old[:80], len(hits))
+    for c in hits:
+        o = c.value; c.value = o.replace(old, new)
+        _log(key, sheet, f"text {c.coordinate}", o, c.value, reason)
+
+
+def _readme_rows(ws):
+    return [(r, ws.cell(r, 1).value, ws.cell(r, 2).value, ws.cell(r, 3).value) for r in range(2, ws.max_row + 1)]
+
+
+def readme_insert(wb, key, section, rows, reason, after=None):
+    """Insert README rows (section, item, text) after the last row of `after` (default: of `section`)."""
+    ws = wb["README"]
+    rr = _readme_rows(ws)
+    idx = max(r for r, a, _, _ in rr if a == (after or section))
+    ws.insert_rows(idx + 1, len(rows))
+    wrap = Alignment(wrap_text=True, vertical="top")
+    for i, (a, b, c) in enumerate(rows):
+        for j, v in enumerate((a, b, c), start=1):
+            cell = ws.cell(idx + 1 + i, j, v)
+            cell.alignment = wrap
+        _log(key, "README", f"row inserted at {idx + 1 + i}", "", f"{a} | {b} | {c}", reason)
+
+
+def add_sheet(wb, key, name, df, widths, numfmt, reason):
+    ws = wb.create_sheet(name)
+    bold = Font(bold=True); top = Alignment(wrap_text=True, vertical="top")
+    for j, c in enumerate(df.columns, start=1):
+        cell = ws.cell(1, j, c); cell.font = bold; cell.alignment = top
+        ws.column_dimensions[get_column_letter(j)].width = widths.get(c, max(12, min(45, len(c) * 0.6 + 6)))
+    for i, row in enumerate(df.itertuples(index=False, name=None), start=2):
+        for j, v in enumerate(row, start=1):
+            col = df.columns[j - 1]
+            if v is None or (isinstance(v, float) and np.isnan(v)):
+                continue
+            cell = ws.cell(i, j, v.item() if hasattr(v, "item") else v)
+            if isinstance(v, str):
+                cell.alignment = top
+            else:
+                cell.number_format = numfmt.get(col, "General")
+    ws.freeze_panes = "A2"
+    _log(key, name, "sheet added", "", f"{len(df)} rows x {df.shape[1]} columns", reason)
+
+
+def save(wb, key):
+    wb.save(_path(key))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 10 (final Supplementary Data 1)
+# ----------------------------------------------------------------------------------------------------------------------
+def k10():
+    key = 10; wb = openpyxl.load_workbook(_path(key)); ws = wb["Panel inputs"]
+    hdr = [c.value for c in ws[1]]
+    rows = [r for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value == "Figure S7" and ws.cell(r, 2).value == "D"]
+    assert len(rows) == 1 and ws.cell(rows[0], 3).value == "sfig15_sub_A.pdf", rows
+    old = " | ".join(str(ws.cell(rows[0], j).value) for j in range(1, len(hdr) + 1))
+    ws.delete_rows(rows[0], 1)
+    _log(key, "Panel inputs", f"row {rows[0]} removed", old, "", "R-L4-03, R-L3-20, R-L2-24: Supplementary Fig. 7 has panels a to c; the D row was a stale panel")
+    pc = hdr.index("Panel") + 1
+    for r in range(2, ws.max_row + 1):
+        v = ws.cell(r, pc).value
+        if isinstance(v, str) and re.fullmatch(r"[A-H]", v):
+            ws.cell(r, pc).value = v.lower()
+    _log(key, "Panel inputs", "column Panel in lower case", "A, B, ...", "a, b, ...", "R-L4-14: lower-case panel letters as in the article")
+    text(wb, key, "README", "One row per panel of Figures 1, S1, S2, S3, S5, and S7 (27 rows)",
+         "One row per panel of Fig. 1 and Supplementary Figs. 1, 2, 3, 5, and 7 (26 rows)", "R-L4-03, R-L3-20: 26 panels after the stale row was removed; article form of the figure names")
+    save(wb, key)
+    e = _entry(key)
+    for s in e["sheets"]:
+        if s["name"] == "Panel inputs":
+            s["n_rows"] = int(s["n_rows"]) - 1
+    assert next(s for s in e["sheets"] if s["name"] == "Panel inputs")["n_rows"] == 26
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 1 (final Supplementary Data 2) and key 2 (final Supplementary Data 3)
+# ----------------------------------------------------------------------------------------------------------------------
+def k1():
+    key = 1; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "Two-group comparisons of DP140 detection cited in the text and legends:", "Two-group comparisons of Dp140 detection that support the text and legends:",
+         "R-L4-04: the first row (HTR2C+ L5/6 against every other nucleus) is not quoted in the text")
+    text(wb, key, "README", "Cochran–Mantel–Haenszel tests without continuity correction over the 2×2 tables of the 11 cell types",
+         bk("Cochran–Mantel–Haenszel tests without continuity correction, on the published PacBio calls of FCtx1 (Source Data of Supplementary Fig. 5b), over the 2×2 tables of the 11 cell types"),
+         "R-L7-14, R-L1-13: the call set and the location of each contingency test are named")
+    text(wb, key, "README", "Sub-clusters 0 and 2 against the remaining sub-clusters: Mantel–Haenszel odds ratio over the two donors on the Nanopore calls (chi-square test with continuity correction;",
+         bk("Sub-clusters 0 and 2 against the remaining sub-clusters: Mantel–Haenszel odds ratio over the two donors on the Nanopore junction-rule calls (Source Data of Supplementary Fig. 7b; chi-square test with continuity correction;"),
+         "R-L7-14: call set and location of the test")
+    text(wb, key, "README", "Pearson's chi-square test on the 5×2 table of nucleus counts with the two donors pooled, without continuity correction.",
+         bk("Pearson's chi-square test on the 5×2 table of nucleus counts with the two donors pooled, without continuity correction (Source Data of Fig. 1f). The Cochran–Mantel–Haenszel p values of Supplementary Data 1 (strict calls, sheet HTR2C p by annotation) are continuity-corrected."),
+         "R-L7-14, R-L1-13, R-L4-15: these tests are not tabulated in this file; the note says where they are and which Cochran–Mantel–Haenszel values are corrected")
+    save(wb, key)
+
+
+def k2():
+    key = 2; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "each have one more cell here (a cell with 5,000 detected genes) than in the analysis.",
+         "each have one more cell here (a cell with 5,000 detected genes) than under the analysis filter.", "R-L7-13: 28126_D84 is not in the analysis")
+    save(wb, key)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 3 (final Supplementary Data 4), key 14 (final Supplementary Data 7)
+# ----------------------------------------------------------------------------------------------------------------------
+def k3():
+    key = 3; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "Section A of the class-level tests otherwise unchanged (seed 5).", "The class-level tests were otherwise run as in the main analysis (random seed 5).",
+         "R-L7-09: internal script section replaced by what it stands for")
+    save(wb, key)
+
+
+def k14():
+    key = 14; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "mdx52, Dmd mutant lacking Dp427 and Dp140 (exon 52 deletion)", "mdx52, Dmd mutant lacking Dp427, Dp260, and Dp140 (exon 52 deletion)",
+         "R-L2-20: mdx52 also lacks Dp260")
+    save(wb, key)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 15 (final Supplementary Data 9): run labels, dates, and the animal-level GSEA and sweep (Supplementary Table 2)
+# ----------------------------------------------------------------------------------------------------------------------
+MODES = [("strict_keepU", "Primary (MGI one-to-one orthologs; genes without an ortholog kept as non-members)"), ("strict", "One-to-one with removal"),
+         ("class_keepU", "Homology classes"), ("class", "Homology classes with removal"), ("uppercase", "Uppercase symbol")]
+SETS5 = ["SynGO_post_only", "SynGO", "SFARI", "GENCC", "G2P_DD"]
+
+
+def k15():
+    key = 15; wb = openpyxl.load_workbook(_path(key)); ws = wb["Animal-level ranking"]
+    lab = {"R1_exact_port_seed5": "Run 1", "R2_vectorized_sampler_PB_input": "Run 2"}
+    assert ws.cell(1, 1).value == "Run"
+    n = 0
+    for r in range(2, ws.max_row + 1):
+        v = ws.cell(r, 1).value
+        assert v in lab, v
+        ws.cell(r, 1).value = lab[v]; n += 1
+    _log(key, "Animal-level ranking", f"column Run, {n} cells", "R1_exact_port_seed5, R2_vectorized_sampler_PB_input", "Run 1, Run 2", "R-L4-19: reader-facing run labels")
+    text(wb, key, "README", "R1: exact port of the animal-level class-test script (seed 5); R2: the vectorized sampler used for the cell-wise tests",
+         "Run 1: the animal-level class-test script (random seed 5); Run 2: the sampler of the cell-wise class tests applied to the animal-level ranking", "R-L4-19, R-L7-09: reader-facing run labels")
+    text(wb, key, "README", "R2 rows: the five p of the R2 rows of the contrast. R1 rows: the four R1 p of the contrast and the R2 G2P_DD p of the same contrast, because R1 has no G2P_DD row",
+         "Run 2 rows: the five p of the Run 2 rows of the contrast. Run 1 rows: the four Run 1 p of the contrast and the Run 2 G2P_DD p of the same contrast, because Run 1 has no G2P_DD row", "R-L4-19: run labels")
+    text(wb, key, "README", "The SysNDD Definitive class (sensitivity analysis added 2026-11-04) on the", "The SysNDD Definitive class (sensitivity analysis) on the", "R-L4-19, R-L7-19: working-history date dropped; the export date is kept in the note")
+    text(wb, key, "README", "SysNDD Definitive was added on 2026-11-04 as a sensitivity class. SysNDD", "SysNDD Definitive is a sensitivity class. SysNDD", "R-L4-19, R-L7-19: working-history date dropped")
+    text(wb, key, "README", "The primary test is the two-sided Wilcoxon rank-sum of the class", "The primary test is the two-sided Wilcoxon rank-sum test of the class", "R-L7-26: missing word")
+    text(wb, key, "README", "floor 5e-5", "floor 5×10⁻⁵", "R-L7-47: number notation")
+    # the second run of section B (GSEA, 20,000-draw matched test, seed 11) and the five-class sweep (r4_recompute)
+    gs = pd.read_csv(f"{A}/2026-09-24_mgi_strict_orthology/results/class_tests_B_gsea_draws20000.tsv", sep="\t")
+    bm = pd.read_csv(f"{A}/2026-09-27_r4_recompute/results/bh5_main.tsv", sep="\t")
+    sw = pd.read_csv(f"{A}/2026-09-27_r4_recompute/results/bh5_sweep.tsv", sep="\t")
+    al = pd.read_csv(f"{A}/2026-09-24_mgi_strict_orthology/results/class_tests_A_matched_draws20000.tsv", sep="\t")
+    ml = dict(MODES); order = {m: i for i, (m, _) in enumerate(MODES)}
+    sets6 = SETS5 + ["SynGO_pre_only"]
+    g = gs[gs["mode"].isin(ml)].copy()
+    g["o1"] = g["mode"].map(order); g["o2"] = g["set"].map({s: i for i, s in enumerate(sets6)})
+    g = g.sort_values(["o1", "o2"]).reset_index(drop=True)
+    assert len(g) == 30 and g.o2.notna().all()
+    G = pd.DataFrame({"Ortholog definition": g["mode"].map(ml), "Mode": g["mode"], "Class": g["set"], "Universe genes": g.universe.astype(int), "Genes in class": g.n_in.astype(int),
+                      "Rank-sum p (two-sided, unmatched)": g.ranksum_p, "AUC": g.AUC, "GSEA enrichment score": g.GSEA_ES, "GSEA NES": g.NES, "GSEA permutation p": g.GSEA_perm_p,
+                      "Matched shift (Wald z)": g.matched20000_shift, "Matched p (one-sided)": g.matched20000_p})
+    # checks against the run-1 sheet and the sweep table
+    k = bm.set_index(["mode", "set"])
+    for m_, _ in MODES:
+        for s in SETS5:
+            src = str(k.loc[(m_, s), "p_source"])
+            ref = float(gs[(gs["mode"] == m_) & (gs["set"] == s)].matched20000_p.iloc[0]) if src.startswith("B:") else None
+            if ref is not None:
+                assert abs(float(k.loc[(m_, s), "p_one_sided"]) - ref) < 1e-12, (m_, s)
+    S_ = []
+    for m_, lab_ in MODES:
+        for s in SETS5:
+            r0 = k.loc[(m_, s)]
+            row = {"Ortholog definition": lab_, "Mode": m_, "Class": s, "Universe genes": int(gs[(gs["mode"] == m_)].universe.iloc[0]), "Genes in class": int(r0.n_in),
+                   "Matched p (one-sided; main setting)": float(r0.p_one_sided), "Run of the matched p": ("first run (Run 1 of the sheet Animal-level ranking for the primary definition)" if str(r0.p_source).startswith("A:") else "second run (sheet Animal-level GSEA)"),
+                   "BH q of the matched p over the five classes": float(r0.BH_q_5classes)}
+            for b in (5, 10, 20):
+                x = sw[(sw["mode"] == m_) & (sw.bins == b) & (sw["set"] == s)]
+                assert len(x) == 1 and int(x.draws.iloc[0]) == 100000 and int(x.n_in.iloc[0]) == int(r0.n_in), (m_, s, b)
+                row[f"Sweep shift, {b} bins"] = float(x.matched_diff.iloc[0]); row[f"Sweep p (two-sided), {b} bins"] = float(x.p_two_sided.iloc[0])
+                row[f"Sweep q (BH over the five classes), {b} bins"] = float(x.BH_q_5classes.iloc[0])
+            S_.append(row)
+    Sw = pd.DataFrame(S_)
+    # the Run 1 values of the primary definition equal the first-run p of the sweep table (the BH q of the paper's Supplementary Table 2a)
+    hdr = [c.value for c in ws[1]]; ci = {h: i for i, h in enumerate(hdr)}
+    a1 = {}
+    for rr in ws.iter_rows(min_row=2, values_only=True):
+        if rr[ci["Run"]] == "Run 1" and "mdx23_vs_mdx52" in str(rr[ci["Contrast"]]):
+            a1[rr[ci["Class"]]] = float(rr[ci["Matched p (one-sided)"]])
+    for s in SETS5[:4]:
+        assert abs(a1[s] - float(Sw[(Sw.Mode == "strict_keepU") & (Sw.Class == s)]["Matched p (one-sided; main setting)"].iloc[0])) < 1e-12, (s, a1.get(s))
+    gcols = [("Ortholog definition", "Mouse-to-human mapping of the class membership (Supplementary Table 2b)"), ("Mode", "Code of the mapping (strict_keepU is the primary one, as in the sheet Sensitivity)"),
+             ("Class", "Resource class (SynGO_pre_only, presynaptic-only SynGO, was run but is not among the five classes)"), ("Universe genes", "Expressed genes in the universe of the mapping"),
+             ("Genes in class", "Universe genes belonging to the class"), ("Rank-sum p (two-sided, unmatched)", "Two-sided Wilcoxon rank-sum p of the animal-level Wald statistic of the class genes against all other universe genes"),
+             ("AUC", "Area under the curve of the rank-sum comparison"), ("GSEA enrichment score", "Weighted pre-ranked GSEA enrichment score on the animal-level Wald statistic"),
+             ("GSEA NES", "Normalized enrichment score against 5,000 gene-label permutations"), ("GSEA permutation p", "Permutation p of the enrichment score"),
+             ("Matched shift (Wald z)", "Class mean of the Wald statistic minus the mean of expression-matched random gene sets (20 baseMean bins, 20,000 draws, separate random seed)"),
+             ("Matched p (one-sided)", "One-sided empirical p of the matched shift, (count + 1)/(20,000 + 1)")]
+    scols = [("Ortholog definition", "Mouse-to-human mapping of the class membership (Supplementary Table 2b)"), ("Mode", "Code of the mapping"), ("Class", "Resource class"),
+             ("Universe genes", "Expressed genes in the universe of the mapping"), ("Genes in class", "Universe genes belonging to the class"),
+             ("Matched p (one-sided; main setting)", "One-sided empirical p of the expression-matched test in its main setting (20 baseMean bins, 20,000 draws)"),
+             ("Run of the matched p", "Run the matched p comes from: the first run for SFARI, SynGO, postsynaptic-only SynGO and GenCC, the second run for the Gene2Phenotype panel, which the first run did not test"),
+             ("BH q of the matched p over the five classes", "Benjamini–Hochberg q of the matched p across the five classes within the mapping")]
+    for b in (5, 10, 20):
+        scols += [(f"Sweep shift, {b} bins", f"Class mean minus the mean of expression-matched random sets, {b} baseMean bins"),
+                  (f"Sweep p (two-sided), {b} bins", f"Two-sided empirical p of a separate sweep of 100,000 permutations at {b} bins"),
+                  (f"Sweep q (BH over the five classes), {b} bins", f"Benjamini–Hochberg q of the sweep p across the five classes within the mapping and number of bins")]
+    assert list(G.columns) == [c for c, _ in gcols] and list(Sw.columns) == [c for c, _ in scols]
+    nfG = {c: "0.000" for c in ["AUC", "GSEA enrichment score", "GSEA NES", "Matched shift (Wald z)"]}
+    nfG.update({c: "0.00E+00" for c in ["Rank-sum p (two-sided, unmatched)", "GSEA permutation p", "Matched p (one-sided)"]})
+    nfS = {c: ("0.0000" if "shift" in c else "0.00E+00") for c, _ in scols if c.startswith(("Sweep", "Matched p", "BH q"))}
+    add_sheet(wb, key, "Animal-level GSEA", G, {"Ortholog definition": 40, "Mode": 14, "Class": 16}, nfG, "R-L1-03, R-L1-09, R-L2-38: the second run of Supplementary Table 2a (footnote c) and its GSEA")
+    add_sheet(wb, key, "Animal-level sweep", Sw, {"Ortholog definition": 40, "Mode": 14, "Class": 16, "Run of the matched p": 40}, nfS, "R-L1-09, R-L2-38: the values of Supplementary Table 2b")
+    desc = {"Animal-level GSEA": f"Second run of the animal-level class tests on the Dp140-loss step (mdx23 vs mdx52): weighted pre-ranked GSEA (5,000 gene-label permutations) and the expression-matched test with a separate random seed (20 baseMean bins, 20,000 draws), for the five classes and presynaptic-only SynGO under five ortholog definitions ({len(G)} rows). Supplementary Table 2a takes its GSEA columns and the matched shift and p of the Gene2Phenotype panel from this run.",
+            "Animal-level sweep": f"Expression-matched test of the five classes on the animal-level ranking of the Dp140-loss step under five ortholog definitions: the matched p of the main setting with its Benjamini–Hochberg q across the five classes, and a separate sweep of 100,000 permutations at 5, 10, and 20 baseMean bins with two-sided p and Benjamini–Hochberg q ({len(Sw)} rows; the values of Supplementary Table 2)."}
+    readme_insert(wb, key, "Sheet", [("Sheet", n_, bk(desc[n_])) for n_ in ("Animal-level GSEA", "Animal-level sweep")], "R-L1-09, R-L2-38: two sheets added")
+    if any(a == "Rows" for _, a, _, _ in _readme_rows(wb["README"])):
+        readme_insert(wb, key, "Rows", [("Rows", "Animal-level GSEA", str(len(G))), ("Rows", "Animal-level sweep", str(len(Sw)))], "rows of the added sheets")
+    readme_insert(wb, key, "Column", [("Column", f"Animal-level GSEA: {c}", d) for c, d in gcols] + [("Column", f"Animal-level sweep: {c}", d) for c, d in scols], "columns of the added sheets")
+    readme_insert(wb, key, "Note", [("Note", "Animal-level GSEA: 1", "Both runs use the animal-level (pseudo-bulk DESeq2) Wald statistic of the Dp140-loss step. The two runs of the matched test differ only in the random seed; the first run is the source of the Run 1 rows of the sheet Animal-level ranking for the primary definition."),
+                                    ("Note", "Animal-level sweep: 1", "The sweep p are two-sided and computed in a separate run (seeds 20261000 plus the number of bins); the matched p of the main setting are one-sided.")],
+                  "notes of the added sheets")
+    save(wb, key)
+    e = _entry(key)
+    for nm, df, cols in (("Animal-level GSEA", G, gcols), ("Animal-level sweep", Sw, scols)):
+        e["sheets"].append(dict(name=nm, description=desc[nm], n_rows=int(len(df)), columns=[dict(name=c, definition=d) for c, d in cols],
+                                unit="Gene (class tests on the animal-level ranking, 4 vs 4 animals)", tests=["Wilcoxon rank-sum, weighted pre-ranked GSEA, expression-matched permutation test"],
+                                sources=[f"{A}/2026-09-24_mgi_strict_orthology/results/class_tests_B_gsea_draws20000.tsv", f"{A}/2026-09-27_r4_recompute/results/bh5_main.tsv", f"{A}/2026-09-27_r4_recompute/results/bh5_sweep.tsv"],
+                                notes=[]))
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 16 (final Supplementary Data 10), key 7 (final 11), key 9 (final 13)
+# ----------------------------------------------------------------------------------------------------------------------
+def k16():
+    key = 16; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "The overlap and GO computations for the 125, 104 and 21 gene sets reproduce the written tables of the cell-wise analysis exactly; the 40 pseudo-bulk gene sets use the same code.",
+         "The overlap and GO computations for the 125, 104 and 21 gene sets give the values of the tables of the cell-wise gene-set analysis; the 40 pseudo-bulk genes were computed with the same code.",
+         "R-L7-09: internal reference replaced")
+    api = pd.read_csv(f"{A}/2026-09-29_cellwise_primary/results/LB2/api_concordance.tsv", sep="\t").set_index("set")
+    cw, pb = api.loc["CW"], api.loc["PB"]
+    SUPD = str.maketrans("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+    def fp(p):
+        p = float(p)
+        if p == 0:
+            return "below 1×10⁻¹⁶ (reported as 0 by the API)"
+        if p >= 0.001:
+            return f"{p:.2g}"
+        m_, e_ = f"{p:.1e}".split("e")
+        return f"{m_}×10{str(int(e_)).translate(SUPD)}"
+    nn = int(cw.n_query); np_ = int(pb.n_query)
+    note = (f"STRING protein–protein interaction enrichment reported by the STRING v12.0 API (ppi_enrichment, whole-genome background): {nn} cell-wise genes, "
+            f"{int(cw.api_ppi_enrichment_edges)} edges against {int(cw.api_expected_edges)} expected, p {fp(cw.api_ppi_p)}; {np_} pseudo-bulk genes, "
+            f"{int(pb.api_ppi_enrichment_edges)} edges against {int(pb.api_expected_edges)} expected, p {fp(pb.api_ppi_p)}. The local edge tables (sheet STRING edges) and the API networks are identical. "
+            + bk("Values also in the Source Data of Supplementary Figs. 17c and 15c; the expression-matched null of the sheet STRING null is the test reported in the text."))
+    assert "Supplementary Fig" in note
+    readme_insert(wb, key, "Note", [("Note", "STRING null: 1", note)], "R-L1-30, R-L2-32: the STRING PPI enrichment of the 125 genes (expected edges, p) quoted in the Supplementary Fig. 17c legend")
+    save(wb, key)
+
+
+def k7():
+    key = 7; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "1 = deepest type", "1 = highest median UMI count", "R-L7-12: the rank is by median UMI count", count=4)
+    text(wb, key, "README", "passed the scDRS gene filter (compute log)", "passed the scDRS gene filter (from the output of scDRS compute-score)", "R-L7-09: internal reference replaced")
+    save(wb, key)
+
+
+def k8():
+    key = 8; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "4 of the top five pathways", "Four of the top five pathways", "R-L7-36: numerals of a pair in one style")
+    save(wb, key)
+
+
+def k9():
+    key = 9; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "Rows 17 to 24 give the nucleus-level counterpart", "Rows 18 to 24 give the nucleus-level counterpart", "R-L7-11: row 17 is the Bonferroni sample-size row")
+    text(wb, key, "Test family", "Nucleus-level Wilcoxon test: prespecified nominal candidates at BH q<0.05", "Nucleus-level Wilcoxon test: nominal candidates at BH q<0.05",
+         "R-L7-15: the candidates were selected at animal-mean limma p<0.05, not prespecified")
+    text(wb, key, "Test family", "the regulon listed is the one at q<0.05. The nucleus-level p treats nuclei as independent.",
+         "the regulon listed is the one at q<0.05. The Wald p of the mixed model is liberal with eight animals.", "R-L7-16: the sentence contradicted the model of the row")
+    text(wb, key, "Candidates and targets", "Krüppel-like factor 7, an ASD-associated gene (Tian et al., 2022, Int J Mol Sci).", "Krüppel-like factor 7, an ASD-associated gene.",
+         "R-L4-20: reference not cited in the article")
+    save(wb, key)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 12 (final Supplementary Data 14): Parameters
+# ----------------------------------------------------------------------------------------------------------------------
+def k12():
+    key = 12; wb = openpyxl.load_workbook(_path(key))
+    ws = wb["Parameters"]
+    assert ws["A4"].value == "Leave-one-animal-out re-run of the cell-wise test" and ws["C4"].value == "Figure 3E, Figure S10F", ws["C4"].value
+    o = ws["C4"].value; ws["C4"].value = bk("Supplementary Fig. 10e")
+    _log(key, "Parameters", "text C4", o, ws["C4"].value, "R-L4-02: the leave-one-animal-out re-run of the cell-wise test is drawn in Supplementary Fig. 10e only (the module ranges of Fig. 4d, 4e are a different computation)")
+    text(wb, key, "Parameters", "scDRS 1.0.2 compute-score (mouse h5ad of the analysis nuclei, raw counts, mean_var control matching, vs weights, 10,000 control gene sets) and perform-downstream by cell type",
+         "scDRS 1.0.2 compute-score (mouse h5ad of the 70,722 nuclei with a cell type, raw counts, mean_var control matching, vs weights, 10,000 control gene sets; scDRS data filter on: nuclei with at least 250 detected genes and genes detected in at least 50 nuclei, which kept 66,684 nuclei and 14,151 genes) and perform-downstream by cell type",
+         "R-L3-23: the scDRS cell and gene filters and the retained counts (compute-score log: n_cell=66684, n_gene=14151 after filtering; scdrs.util.load_h5ad)")
+    text(wb, key, "Parameters", "Seurat: cells retained at nFeature 300–5,000 and percent.mt <5,", "Seurat 4.3.0.1 (R 4.3.2): cells retained at more than 300 and fewer than 5,000 detected genes and percent.mt <5,",
+         "R-L1-34, R-L10-01: the analysis bounds are exclusive; Seurat version of the organoid analysis (organoid_reanalysis_versions.txt)")
+    text(wb, key, "Parameters", "Six runs of PRJNA947248 checked (44,542 cells after quality control);", "Six runs of PRJNA947248 checked (44,542 cells at 300 to 5,000 detected genes, bounds included, as in the regional check);",
+         "R-L1-34: which bound the count uses")
+    text(wb, key, "Parameters", "28126_D84 (9,018 cells) excluded;", "28126_D84 (9,018 cells under the analysis bounds) excluded;", "R-L1-34: which bound the count uses")
+    text(wb, key, "Parameters", "Seurat 5.3.1 re-clustering of the archived object", "Seurat 5.3.1 (R 4.5.2, SeuratObject 5.2.0, uwot 0.2.4) re-clustering of the archived object",
+         "R-L9-03, decision (i): the second R environment (T01_subcluster_umap.R header)")
+    text(wb, key, "Parameters", "compared with Seurat FindMarkers using MAST, with nuclei as the unit",
+         "compared with Seurat FindMarkers using MAST 1.28.0 (R 4.3.2, Seurat 4.3.0.1, SeuratObject 4.1.3; mitochondrial genes excluded), with nuclei as the unit",
+         "R-L10-01, R-L9-06: the reported MAST test is the re-run of 2026-12-09 in the main R environment (r22/server_versions.txt; Analysis/2026-12-09_mast_rerun)")
+    text(wb, key, "Parameters", "Per-donor comparisons with a two-sided Mann–Whitney U test", "Module scores per donor in R 4.5.2 with Seurat 5.3.1 and SeuratObject 5.2.0. Per-donor comparisons with a two-sided Mann–Whitney U test",
+         "R-L9-03, decision (i): environment of the ASD-reference module scores (T04_velmeshev_modules.R header)")
+    text(wb, key, "Parameters", ", msigdbr 26.1.0, millefy 0.1.9. Python 3.10.20:", ", msigdbr 26.1.0, MAST 1.28.0. Python 3.10.20:", "R-L9-02, decision (h): millefy was not used for any reported panel; R-L10-01: MAST 1.28.0 in the main R environment (re-run of 2026-12-09)")
+    text(wb, key, "Parameters", "the cell-wise class-level tests, and the nucleus-level regulon mixed models. Seeds:",
+         "the cell-wise class-level tests, and the nucleus-level regulon mixed models. A second R environment, R 4.5.2 (Seurat 5.3.1, SeuratObject 5.2.0, uwot 0.2.4, Matrix 1.7.4), for the sub-clustering and UMAP of PN_L6_Htr2c and the module scores of the ASD reference. "
+         "Organoid reanalysis: R 4.3.2 with Seurat 4.3.0.1, SeuratObject 4.1.3 and dplyr 1.2.0, and Python 3.11.16 (scanpy 1.11.5, anndata 0.12.19, leidenalg 0.12.0, scikit-learn 1.9.0, cellxgene-census 1.18.0 for the atlas projection). "
+         "scDRS 1.0.2 under Python 3.10 (conda environment scdrs). Some figure panels were drawn under Python 3.14.6 (scipy 1.18.0, statsmodels 0.15.0). Seeds:",
+         "R-L9-07, R-L9-03, decision (i): the organoid, scDRS and second R and figure environments (package environment/ files, r22/server_versions.txt, figprov sidecars)")
+    save(wb, key)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 11 (final Supplementary Data 15): datasets and resources
+# ----------------------------------------------------------------------------------------------------------------------
+REF = {"hardwick2022": "Hardwick et al. 2022", "gabitto2024": "Gabitto et al. 2024", "siletti2023": "Siletti et al. 2023", "yao2023": "Yao et al. 2023",
+       "yang2023": "Yang et al. 2023", "braun2023": "Braun et al. 2023", "velmeshev2019": "Velmeshev et al. 2019", "grove2019": "Grove et al. 2019",
+       "trubetskoy2022": "Trubetskoy et al. 2022", "mullins2021": "Mullins et al. 2021", "gandal2018": "Gandal et al. 2018", "castanza2023": "Castanza et al. 2023",
+       "jin2021": "Jin et al. 2021"}
+FILL = {"BrainSpan developmental transcriptome": "Allen Institute for Brain Science 2013; Li et al. 2018", "cisTarget databases": "Aibar et al. 2017",
+        "STRING": "Szklarczyk et al. 2023", "MGI homology and marker lists": "Baldarelli et al. 2024"}
+
+
+def k11():
+    key = 11; wb = openpyxl.load_workbook(_path(key)); ws = wb["Datasets and resources"]
+    hdr = [c.value for c in ws[1]]
+    assert hdr[1] == "Citation key", hdr
+    ws.cell(1, 2).value = "Reference"
+    _log(key, "Datasets and resources", "header B1", "Citation key", "Reference", "R-L4-09: a reader resolves author and year in the numbered reference list, not a citation key")
+    for r in range(2, ws.max_row + 1):
+        name = ws.cell(r, 1).value; v = ws.cell(r, 2).value
+        if v:
+            assert v in REF, v
+            ws.cell(r, 2).value = REF[v]; _log(key, "Datasets and resources", f"B{r}", v, REF[v], "R-L4-09: author and year")
+        elif name in FILL:
+            ws.cell(r, 2).value = FILL[name]; _log(key, "Datasets and resources", f"B{r}", "", FILL[name], "R-L4-09, R-L9-19: reference of the resource" + (" (decision d: brainspan2013 and li2018brain)" if name.startswith("BrainSpan") else ""))
+    assert all(ws.cell(r, 2).value for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value != "Genes extracted from the three atlases")
+    text(wb, key, "README", "Reference of the dataset in the reference list (citation key).", "Reference of the dataset in the reference list (first author or consortium and year).", "R-L4-09")
+    text(wb, key, "Datasets and resources", "analyzed: 21792_D89 (SRR25656343), 19101_D137 (SRR23933210), and 21792_D145 (SRR25656344);",
+         "analyzed: 21792_D89 (SRR25656343), 19101_D137 (SRR23933210), and 21792_D145 (SRR25656344), with the Iso-Seq runs of 19101_D137 (SRR23933214, SRR23933215) and 21792_D145 (SRR25656345, SRR25656346, SRR25656347);",
+         "R-L9-10: the five Iso-Seq run accessions (NCBI SRA run table of PRJNA947248, fetched 2026-12-09)")
+    text(wb, key, "Datasets and resources", "M5 release 2026.1.Mm, retrieved with msigdbr 26.1.0",
+         "M5 release 2026.1.Mm, retrieved with msigdbr 26.1.0 (ranked-list GSEA on the animal-level ranking); m5.go.bp v2023.2.Mm, local GMT file of 7,796 sets (GO over-representation of the cell-wise genes)",
+         "R-L9-11: both MSigDB releases and the analysis that used each")
+    text(wb, key, "Datasets and resources", "HOM_MouseHumanSequence.rpt; MRK_List1.rpt retrieved 2026-09-24", "HOM_MouseHumanSequence.rpt retrieved 2026-09-01; MRK_List1.rpt retrieved 2026-09-24",
+         "R-L9-14: retrieval date of the homology file of the main analysis (Analysis/2026-09-24_mgi_strict_orthology/RESULTS.md section 2)")
+    text(wb, key, "Datasets and resources", "file iPSYCH-PGC_ASD_Nov2017.gz (figshare article 14671989)", "file iPSYCH-PGC_ASD_Nov2017.gz (figshare article 14671989)", "(anchor check only)")
+    text(wb, key, "Datasets and resources", "figshare file 34517828 (https://ndownloader.figshare.com/files/34517828)", "figshare article 19426775, file 34517828 (https://ndownloader.figshare.com/files/34517828)",
+         "R-L9-18: article and file identifiers, as in the Data availability statement")
+    text(wb, key, "Datasets and resources", "figshare file 26603681 (https://ndownloader.figshare.com/files/26603681)", "figshare article 14102594, file 26603681 (https://ndownloader.figshare.com/files/26603681)",
+         "R-L9-18: article and file identifiers, as in the Data availability statement")
+    text(wb, key, "README", "The rows list the resources named in Methods; the file of the cross-disorder tables",
+         bk("The rows list the external datasets and the main resources named in Methods. The genome assemblies and annotations, the Mouse Genomes Project release REL-1505 and the HGNC complete set are given with the analyses that used them: Supplementary Data 1 and 3 (human long-read and organoid processing), Supplementary Data 4 (mouse processing and genetic background) and Supplementary Data 10 (gene-set tests). The file of the cross-disorder tables"),
+         "R-L9-05, R-L3-21: the note names where the resources without a row are")
+    save(wb, key)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# key 13 (final Supplementary Data 16): note order and date
+# ----------------------------------------------------------------------------------------------------------------------
+def k13():
+    key = 13; wb = openpyxl.load_workbook(_path(key)); ws = wb["README"]
+    rr = _readme_rows(ws)
+    notes = [(r, b, c) for r, a, b, c in rr if a == "Note"]
+    six = [x for x in notes if str(x[1]) == "6"]
+    assert len(six) == 1 and [str(b) for _, b, _ in notes] == ["6", "1", "2", "3", "4", "5"], [b for _, b, _ in notes]
+    r6, _, c6 = six[0]
+    assert "was added on 2026-11-04 as a sensitivity class" in c6
+    new6 = c6.replace("was added on 2026-11-04 as a sensitivity class", "is a sensitivity class")
+    last = max(r for r, _, _ in notes)
+    vals = [(ws.cell(r, 1).value, ws.cell(r, 2).value, ws.cell(r, 3).value) for r in range(r6 + 1, last + 1)] + [("Note", "6", new6)]
+    for i, (a, b, c) in enumerate(vals):
+        ws.cell(r6 + i, 1).value = a; ws.cell(r6 + i, 2).value = b; ws.cell(r6 + i, 3).value = c
+    _log(key, "README", f"rows {r6}-{last}", "Notes 6, 1, 2, 3, 4, 5", "Notes 1, 2, 3, 4, 5, 6", "R-L4-19: notes in numerical order")
+    _log(key, "README", "Note 6", c6, new6, "R-L4-19, R-L7-19: working-history date dropped")
+    save(wb, key)
+
+
+def apply(man):
+    assert man is MAN
+    for f in (k10, k1, k2, k3, k14, k15, k16, k7, k8, k9, k12, k11, k13):
+        f()
+    MAN["r22_patches"] = LOG
+    for e in MAN["files"]:   # also in each file entry, so that the written manifest carries them
+        e["r22_patches"] = [x for x in LOG if int(x["key"]) == int(e["key"])]
+    for x in LOG:
+        print(f"[R22] key {x['key']} {x['sheet']} {x['change']}: {x['reason'][:90]}")
+    print(f"[R22] {len(LOG)} changes logged")

@@ -8,6 +8,7 @@ import drfig; DR, DS = drfig.setup()
 # --- end of R17 preamble ---
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_fb_common import *
+plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 g = pd.read_csv(f"{LA}/G4_celltype_steps.tsv", sep="\t"); g = g[g.set == DS.mod("CW_Down113")].sort_values("step140").reset_index(drop=True)
 assert len(g) == g.celltype.nunique() and len(g) >= 2; print("cell types:", len(g))
 FS = (2.283, 2.846); RECT = [0.2804, 0.15757, 0.70135, 0.70083]

@@ -187,7 +187,7 @@ PLAIN_A = {
     "Dp140_loss_step_LOAO_max": "Dp140-loss step, leave-one-animal-out maximum", "Dp427_only_step": "Dp427-only step",
     "Dp427_only_step_LOAO_min": "Dp427-only step, leave-one-animal-out minimum", "Dp427_only_step_LOAO_max": "Dp427-only step, leave-one-animal-out maximum",
     "LOAO_recomputations": "Leave-one-animal-out recomputations", "nuclei": "Nuclei", "n_first": "n, first group", "n_second": "n, second group",
-    "statistic": "Test statistic", "row_type": "Row", "marker": "Marker", "marker_class": "Marker class", "nuclei_with_count": "Nuclei with at least one count",
+    "statistic": "Test statistic", "degrees_of_freedom": "Degrees of freedom", "row_type": "Row", "marker": "Marker", "marker_class": "Marker class", "nuclei_with_count": "Nuclei with at least one count",
     "percent_with_count": "Nuclei with at least one count (%)", "subcluster": "Sub-cluster", "contrast": "Contrast", "gene_class": "Gene class",
     "universe_expressed_genes": "Expressed genes in the ranking", "class_genes_expressed": "Expressed genes of the class",
     "mean_Wald_statistic_in_class": "Mean Wald statistic, class", "mean_Wald_statistic_rest": "Mean Wald statistic, other genes",
@@ -219,7 +219,7 @@ PLAIN_A = {
     "limma_logFC_mdx23_vs_mdx52": "limma logFC, mdx23 vs mdx52", "moderated_t": "Moderated t", "empirical_Bayes_p": "Empirical Bayes p value",
     "BH_q_192_regulons": "BH q value (192 regulons)", "direction_at_Dp140_loss": "Direction at Dp140 loss",
     "mdx52_lowest_group_mean": "mdx52 has the lowest group mean", "strict_WT_gt_mdx23_gt_mdx52": "Strict WT > mdx23 > mdx52",
-    "transcription_factor": "Transcription factor", "TF_predicted_targets": "Predicted targets of the transcription factor", "target": "Target",
+    "transcription_factor": "Transcription factor", "TF_predicted_targets": "Predicted targets of the regulon, transcription factor counted", "target": "Target",
     "target_SFARI_score_1_2": "Target SFARI Score 1 or 2", "target_direction_on_Dp140_loss": "Target direction on Dp140 loss",
     "Hivep2_regulon_AUCell": "Hivep2 regulon AUCell", "group_mean_AUCell": "Group mean AUCell", "Cohens_d": "Cohen's d", "p_value_": "p value",
 }
@@ -283,15 +283,19 @@ kWT = pn.loc[pn.Condition == "WT", PBD].mean()
 pn["ci"] = pn.Condition.map({"WT": 0, "mdx23": 1, "mdx52": 2}); pn = pn.sort_values(["ci", "Sample"])
 d3d = pd.DataFrame({"animal": pn.Sample, "genotype": pn.Condition, "nuclei_PN_L6_Htr2c": pn.n_cells, "PB_Down_module": pn[PBD], "PB_Down_module_WT_mean_1": pn[PBD] / kWT})
 v = {c: pn.loc[pn.Condition == c, PBD].values for c in ["WT", "mdx23", "mdx52"]}
+# R22 (2026-12-09, R-L6-06, R-L10-09): test statistic and degrees of freedom (Kruskal-Wallis H with groups minus one; Welch t with the
+# Welch-Satterthwaite degrees of freedom) next to each p
+_kw = stats.kruskal(v["WT"], v["mdx23"], v["mdx52"])
 rows3d = [dict(row="group mean", genotype=c, n_animals=len(v[c]), mean_WT_mean_1=v[c].mean() / kWT, SD_WT_mean_1=v[c].std(ddof=1) / kWT,
-               comparison="", test="", p_value=np.nan) for c in ["WT", "mdx23", "mdx52"]]
+               comparison="", test="", statistic=np.nan, degrees_of_freedom=np.nan, p_value=np.nan) for c in ["WT", "mdx23", "mdx52"]]
 rows3d.append(dict(row="test", genotype="", n_animals=12, mean_WT_mean_1=np.nan, SD_WT_mean_1=np.nan, comparison="WT, mdx23, mdx52",
-                   test="Kruskal–Wallis", p_value=float(stats.kruskal(v["WT"], v["mdx23"], v["mdx52"]).pvalue)))
+                   test="Kruskal–Wallis", statistic=float(_kw.statistic), degrees_of_freedom=2.0, p_value=float(_kw.pvalue)))
 for a_, b_ in [("mdx23", "mdx52"), ("WT", "mdx52"), ("WT", "mdx23")]:
+    _wt = stats.ttest_ind(v[a_], v[b_], equal_var=False)
     rows3d.append(dict(row="test", genotype="", n_animals=8, mean_WT_mean_1=np.nan, SD_WT_mean_1=np.nan, comparison=f"{a_} vs {b_}",
-                       test="two-sided Welch t", p_value=float(stats.ttest_ind(v[a_], v[b_], equal_var=False).pvalue)))
+                       test="two-sided Welch t", statistic=float(_wt.statistic), degrees_of_freedom=float(_wt.df), p_value=float(_wt.pvalue)))
     rows3d.append(dict(row="test", genotype="", n_animals=8, mean_WT_mean_1=np.nan, SD_WT_mean_1=np.nan, comparison=f"{a_} vs {b_}",
-                       test="exact permutation (all 70 relabelings, two-sided, difference of means)", p_value=exact_perm_p(v[a_], v[b_])))
+                       test="exact permutation (all 70 relabelings, two-sided, difference of means)", statistic=np.nan, degrees_of_freedom=np.nan, p_value=exact_perm_p(v[a_], v[b_])))
 s3d = pd.DataFrame(rows3d)
 ce = pd.read_csv(CTSTEP).set_index("celltype")
 check(P_, "d", "Welch p mdx23 vs mdx52 equals celltype_step_effects.csv (PN_L6_Htr2c)", close(s3d[(s3d.comparison == "mdx23 vs mdx52") & s3d.test.str.startswith("two-sided")].p_value.iloc[0], ce.loc["PN_L6_Htr2c", f"{PBD}_welch_p"], 1e-9))
@@ -300,7 +304,8 @@ ablock(P_, "d", f"Fig. 3d. One row per animal: PB Down-{NPBD} module in PN_L6_Ht
         "PB_Down_module": f"animal mean of the module (mean log-normalized expression of the {NPBD} genes)", "PB_Down_module_WT_mean_1": "y-axis: module divided by the WT group mean"}, [MOD])
 ablock(P_, "d", "Fig. 3d (continued). Group means (lines) and tests", s3d.rename(columns={"p_value": "p_value"}),
        {"row": "group mean or test", "genotype": "genotype of the group mean", "n_animals": "animals in the group or comparison",
-        "mean_WT_mean_1": "group mean, WT mean = 1", "SD_WT_mean_1": "standard deviation, WT mean = 1", "comparison": "groups compared", "test": "test", "p_value": "p"}, [MOD])
+        "mean_WT_mean_1": "group mean, WT mean = 1", "SD_WT_mean_1": "standard deviation, WT mean = 1", "comparison": "groups compared", "test": "test",
+        "statistic": "Kruskal-Wallis H or Welch t (empty for the permutation test)", "degrees_of_freedom": "groups minus one (Kruskal-Wallis) or Welch-Satterthwaite (Welch t)", "p_value": "p"}, [MOD])
 print("S19 C (Down per animal): " + ", ".join(f"{r.comparison} {r.test[:12]} p={r.p_value:.3g}" for r in s3d[s3d.row == "test"].itertuples()),
       "| mdx52 mean", round(float(s3d.loc[2, "mean_WT_mean_1"]), 3))
 
@@ -474,22 +479,19 @@ cc = pd.read_csv(CC)
 check(P_, "a", "receiver of every row is PN_L6_Htr2c", (cc.target == "PN_L6_Htr2c").all())
 jt = cc.dropna(subset=["delta52", "delta23"]).copy()
 jt["spec"] = jt.delta52.abs() - jt.delta23.abs()
-top15 = jt.sort_values("spec", ascending=False).head(15)
-jt["top15_rank"] = np.nan
-jt.loc[top15.index, "top15_rank"] = np.arange(1, 16)
 PATH6 = ["CADM", "GABA-B", "Glutamate", "CNTN", "ADGRL", "EPHA", "NCAM", "GABA-A"]   # colored pathways of the R17 panel copy (_F5A_cellchat_receiver.py)
 d6a = pd.DataFrame({"ligand": jt.ligand, "receptor": jt.receptor, "source_cell_type": jt.source, "receiver_cell_type": jt.target, "pathway": jt.pathway_name,
                     "pathway_color_group": np.where(jt.pathway_name.isin(PATH6), jt.pathway_name, np.where(jt.pathway_name == "NRXN", "NRXN (star)", "other")),
                     "prob_WT": jt.x23_WT, "prob_mdx23": jt.x23_mdx23, "delta_mdx23_vs_WT": jt.delta23, "prob_mdx52": jt.x52_mdx52,
-                    "delta_mdx52_vs_WT": jt.delta52, "Dp140_specificity": jt.spec, "top15_rank": jt.top15_rank})
+                    "delta_mdx52_vs_WT": jt.delta52, "Dp140_specificity": jt.spec})   # R22 (R-L2-15): the top-15 rank column of an earlier right-hand panel dropped (panel b ranks pairs)
 check(P_, "a", "WT probability identical in the two contrasts", (jt.x23_WT.fillna(-1) == jt.x52_WT.fillna(-1)).all())
 check(P_, "a", "deltas equal the probability differences", np.allclose(jt.x23_mdx23 - jt.x23_WT, jt.delta23) and np.allclose(jt.x52_mdx52 - jt.x52_WT, jt.delta52))
-ablock(P_, "a", "Fig. 6a. One row per interaction onto PN_L6_Htr2c scored in both contrasts (left: scatter; right: top 15 by Dp140-specificity)", d6a,
+ablock(P_, "a", "Fig. 6a. One row per interaction onto PN_L6_Htr2c scored in both contrasts (scatter)", d6a,
        {"ligand": "ligand", "receptor": "receptor", "source_cell_type": "sending cell type", "receiver_cell_type": "receiving cell type",
         "pathway": "CellChatDB pathway", "pathway_color_group": "color and shape in the scatter (eight pathways, NRXN starred, other gray)",
         "prob_WT": "CellChat communication probability, WT", "prob_mdx23": "communication probability, mdx23", "delta_mdx23_vs_WT": "x-axis: mdx23 minus WT",
         "prob_mdx52": "communication probability, mdx52", "delta_mdx52_vs_WT": "y-axis: mdx52 minus WT",
-        "Dp140_specificity": "|delta mdx52| - |delta mdx23|", "top15_rank": "rank among the 15 interactions of the right panel (empty if not drawn there)"}, [CC])
+        "Dp140_specificity": "|delta mdx52| - |delta mdx23| (not drawn)"}, [CC])
 fl = jt[(jt.ligand == "Flrt2") & jt.receptor.str.startswith("Adgrl")]
 d6fl = pd.DataFrame({"ligand": fl.ligand, "receptor": fl.receptor, "source_cell_type": fl.source, "pathway": fl.pathway_name,
                      "delta_mdx23_vs_WT": fl.delta23, "delta_mdx52_vs_WT": fl.delta52})
@@ -520,11 +522,19 @@ nrxn = jt[jt.pathway_name == "NRXN"]
 print(f"Fig 6A: {len(jt)} interactions scored in both of {len(cc)} rows; NRXN {len(nrxn)}; Flrt2-Adgrl {len(fl)}; largest NRXN Delta52 "
       f"{nrxn.loc[nrxn.delta52.idxmin(), ['ligand', 'receptor', 'source', 'delta52']].tolist() if len(nrxn) else None}")
 
+_CWL = {g.lower() for g in CW}
+
+
+def in_set(name):
+    """R22 (R-L2-13, as the redrawn Fig. 6b): a ligand or receptor is in the signature when any subunit of a CellChat complex is (split on '_' and '-', case-insensitive)."""
+    return any(x.lower() in _CWL for x in str(name).replace("-", "_").split("_") if x)
+
+
 pr = []
 for (lg, rc), s in jt.groupby(["ligand", "receptor"], sort=False):
     pr.append(dict(ligand=lg, receptor=rc, pathway=s.pathway_name.iloc[0], interactions_scored_in_both=len(s), mean_delta_mdx23_vs_WT=s.delta23.mean(),
                    mean_delta_mdx52_vs_WT=s.delta52.mean(), Dp140_specificity=abs(s.delta52.mean()) - abs(s.delta23.mean()),
-                   ligand_in_signature=int(lg in CW), receptor_in_signature=int(rc in CW)))
+                   ligand_in_signature=int(in_set(lg)), receptor_in_signature=int(in_set(rc))))
 pr = pd.DataFrame(pr)
 top18 = pr[(pr.interactions_scored_in_both >= 3) & (pr.mean_delta_mdx52_vs_WT < 0)].sort_values("Dp140_specificity", ascending=False, kind="stable").head(18).copy()
 top18.insert(0, "rank", np.arange(1, len(top18) + 1))
@@ -540,8 +550,8 @@ pw["rank_by_signed_difference"] = pw.signed_difference.rank(method="first").asty
 ablock(P_, "b", "Fig. 6b. The 18 ligand-receptor pairs with the largest Dp140-specificity onto PN_L6_Htr2c", top18,
        {"rank": "row order in the panel", "ligand": "ligand", "receptor": "receptor", "pathway": "CellChatDB pathway", "interactions_scored_in_both": "source cell types scored in both contrasts (n in the label)",
         "mean_delta_mdx23_vs_WT": "hatched bar: mean delta mdx23 over the source cell types", "mean_delta_mdx52_vs_WT": "dark bar: mean delta mdx52 over the source cell types",
-        "Dp140_specificity": "|mean delta mdx52| - |mean delta mdx23| (ordering)", "ligand_in_signature": f"1 = ligand in the {NCW}-gene cell-wise signature (asterisk)",
-        "receptor_in_signature": f"1 = receptor in the {NCW}-gene cell-wise signature (asterisk)"}, [CC, F3])
+        "Dp140_specificity": "|mean delta mdx52| - |mean delta mdx23| (ordering)", "ligand_in_signature": f"1 = ligand, or a subunit of the ligand complex, in the {NCW}-gene cell-wise signature (asterisk)",
+        "receptor_in_signature": f"1 = receptor, or a subunit of the receptor complex, in the {NCW}-gene cell-wise signature (asterisk)"}, [CC, F3])
 ablock(P_, "b", "Fig. 6b (continued). Pathway-level aggregation over the interactions scored in both contrasts", pw,
        {"rank_by_specificity": "rank by |mean delta mdx52| - |mean delta mdx23|", "pathway": "CellChatDB pathway", "interactions_scored_in_both": "jointly scored interactions",
         "mean_delta_mdx23_vs_WT": "mean delta mdx23", "mean_delta_mdx52_vs_WT": "mean delta mdx52", "Dp140_specificity": "|mean delta mdx52| - |mean delta mdx23|",
@@ -676,7 +686,7 @@ sub = list(csv.DictReader(open(SUBC)))
 CL = sorted(set(r["seurat_clusters"] for r in sub), key=int)
 NAME = {"0": "NP-like", "1": "CT-like", "2": "IT-like", "3": "other", "4": "ET-like"}
 HG = ["TSHZ2", "HTR2C", "RORB", "SYT6", "FEZF2"]
-MG = {"TSHZ2": "Tshz2", "HTR2C": None, "RORB": "Rorb", "SYT6": "Syt6", "FEZF2": "Fezf2"}
+MG = {"TSHZ2": "Tshz2", "HTR2C": "Htr2c", "RORB": "Rorb", "SYT6": "Syt6", "FEZF2": "Fezf2"}   # R22 (R-L2-10): the mouse Htr2c cells are drawn, as in the redrawn panel
 mf = pd.read_csv(MFRAC).set_index("subcluster")
 rows = []
 for c in CL:
@@ -693,16 +703,19 @@ for sc_ in [3, 2, 1, 0]:
             rows.append({"species": "mouse", "sub-cluster": f"mouse sc{sc_}", "gene": "Htr2c", "nuclei in sub-cluster": len(cs), "nuclei expressing": None, "nuclei expressing (%)": None})
             continue
         k_ = int((cs[mg] > 0).sum()); pct = 100 * k_ / len(cs)
-        check(P_, "d", f"mouse sc{sc_} {mg}: equals subcluster_marker_fractions.csv and the markers-modules table",
-              abs(pct - 100 * mf.loc[sc_, f"g_{mg}"]) < 1e-9 and abs(pct - 100 * (pmk.loc[pmk.subcluster == sc_, f"g_{mg}"] > 0).mean()) < 1e-9, (pct, mf.loc[sc_, f"g_{mg}"]))
+        if f"g_{mg}" in pmk.columns:
+            check(P_, "d", f"mouse sc{sc_} {mg}: equals subcluster_marker_fractions.csv and the markers-modules table",
+                  abs(pct - 100 * mf.loc[sc_, f"g_{mg}"]) < 1e-9 and abs(pct - 100 * (pmk.loc[pmk.subcluster == sc_, f"g_{mg}"] > 0).mean()) < 1e-9, (pct, mf.loc[sc_, f"g_{mg}"]))
+        else:   # R22: Htr2c is in the extra-genes table only; checked against the Htr2c block of Fig. 3C (same table)
+            check(P_, "d", f"mouse sc{sc_} {mg}: nuclei expressing recounted from the extra-genes table", k_ == int((ex.loc[ex.subcluster == sc_, mg] > 0).sum()) and len(cs) > 0, (k_, len(cs)))
         rows.append({"species": "mouse", "sub-cluster": f"mouse sc{sc_}", "gene": mg, "nuclei in sub-cluster": len(cs), "nuclei expressing": k_, "nuclei expressing (%)": pct})
 ddf = pd.DataFrame(rows)
 ddf["nuclei expressing"] = ddf["nuclei expressing"].astype("Int64")
 block(P_, "D", "Supplementary Fig. 7d. Marker correspondence between the human deep-layer sub-clusters and the mouse PN_L6_Htr2c sub-clusters", ddf,
       {"species": "human (FCtx1 and FCtx2 Ex_Neuron_L56 sub-clusters) or mouse (PN_L6_Htr2c sub-clusters)",
        "sub-cluster": "heat-map row", "gene": "heat-map column (mouse orthologue named for mouse rows)",
-       "nuclei in sub-cluster": "nuclei of the sub-cluster", "nuclei expressing": "nuclei with at least one UMI (blank: mouse Htr2c, not drawn)",
-       "nuclei expressing (%)": "cell value and color; blank for the mouse Htr2c column, which is drawn as a dash"}, [SUBC, EX, MFRAC, PM], "b", {"nuclei expressing (%)": "0.0"})
+       "nuclei in sub-cluster": "nuclei of the sub-cluster", "nuclei expressing": "nuclei with at least one UMI",
+       "nuclei expressing (%)": "cell value and color"}, [SUBC, EX, MFRAC, PM], "b", {"nuclei expressing (%)": "0.0"})
 print("Fig 3D mouse rows:", [(r["sub-cluster"], r["gene"], round(r["nuclei expressing (%)"])) for r in rows if r["species"] == "mouse" and r["nuclei expressing (%)"] is not None])
 
 # ================================================================================================
@@ -908,17 +921,23 @@ for setname, mask in [(FS_, full_mask), (SS_, sf_mask)]:
         n_, k_, pct, pbn = cstats(mask, dname)
         bars.append({"Set (subpanel)": setname, "Disorder": dname, "Genes with an estimate": n_, "Concordant genes": k_, "Percent concordant (bar height)": pct, "Binomial p value": pbn})
 B = pd.DataFrame(bars); B["BH q value (6 comparisons)"] = multipletests(B["Binomial p value"].astype(float), method="fdr_bh")[1]
-v_ = gene_df.dropna(subset=["ASD concordant"])
-qa = float((v_["Dp140-loss direction"].str.startswith("lower")).mean()); qh = float((v_["ASD log2FC (Gandal 2018)"] < 0).mean())
-EXP_ASD = 100 * (qa * qh + (1 - qa) * (1 - qh))
-fisher_p = float(stats.fisher_exact(pd.crosstab(v_["Dp140-loss direction"].str.startswith("lower"), v_["ASD log2FC (Gandal 2018)"] < 0).values).pvalue)
 B["Expected percent under independence of sign margins (dotted segment)"] = np.nan
 B["Fisher exact p value (sign association)"] = np.nan
-B.loc[(B["Set (subpanel)"] == FS_) & (B.Disorder == "ASD"), "Expected percent under independence of sign margins (dotted segment)"] = EXP_ASD
-B.loc[(B["Set (subpanel)"] == FS_) & (B.Disorder == "ASD"), "Fisher exact p value (sign association)"] = fisher_p
+EXPM = {}
+for dname in DIS:   # R22 (2026-12-09, final check R-L2-33, author decision l): margin-expected value for the three full-set bars (was ASD only)
+    v_ = gene_df.dropna(subset=[f"{dname} concordant"])
+    qa = float((v_["Dp140-loss direction"].str.startswith("lower")).mean()); qh = float((v_[f"{dname} log2FC (Gandal 2018)"] < 0).mean())
+    EXPM[dname] = 100 * (qa * qh + (1 - qa) * (1 - qh))
+    fisher_p = float(stats.fisher_exact(pd.crosstab(v_["Dp140-loss direction"].str.startswith("lower"), v_[f"{dname} log2FC (Gandal 2018)"] < 0).values).pvalue)
+    B.loc[(B["Set (subpanel)"] == FS_) & (B.Disorder == dname), "Expected percent under independence of sign margins (dotted segment)"] = EXPM[dname]
+    B.loc[(B["Set (subpanel)"] == FS_) & (B.Disorder == dname), "Fisher exact p value (sign association)"] = fisher_p
+EXP_ASD = EXPM["ASD"]
 B.insert(0, "Row type", "bar")
-df = pd.concat([B, gene_df], ignore_index=True)
+# R22 (2026-12-09, R-L2-79): the two sub-plots are lettered panels a (full signature) and b (SFARI Score 1+2 members), as in the
+# redrawn composite; block a holds the full-signature bars and the per-gene table, block b the bars of the SFARI subset
+df = pd.concat([B[B["Set (subpanel)"] == FS_], gene_df], ignore_index=True)
 df = df[list(B.columns) + [c for c in gene_df.columns if c not in B.columns]]
+dfb = B[B["Set (subpanel)"] == SS_].drop(columns=["Expected percent under independence of sign margins (dotted segment)", "Fisher exact p value (sign association)"]).reset_index(drop=True)
 defs = {"Row type": f"bar: one bar of the two subpanels; gene: one of the {NCW} signature genes (the data the bars are counted on)",
         "Set (subpanel)": f"Left subpanel: the {NCW}-gene signature; right subpanel: its SFARI Score 1+2 members",
         "Disorder": "ASD, schizophrenia (SCZ) or bipolar disorder (BD), bulk cortex microarray meta-analysis of Gandal 2018",
@@ -927,8 +946,8 @@ defs = {"Row type": f"bar: one bar of the two subpanels; gene: one of the {NCW} 
         "Percent concordant (bar height)": "Concordant / genes with an estimate x 100 (dashed line at 50%)",
         "Binomial p value": "Two-sided binomial test against an even split of signs, unadjusted",
         "BH q value (6 comparisons)": "Benjamini–Hochberg q over the six disorder-by-set comparisons (legend value)",
-        "Expected percent under independence of sign margins (dotted segment)": "Concordance expected from the two sign margins alone (full-set ASD bar only)",
-        "Fisher exact p value (sign association)": "Two-sided Fisher exact test of mouse direction against ASD sign (full set, legend value)",
+        "Expected percent under independence of sign margins (dotted segment)": "Concordance expected from the two sign margins alone (the three bars of the full signature)",
+        "Fisher exact p value (sign association)": "Two-sided Fisher exact test of mouse direction against the sign in the disorder (full signature)",
         "Mouse gene": "Mouse gene symbol", "Dp140-loss direction": "Direction in the cell-wise signature",
         "Mouse avg_log2FC, mdx23 vs mdx52": "Seurat FindMarkers avg_log2FC, mdx23 over mdx52",
         "Human ortholog (HGNC)": "MGI strict one-to-one human ortholog, HGNC approved symbol", "HGNC ID": "HGNC ID of the ortholog",
@@ -938,15 +957,17 @@ for dname in DIS:
     defs[f"{dname} log2FC (Gandal 2018)"] = f"{dname} beta log2 fold change in Gandal 2018 Table S1"
     defs[f"{dname} FDR (Gandal 2018)"] = f"{dname} FDR in Gandal 2018 Table S1"
     defs[f"{dname} concordant"] = "1 concordant, 0 discordant, empty = no estimate"
-block(P_, "", f"Supplementary Fig. 16. Directional concordance of the {NCW}-gene cell-wise signature, and of its SFARI Score 1+2 members, with bulk-cortex differential expression in ASD, bipolar disorder and schizophrenia (Gandal 2018): bars and per-gene table",
+block(P_, "a", f"Supplementary Fig. 16a. Directional concordance of the {NCW}-gene cell-wise signature with bulk-cortex differential expression in ASD, bipolar disorder and schizophrenia (Gandal 2018): bars and per-gene table",
       df, defs, [GANDAL, F3, SF_F, ORTHO_MAP, HGNC_TXT], "c")
+block(P_, "b", "Supplementary Fig. 16b. The same concordance for the SFARI Score 1+2 members of the signature: bars (the genes are the rows of panel a with SFARI Score 1+2 TRUE)",
+      dfb, {k: defs[k] for k in dfb.columns}, [GANDAL, F3, SF_F, ORTHO_MAP, HGNC_TXT], "c")
 gt = pd.read_csv(GANDAL_TESTS, sep="\t"); gt = gt[(gt["mode"] == "strict") & (gt.route == "hybrid")]
 for (setname, subn) in [(FS_, "full"), (SS_, "SFARI")]:
     for dname in DIS:
         a_ = B[(B["Set (subpanel)"] == setname) & (B.Disorder == dname)].iloc[0]; b_ = gt[(gt.subset == subn) & (gt.disorder == dname)].iloc[0]
         check(P_, "", f"{subn} {dname}: n and concordant equal gandal_tests.tsv (M07 of the mirror)", (a_["Genes with an estimate"], a_["Concordant genes"]) == (b_.n, b_.concordant), ((a_["Genes with an estimate"], a_["Concordant genes"]), (b_.n, b_.concordant)))
 print("S16:", [(r["Set (subpanel)"][:5], r.Disorder, f"{int(r['Concordant genes'])}/{int(r['Genes with an estimate'])}", f"{r['Binomial p value']:.2g}") for _, r in B.iterrows()],
-      f"expected ASD {EXP_ASD:.1f}%, SFARI n={int(sf_mask.sum())}")
+      "expected " + ", ".join(f"{k} {v:.1f}%" for k, v in EXPM.items()) + f", SFARI n={int(sf_mask.sum())}")
 
 # ================================================================================================
 # v3 Supplementary Fig. 18 (ligand/receptor dot plots; L10 of the mirror)

@@ -68,14 +68,14 @@ ymax = max(combos.values())
 for xi, k in zip(x, order):
     ax_b.text(xi, combos[k] + ymax * 0.03, str(combos[k]), ha="center", fontsize=7)
 ax_b.set_ylim(0, ymax * 1.28)
-ax_b.set_ylabel("genes", fontsize=8.5)
+ax_b.set_ylabel("genes", fontsize=7); ax_b.tick_params(labelsize=6.5)   # R22 (R-L2-63): sizes within 6-7.3 pt after the composite's 1.035 scale
 ax_b.set_xlim(-0.6, len(order) - 0.4); ax_b.set_xticks([])
 for sp in ("top", "right", "bottom"):
     ax_b.spines[sp].set_visible(False)
 # legend inside the empty upper-left corner, as in the pseudo-bulk panel: the axes run to 0.97 of the
 # page width, so there is no room at the right, and below is the membership matrix
 ax_b.legend(fontsize=6.5, frameon=False, loc="upper left", ncol=1)
-ax_b.set_title(f"Membership of the {NC['cw_called']} genes in curated resources", fontsize=7.5, loc="left")
+ax_b.set_title(f"Membership of the {NC['cw_called']} genes in curated resources", fontsize=7, loc="left")
 
 names = [n for n, _ in REFS]
 ax_m.set_ylim(-0.6, len(names) - 0.4); ax_m.set_xlim(-0.6, len(order) - 0.4)
@@ -88,7 +88,7 @@ for xi, k in zip(x, order):
     for j, n in enumerate(names):
         ax_m.plot(xi, j, "o", ms=ms, zorder=2, color="#34495e" if n in k else "#d5dae1")
 ax_m.set_yticks(range(len(names)))
-ax_m.set_yticklabels(names, fontsize=8.5)
+ax_m.set_yticklabels(names, fontsize=7)
 ax_m.tick_params(axis="y", length=0, pad=6)
 ax_m.set_xticks([]); ax_m.invert_yaxis()
 for sp in ax_m.spines.values():
@@ -96,7 +96,7 @@ for sp in ax_m.spines.values():
 
 ax_s.barh(range(len(names)), tot, color="#8d99a6", edgecolor="black", linewidth=0.3, height=0.55)
 for j, v in enumerate(tot):
-    ax_s.text(v + max(tot) * 0.05, j, str(v), va="center", ha="right", fontsize=7.5)
+    ax_s.text(v + max(tot) * 0.05, j, str(v), va="center", ha="right", fontsize=7)
 ax_s.set_ylim(-0.6, len(names) - 0.4); ax_s.invert_yaxis()
 ax_s.set_yticks([]); ax_s.set_xticks([])
 ax_s.set_xlim(max(tot) * 1.45, 0)

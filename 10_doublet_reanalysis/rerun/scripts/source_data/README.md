@@ -24,3 +24,13 @@ the annotated genes and combinations with the panel's sidecar note.
 
 Wording pass (2026-10-22, `review record stage3_supp_data_tone`): the Supplementary Fig. 9 flag column "reinstated nucleus (black
 overlay)" is now "nucleus labeled by transfer (black overlay)" (two header cells; values unchanged; verify_sd.py follows the name).
+
+Final pre-submission check (R22, 2026-12-09): `v4/build_source_data_v4.py` (the original) has a `CONTENTS_FIX` table (units, tests and row
+units of the Contents as the legends state them) and `r22_extend()` with new blocks (Fig. 2d marker means of the organoid annotation, Fig. 3c
+detection of every mouse marker of Supplementary Table 1, Fig. 4d per-animal module means and Welch tests, Supplementary Fig. 6 HTR2C
+counts per 10,000 and TSHZ2 and FEZF2 detection, Supplementary Fig. 8c donor means and donor-level tests, Supplementary Fig. 12b and 12c
+edgeR and mixed-model calls with the correlation and counts of the legend, Supplementary Fig. 16a the 63 ASD genes, Supplementary Fig. 17c
+the STRING API enrichment); in-place changes: Supplementary Fig. 10f all 19 tested cell types, Fig. 7c population A, Fig. 4c Welch degrees of
+freedom, Fig. 5a p labels as drawn. `build_parts_dr.py`: Fig. 6a without the stale top-15 column, Fig. 6b asterisks by complex subunit,
+Fig. 3d mouse Htr2c cells, Supplementary Fig. 11c test statistics and degrees of freedom, Supplementary Fig. 19 margin-expected values for
+the three disorders, Supplementary Fig. 22 target-count header. `make_copy.py` was not changed.

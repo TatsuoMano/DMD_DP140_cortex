@@ -219,41 +219,56 @@ DGREY = "#7f8c8d"
 
 figprov.apply_arial()
 from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # r4 N39, 2026-09-27
-fig, axes = plt.subplots(1, 2, figsize=FS, sharey=True, constrained_layout=True)   # Figure S8, 3x1 cell
+# R22 (R-L2-79, R-L2-33): the two sub-plots become panels a and b (one file each, same page and axes rectangle), the disorders
+# follow the order of the title (ASD, BD, SCZ), and the concordance expected from the two sign margins (independence) is drawn
+# for every full-set bar with its two-sided Fisher exact p on the 2x2 table of mouse sign by human sign
+DPLOT = ["ASD", "BD", "SCZ"]
+EXP = {}
+for _d in DPLOT:
+    _v = out.dropna(subset=[f"{_d}_concordant"]); _md = _v.dp140_loss_sign < 0; _hd = _v[f"{_d}_log2FC"] < 0
+    _a = float(_md.mean()); _q = float(_hd.mean())
+    _tab = [[int((_md & _hd).sum()), int((_md & ~_hd).sum())], [int((~_md & _hd).sum()), int((~_md & ~_hd).sum())]]
+    EXP[_d] = (100 * (_a * _q + (1 - _a) * (1 - _q)), float(stats.fisher_exact(_tab)[1]), _tab, len(_v))
+    print(f"{_d} expected concordance under independence: {EXP[_d][0]:.2f}% (mouse down {_a:.3f}, {_d} down {_q:.3f}; n={len(_v)}); Fisher two-sided p={EXP[_d][1]:.3g}; table {_tab}")
+FS1 = cell(3, 2, cols=6)
+figs = [plt.figure(figsize=FS1) for _ in range(2)]; axes = [_f.add_axes([0.155, 0.115, 0.83, 0.735]) for _f in figs]; fig = figs[0]
 n_sf_set = len(sfari)
 panels = [(f"{NCW}-gene cell-wise signature (n={NCW})", full_stats),
           (f"SFARI Score 1+2 members of the signature (n={len(sfari)})", sfari_stats)]
 
 for ax, (title, st) in zip(axes, panels):
-    xs = np.arange(len(disorders))
-    pcts = [st[d][2] for d in disorders]
-    colors = [ASD_ORANGE if d == "ASD" else GREY for d in disorders]
+    xs = np.arange(len(DPLOT))
+    pcts = [st[d][2] for d in DPLOT]
+    colors = [ASD_ORANGE if d == "ASD" else GREY for d in DPLOT]
     bars = ax.bar(xs, pcts, color=colors, edgecolor="black", linewidth=0.8, width=0.62)
     ax.axhline(50, color="black", ls="--", lw=0.9, alpha=0.7)
     ax.set_xticks(xs)
-    ax.set_xticklabels(disorders, fontsize=6.5); ax.tick_params(labelsize=6)
-    ax.set_ylim(0, 100)
+    ax.set_xticklabels(DPLOT, fontsize=6.5); ax.tick_params(labelsize=6)
+    ax.set_ylim(0, 108)
     ax.set_title(title, fontsize=7)
     ax.set_ylabel("% concordant with Dp140-loss direction", fontsize=6.5)
-    for i, d in enumerate(disorders):
+    for i, d in enumerate(DPLOT):
         n, k, pct, p = st[d]
         # significance annotation
         ptxt = pfmt(p)   # two significant digits, exponent form below 0.001, as in the legend (r4 N39, 2026-09-27)
-        ax.text(i, pcts[i] + 2.5, f"{pct:.1f}%\n{k}/{n}\n{ptxt}",
-                ha="center", va="bottom", fontsize=6)
+        _top = max(pcts[i], EXP[d][0]) if ax is axes[0] else pcts[i]   # labels start above the dotted segment
+        from _psup import ptext   # R22 (R-L2-76): exponent kept against its mantissa
+        _tp = ptext(ax, i, _top + 2.5, p, ha="center", va="bottom", fontsize=6)
+        ax.annotate(f"{pct:.1f}%\n{k}/{n}", xy=(0.5, 1), xycoords=_tp, xytext=(0, 2.6 if p < 0.001 else 0.6), textcoords="offset points", ha="center", va="bottom", fontsize=6, linespacing=1.2)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-axes[1].set_ylabel("")
 # r4 PD-r4-418: the concordance expected from the two sign margins alone (independence), full set, ASD
-_v = out.dropna(subset=["ASD_concordant"]); _a = float((_v.dp140_loss_sign < 0).mean()); _q = float((_v.ASD_log2FC < 0).mean())
-EXP_ASD = 100 * (_a * _q + (1 - _a) * (1 - _q))   # R17: old assert 64.1 is of the old set
-axes[0].hlines(EXP_ASD, -0.31, 0.31, color="black", lw=0.9, ls=":", zorder=4)
-axes[0].text(0, EXP_ASD - 1.5, f"{EXP_ASD:.1f}%\nexpected", ha="center", va="top", fontsize=6)
-print(f"ASD expected concordance under independence: {EXP_ASD:.2f}% (mouse down {_a:.3f}, ASD down {_q:.3f})")
-pdf = drfig.panel(A_.out)
-figprov.save_figure(fig, pdf, inputs=[GANDAL, F3, _SFARI_CSV, OUT_MAP, HGNC_TXT], script=__file__, savefig_kwargs={"bbox_inches": None},
-                    note=f"R17 {DR.VARIANT} mirror. Supplementary build key S16 Gandal 2018 cross-disorder directional concordance, MGI strict 1:1 join (Ensembl, else Entrez, else HGNC symbol); figsize={FS}")
+from matplotlib.lines import Line2D as _L2
+for i, d in enumerate(DPLOT):
+    axes[0].hlines(EXP[d][0], i - 0.31, i + 0.31, color="black", lw=0.9, ls=":", zorder=4)
+for _ax, _full in zip(axes, (True, False)):
+    _h = [_L2([0], [0], color="black", ls="--", lw=0.9, alpha=0.7, label="50%")] + ([_L2([0], [0], color="black", ls=":", lw=0.9, label="expected from the two sign margins")] if _full else [])
+    _ax.legend(handles=_h, loc="upper center", ncol=2, frameon=False, fontsize=6, handlelength=1.8, borderaxespad=0.1, columnspacing=1.0)
+for _f, _sfx, _what in zip(figs, ("a", "b"), ("full set", "SFARI Score 1+2 subset")):
+    pdf = drfig.panel(A_.out + "_" + _sfx)
+    figprov.save_figure(_f, pdf, inputs=[GANDAL, F3, _SFARI_CSV, OUT_MAP, HGNC_TXT], script=__file__, savefig_kwargs={"bbox_inches": None},
+                        note=f"R22 {DR.VARIANT} mirror. Supplementary build key S16{_sfx.upper()} ({_what}) Gandal 2018 cross-disorder directional concordance, MGI strict 1:1 join (Ensembl, else Entrez, else HGNC symbol); margin-expected concordance and Fisher p (full set): " + "; ".join(f"{d} {EXP[d][0]:.1f}% p={EXP[d][1]:.2g}" for d in DPLOT) + f"; figsize={FS1}")
 
 # ---------------------------------------------------------------------------
 # Summary block

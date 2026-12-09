@@ -50,10 +50,10 @@ def load(fn):
     return d
 
 figprov.apply_arial()
-plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "axes.unicode_minus": True})   # R22 (R-L2-62): U+2212 in tick labels
 fig = plt.figure(figsize=FS)
 ax0 = fig.add_axes(RECTS[0]); ax1 = fig.add_axes(RECTS[1], sharey=ax0)
-ymax = 0; summ = []
+ymax = 0; summ = []; LIMS = []
 data = [(ax0, F23, "mdx23", "mdx23 vs WT\n(Dp427 loss)"), (ax1, F52, "mdx52", "mdx52 vs WT\n(Dp427 + Dp140 loss)")]
 for ax, fn, mut, title in data:
     d = load(fn); X, Y = d.avg_log2FC, d.Y
@@ -68,14 +68,14 @@ for ax, fn, mut, title in data:
     ax.scatter([], [], s=7, color="white", edgecolor="black", lw=.35, label=f"in the {len(SET136)} ({int(d.in136.sum())})")
     ax.axhline(-np.log10(0.05 / N_FEAT), color="#555", lw=.6, ls=":")
     for v in (-0.25, 0.25): ax.axvline(v, color="#555", lw=.6, ls=":")
-    lim = np.abs(X).max() * 1.05
-    ax.set_xlim(-lim, lim)
+    lim = np.abs(X).max() * 1.05; LIMS.append(lim)
     ymax = max(ymax, Y.max())
     ax.set_xlabel("log2FC", fontsize=6.5); ax.set_title(title, fontsize=7); ax.tick_params(labelsize=6)
     summ.append(dict(contrast=f"{mut} vs WT", lower=int(d.lo.sum()), higher=int(d.hi.sum()),
                      in136_sig=int((d.call & d.in136).sum()), in136_lower=int((d.lo & d.in136).sum()),
                      in136_higher=int((d.hi & d.in136).sum()), xlim=round(float(lim), 3), ymax=round(float(Y.max()), 2)))
 ax0.set_ylim(-0.03 * ymax * 1.08, ymax * 1.08)
+for ax in (ax0, ax1): ax.set_xlim(-max(LIMS), max(LIMS))   # R22 (R-L2-70): the two volcanos share one x range
 for ax in (ax0, ax1):
     ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor="none", framealpha=1, borderpad=0.15, fontsize=6.0, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.25, handlelength=0.8)
 plt.setp(ax1.get_yticklabels(), visible=False)

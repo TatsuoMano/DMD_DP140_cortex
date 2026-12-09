@@ -58,6 +58,21 @@ def color(n):
     if n in("Cadm1","Nectin3"): return "#16a085"
     return "#E69F00" if eff.get(n)=="DP140_loss_Down" else "#009E73"   # direction pair shared with Figure 3B (r4 PD-r4-389)
 pos=nx.spring_layout(G,seed=7,k=1.1)
+# R22 (R-L2-30): a node lying on an edge it is not part of (Dcx on Pde10a-Pde8b) is moved off that edge, perpendicular to it
+_span=max(np.ptp([v[0] for v in pos.values()]), np.ptp([v[1] for v in pos.values()])); _thr=0.09*_span
+for _it in range(50):
+    _mv=False
+    for _u,_v in G.edges():
+        _a,_b=np.asarray(pos[_u],float),np.asarray(pos[_v],float); _d=_b-_a; _L=np.hypot(*_d)
+        for _w in G.nodes():
+            if _w in (_u,_v): continue
+            _c=np.asarray(pos[_w],float); _t=float((_c-_a)@_d)/_L**2
+            if not 0.05<_t<0.95: continue
+            _q=_a+_t*_d; _r=_c-_q; _dist=np.hypot(*_r)
+            if _dist<_thr:
+                _n=_r/_dist if _dist>1e-9 else np.array([-_d[1],_d[0]])/_L
+                pos[_w]=_q+_n*_thr*1.05; _mv=True; print(f"  R22: moved {_w} off the edge {_u}-{_v} ({_dist/_span:.3f} -> {_thr*1.05/_span:.3f} of the span)")
+    if not _mv: break
 fig,ax=plt.subplots(figsize=tuple(_A.figsize) if _A.figsize else cell(1, 1))
 nx.draw_networkx_edges(G,pos,ax=ax,alpha=0.25,width=0.6)
 deg=dict(G.degree())
@@ -106,11 +121,13 @@ def _touch_labels():
         placed.append(best[4]); print(f"  label {n}: penalty {best[0]:.0f}")
 _touch_labels()
 
-ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)\n{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p={ppi_p_str}",fontsize=7)
+ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)",fontsize=7,pad=12)   # R22 (R-L2-76): second line drawn below it with the exponent attached
+from _psup import ptext
+ptext(ax, 0.5, 1.0, ppi_p, prefix=f"{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p=", fontsize=7, transform=ax.transAxes, ha="center", va="bottom")
 ax.axis("off")
 import matplotlib.patches as mp
-ax.legend(handles=[mp.Patch(color="#E69F00",label="Dp140-loss Down"),
-                   mp.Patch(color="#009E73",label="Dp140-loss Up")],loc="upper center",bbox_to_anchor=(0.5,-0.02),ncol=2,frameon=False,fontsize=6)
+ax.legend(handles=[mp.Patch(color="#E69F00",label="lower in mdx52"),
+                   mp.Patch(color="#009E73",label="higher in mdx52")],loc="upper center",bbox_to_anchor=(0.5,-0.02),ncol=2,frameon=False,fontsize=6)
 _o = _A.out or str(OUT)
 figprov.save_figure(fig,_o,inputs=[str(TIERS),str(JOUT),APIJ],script=__file__,savefig_kwargs={"bbox_inches":None},note=f"R17 {DR.VARIANT} mirror. Supplementary build key S20C: STRING (v12, mouse, score >= 0.4) network of the {len(genes)} pseudo-bulk genes, LB2 query")
 print(f"wrote {OUT}.png/.pdf; main component: {sorted(main)}")

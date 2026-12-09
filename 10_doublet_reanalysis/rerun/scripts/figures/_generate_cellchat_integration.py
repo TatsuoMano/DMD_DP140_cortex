@@ -40,6 +40,14 @@ for r in csv.DictReader(open(DR.mirror(DS.F3))):
 
 rows = list(csv.DictReader(open(DR.mirror("2026-04-27_results_inventory/mouse_sciRNAseq3/Integrative/PN_receiver_delta_tables.csv"))))
 
+# R22 (R-L2-13, 2026-12-09): CellChat names a multi-subunit ligand or receptor as one upper-case complex
+# (GRIN1_GRIN2B, Glu-SLC1A2_GLS), which never equalled a gene symbol of the set, so GRIN1_GRIN2B carried no
+# asterisk although Grin2b is among the 125 genes. A ligand or receptor is now in the set when any of its
+# subunits is (complex split on "_" and "-", compared case-insensitively).
+_DEG_LC = {g.lower() for g in DEG_136}
+def in_set(name):
+    return any(part.lower() in _DEG_LC for part in name.replace("-", "_").split("_") if part)
+
 def stats_for_pair(ligand, receptor):
     full = []
     for r in rows:
@@ -79,8 +87,8 @@ for k, v in all_pairs.items():
         "n": len(v["data"]),
         "d52_mean": np.mean(d52s), "d23_mean": np.mean(d23s),
         "dp140_specific": abs(np.mean(d52s)) - abs(np.mean(d23s)),
-        "receptor_in_87": v["receptor"] in DEG_136,
-        "ligand_in_87":   v["ligand"] in DEG_136,
+        "receptor_in_87": in_set(v["receptor"]),
+        "ligand_in_87":   in_set(v["ligand"]),
     })
 
 # ----------------------------------------------------------------------
@@ -106,8 +114,8 @@ ax.axvline(0, color="black", lw=0.5)
 # y labels with receptor in 136-gene highlighted
 labels = []
 for s in top:
-    rec_mark = "*" if s["receptor"] in DEG_136 else ""
-    lig_mark = "*" if s["ligand"] in DEG_136 else ""
+    rec_mark = "*" if in_set(s["receptor"]) else ""
+    lig_mark = "*" if in_set(s["ligand"]) else ""
     # the specificity is folded into the tick label; as a separate ax.text at x=-0.20 it
     # overprinted the tick labels themselves
     labels.append(f"{lig_mark}{s['ligand']}→{s['receptor']}{rec_mark} ({s['pathway']}, n={s['n']})")
@@ -123,6 +131,8 @@ figprov.save_figure(fig, str(out.with_suffix("")), inputs=[DR.mirror(DS.F3), DR.
                     script=__file__, savefig_kwargs={"bbox_inches": None}, note=f"R17 {DR.VARIANT} mirror. Figure 6b top Dp140-specific ligand-receptor pairs to PN_L6_Htr2c (CellChat receiver deltas)")
 plt.close(fig)
 print(f"  ✓ {out.name}  ({len(top)} top DP140-specific pairs)")
+for i, s_ in enumerate(top, 1):
+    print(f"    {i:>2} {s_['ligand']}→{s_['receptor']}  ligand_in_set={int(s_['ligand_in_87'])} receptor_in_set={int(s_['receptor_in_87'])}")
 
 # The second output of this script (fig5g_dp140_loss_receptors_convergence, receptors in the 136-gene set that are
 # CellChat targets) was retired on 2026-09-25: it is in no composite and its labels predate the pseudo-bulk restructure.
