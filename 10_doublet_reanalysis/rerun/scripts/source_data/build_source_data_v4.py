@@ -201,6 +201,19 @@ def pb_words(s):
 # ----------------------------------------------------------------------------------------------
 # block model
 # ----------------------------------------------------------------------------------------------
+# R23 (2026-12-09, W-B-05): numeric ranges of developmental periods and ages ("8-12 pcw", "0-1 yr") with an en dash in the two
+# sheets that print them (Fig. 2 and Supplementary Fig. 8), in the copied v3 blocks (data and heading rows) and in the new blocks;
+# verify_raw compares the v3 file through the same function, and NB applies it to the expected values too.
+PERIOD_SHEETS = {"Fig. 2", "Supplementary Fig. 8"}
+_PERIOD_RANGE = re.compile(r"(?<![\w.])(\d+)-(\d+)(?=\+?\s?(?:pcw|yrs?|mos?|months|years)\b)")
+
+
+def period_dash(v, sheet):
+    if sheet in PERIOD_SHEETS and isinstance(v, str):
+        return _PERIOD_RANGE.sub("\\1\u2013\\2", v)
+    return v
+
+
 class Raw:
     """Copy of columns c0..c1 of a v3 sheet. mode: 'upper' (panel letters upper case) or ('supp', new_prefix_map)."""
     def __init__(self, sheet, panel, part, c0, c1, mode="upper", newprefix=None, stat_unit="", test="", note="", v3panel=None):
@@ -251,6 +264,7 @@ class Raw:
                             v = relabel_upper(pb_words(v))
                             self.pb_left += re.findall(r"\S*PB\S*", v)
                         cells[j] = (v, cell[1], cell[2])
+            cells = [None if c_ is None else (period_dash(c_[0], self.sheet), c_[1], c_[2]) for c_ in cells]   # R23 (W-B-05)
             out[r] = cells
         return out
 
@@ -272,6 +286,10 @@ class NB:
         self.stat_unit, self.test, self.source, self.note, self.status = stat_unit, test, source, note, status
         self.row_unit = row_unit
         self.exp = exp or {}
+        if sheet in PERIOD_SHEETS:   # R23 (W-B-05): written values and the expected values through the same function
+            self.title = period_dash(self.title, sheet)
+            self.cols = [(period_dash(h, sheet), [period_dash(v, sheet) for v in vals], d) for h, vals, d in self.cols]
+            self.exp = {period_dash(h, sheet): [period_dash(v, sheet) for v in e] for h, e in self.exp.items()}
         self.kind = "new"
         self.nrows = self.n + 2
 
@@ -528,6 +546,7 @@ def raw_letter(it, b):
 def verify_raw(name, it):
     """Compare a fresh read of the v3 file with the copied grid: data rows identical, heading rows only relabeled."""
     fresh = load_region(it.part, it.c0, it.c1)
+    fresh = {r: [None if c_ is None else (period_dash(c_[0], name), c_[1], c_[2]) for c_ in cells] for r, cells in fresh.items()}   # R23 (W-B-05)
     check(name, "layout", f"copied region {it.part}:{it.c0}-{it.c1} has the v3 row set", set(fresh) == set(it.grid))
     for bk in it.v3blocks:
         lt = raw_letter(it, bk)
@@ -1408,7 +1427,7 @@ def _fig4_cellwise_items():
             ("Down-113 module, WT mean = 1 (y)", L(v.WT_normalised), "Animal mean divided by the mean of the four WT animals (points).")]
     expd = {"Animal": v.Sample.tolist(), "Nuclei of the animal": [vk[s][0] for s in v.Sample],
             "Down-113 module, raw animal mean": [vk[s][1] for s in v.Sample], "Down-113 module, WT mean = 1 (y)": [vk[s][2] for s in v.Sample]}
-    items.append(NB(S, "C", "Fig. 4C. One row per animal: Down-113 module in PN_L6_Htr2c, WT mean = 1 (points; 12 animals). Unit: animals (4 per genotype). Test: Welch t test and exact permutation test on the animal means.",
+    items.append(NB(S, "C", "Fig. 4C. One row per animal: Down-113 module in PN_L6_Htr2c, WT mean = 1 (points; 12 animals). Unit: animals (4 per genotype). Test: Kruskal–Wallis, Welch t and exact permutation tests on the animal means.",   # R23 (W-B-04): the tests of Contents F21
                     cols, "animals (4 per genotype)", "Welch t test; exact permutation test (mdx23 vs mdx52)", exp=expd,
                     source="results/LA/G3a_pn_per_animal_values.tsv", row_unit="one row per animal"))
     means = {"WT": (sm.WT_mean, sm.WT_sd), "mdx23": (sm.mdx23_mean, sm.mdx23_sd), "mdx52": (sm.mdx52_mean, sm.mdx52_sd)}
@@ -1478,7 +1497,7 @@ def _fig4_cellwise_items():
                  ("Nuclei", "n_nuclei_total"), ("Fewest nuclei in one animal", "min_nuclei_per_animal")]:
         expe[h] = [gr.loc[c_, c] for c_ in g.celltype]
     check(S, "D", "PN_L6_Htr2c, top of the sort order, has the largest step", g.celltype.iloc[-1] == "PN_L6_Htr2c" or g.step140.iloc[-1] == g.step140.max())
-    items.append(NB(S, "D", f"Fig. 4D. One row per cell type ({NTY} types with at least 20 nuclei in every animal): Dp140-loss and Dp427-only steps of the Down-113 module with leave-one-animal-out ranges (bars and whiskers). Unit: animals (4 per genotype). Test: Welch t test on the animal means.",
+    items.append(NB(S, "D", f"Fig. 4D. One row per cell type ({NTY} types with at least 20 nuclei in every animal): Dp140-loss and Dp427-only steps of the Down-113 module with leave-one-animal-out ranges (bars and whiskers). Unit: animals (4 per genotype). Test: Welch t test on the animal means; two-sided Mann–Whitney U test with cell types as the unit (excitatory against glial cell types).",   # R23 (W-B-04): the tests of Contents F22
                     cols, "animals (4 per genotype)", "Welch t test on animal means (mdx23 vs mdx52)", exp=expe,
                     source="results/LA/G4_celltype_steps.tsv", row_unit="one row per cell type"))
     ev = rt(f"{RES}/LA/G4_exc_vs_glia.tsv"); ev = ev[ev.set == CWMOD].reset_index(drop=True)
@@ -2901,7 +2920,7 @@ CONTENTS_FIX = {
     ("Supplementary Fig. 14", "B"): dict(row_unit="one row per reference set"),
     ("Supplementary Fig. 13", "A"): dict(stat_unit="genes (7,384 expressed genes); nuclei (MAST block)"),   # R23 (RV-36): final Supplementary Fig. 16a
     ("Supplementary Fig. 20", "C"): dict(row_unit="one row per STRING edge among the 40 pseudo-bulk genes; one row per node; one enrichment row",
-                                         test="STRING PPI enrichment test; empirical test against expression-matched random sets"),   # R23 (RV-35): final Supplementary Fig. 15c
+                                         test="STRING PPI enrichment test; empirical test against expression-matched random sets in Supplementary Data 16, sheet STRING null"),   # R23 (RV-35, W-B-03): final Supplementary Fig. 15c; the matched-set test is not in this sheet (build key 16 = final Supplementary Data 10)
     ("Supplementary Fig. 16", "A"): dict(row_unit="one row per bar or signature gene",
                                          test="two-sided exact binomial test against an even split of signs, Benjamini–Hochberg over six comparisons; two-sided Fisher exact test of sign association"),
     ("Supplementary Fig. 16", "B"): dict(row_unit="one row per bar",

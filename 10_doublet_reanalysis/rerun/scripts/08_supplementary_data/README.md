@@ -90,3 +90,9 @@ of key 11, author-year references of key 13 (`k13_ref`), numbered notes of key 3
 in the Discussion) left out of the text check of key 5. Source Data (`v4/build_source_data_v4.py`): Contents units and tests (Fig. 2d, 4c,
 4d, Supplementary Figs. 6, 15c, 16a), Welch–Satterthwaite, the STRING API p below 1×10⁻¹⁶, epoch names and en-dash ranges of the
 Supplementary Fig. 8c donor blocks.
+
+Second pass (R23, W-B-03 to W-B-07 of `r22/reverify/report_R23_B.md`): `notation_all` writes ≥ and ≤ in every text cell of every file
+(headers, values, README items; manifest sheet entries follow); the seed-11 note names section B of the class-test script. Source Data:
+Contents F88 says where the matched-set test of Supplementary Fig. 15c is (Supplementary Data 10, sheet STRING null); the Fig. 4c and 4d
+block titles (and so Contents column C) name the tests of column F; `period_dash()` gives every period or age range of the sheets Fig. 2
+and Supplementary Fig. 8 an en dash, in the copied v3 blocks (`Raw`, checked by `verify_raw` through the same function) and the new ones (`NB`).

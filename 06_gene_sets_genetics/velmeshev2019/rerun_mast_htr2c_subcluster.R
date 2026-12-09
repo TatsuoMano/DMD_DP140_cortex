@@ -1,6 +1,8 @@
 # Re-run of the MAST test of the ASD-reference HTR2C+ sub-cluster (Velmeshev et al. 2019 L5/6 re-clustering, cluster "1"),
 # as in autism_scRNA.Rmd (ncnp-trx40, 2024-11-19): FindMarkers(Control vs ASD, group.by = "diagnosis", test.use = "MAST"),
 # significant = p_val_adj < 0.05 & |avg_log2FC| > 0.5. Compares with the 2024 output significant_genes.csv.
+# The list reported in the article (p_val_adj < 0.05, |avg_log2FC| > 0.25, MT- genes excluded; 63 genes) is written from the full table
+# markers_all_rerun.csv by filter_significant_noMT.R in this folder (added 2026-12-09, after the run; the code below is unchanged).
 suppressMessages({library(Seurat); library(MAST)})
 args <- commandArgs(trailingOnly = TRUE); obj_path <- args[1]; ref_csv <- args[2]; out_dir <- args[3]
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

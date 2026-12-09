@@ -283,7 +283,7 @@ def k15():
         readme_insert(wb, key, "Rows", [("Rows", "Animal-level GSEA", str(len(G))), ("Rows", "Animal-level sweep", str(len(Sw)))], "rows of the added sheets")
     readme_insert(wb, key, "Column", [("Column", f"Animal-level GSEA: {c}", d) for c, d in gcols] + [("Column", f"Animal-level sweep: {c}", d) for c, d in scols], "columns of the added sheets")
     readme_insert(wb, key, "Note", [("Note", "Animal-level GSEA: 1", "The first run and the " + SEED2 + " use the animal-level (pseudo-bulk DESeq2) Wald statistic of the Dp140-loss step. The two runs of the matched test differ only in the random seed; the first run is the source of the Run 1 rows of the sheet Animal-level ranking for the primary definition."),
-                                    ("Note", "Animal-level GSEA: 2", "The seed-11 run is a repeat of the animal-level class-test script with random seed 11 (Run 1 of the sheet Animal-level ranking used seed 5); it is not Run 2 of that sheet, which applies the sampler of the cell-wise class tests to the animal-level ranking."),   # R23 (RV-27)
+                                    ("Note", "Animal-level GSEA: 2", "The seed-11 run is section B of the animal-level class-test script, which draws the matched sets with its own generator seeded 11 (section A, the source of Run 1 of the sheet Animal-level ranking, uses seed 5); it is not Run 2 of that sheet, which applies the sampler of the cell-wise class tests to the animal-level ranking."),   # R23 (RV-27)
                                     ("Note", "Animal-level sweep: 1", "The sweep p are two-sided and computed in a separate run (seeds 20261000 plus the number of bins); the matched p of the main setting are one-sided.")],
                   "notes of the added sheets")
     text(wb, key, "README", "in the animal-level sheet it comes from a 4 vs 4 animal pseudo-bulk model", "in the animal-level sheets it comes from a 4 vs 4 animal pseudo-bulk model",
@@ -509,11 +509,27 @@ def _notation(t):
     return t
 
 
+def _ge(t):
+    return re.sub(r" ?<= ?", " ≤ ", re.sub(r" ?>= ?", " ≥ ", t))
+
+
+def _ge_obj(o):
+    if isinstance(o, str):
+        return _ge(o)
+    if isinstance(o, list):
+        return [_ge_obj(x) for x in o]
+    if isinstance(o, dict):
+        return {k: _ge_obj(v) for k, v in o.items()}
+    return o
+
+
 def notation_all():
-    """RV-44: README text column of every file: ≥, ≤, ×, 0–1 and ×10⁻ⁿ for the ASCII forms. The Item column is left as it is,
-    because its column names repeat the headers of the data sheets."""
+    """RV-44: README text column of every file: ≥, ≤, ×, 0–1 and ×10⁻ⁿ for the ASCII forms.
+    W-B-06 (R23 second pass): ≥ and ≤ also in every other text cell (data-sheet headers and values, README items, which repeat
+    the headers); runs after every builder check, and the manifest's sheet entries (column names and definitions) follow."""
     for key in range(1, 17):
-        wb = openpyxl.load_workbook(_path(key)); ws = wb["README"]; n = 0
+        wb = openpyxl.load_workbook(_path(key)); n = 0; nd = 0
+        ws = wb["README"]
         for r in range(1, ws.max_row + 1):
             c = ws.cell(r, 3); v = c.value
             if isinstance(v, str):
@@ -521,8 +537,20 @@ def notation_all():
                 if w != v:
                     c.value = w; n += 1
                     _log(key, "README", f"text {c.coordinate}", v, w, "RV-44: mathematical notation")
-        if n:
+        for ws in wb.worksheets:
+            cnt = 0; ex = None
+            for row in ws.iter_rows():
+                for c in row:
+                    v = c.value
+                    if isinstance(v, str) and (">=" in v or "<=" in v):
+                        w = _ge(v); c.value = w; cnt += 1; ex = ex or (c.coordinate, v, w)
+            if cnt:
+                nd += cnt
+                _log(key, ws.title, f"{cnt} text cells (first {ex[0]})", ex[1], ex[2], "W-B-06: ≥ and ≤ in headers, values and README items")
+        if n or nd:
             save(wb, key)
+            e = _entry(key)
+            e["sheets"] = _ge_obj(e["sheets"])
         wb.close()
 
 

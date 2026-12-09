@@ -121,4 +121,7 @@ EDITS = [
      "RV-27 (coordinator decision), RV-43, RV-32, RV-33, RV-45, RV-44 of the R22 re-verification"),
     ("sd4_dr_56.py", "NAMED_LEFT_OUT: Rorb, Htr2c", "NAMED_LEFT_OUT: Rorb, Htr2c, S100b, Npy",
      "the R22 Discussion (commit dea734b) names the retrograde-profiled ventral mPFC types by their markers (L5 S100b, L6 Npy); cell-type markers are left out of sheet 2 by the existing rule; the text check stopped the build; no workbook cell changes"),
+    ("sd4_dr_r22.py", "README note 'Animal-level GSEA: 2' calls the seed-11 run a repeat of the script; '>=' kept outside the README text column",
+     "the seed-11 run is section B of the script with its own generator seeded 11; ≥ and ≤ in every text cell of every file (headers, values, README items), manifest sheet entries follow",
+     "W-B-07, W-B-06 of the R23 verification (r22/reverify/report_R23_B.md)"),
 ]
