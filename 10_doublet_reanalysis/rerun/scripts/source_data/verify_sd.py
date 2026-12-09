@@ -266,7 +266,7 @@ spot("6c mean Δ52 − Δ23", "差 −0.0195", round(r[0]["Difference, mdx52 min
 _, r = block_table("Fig. 6", "Fig. 6b. The 18")
 spot("6b rank 1-3", "1 Tenm4→Adgrl3、2 Cadm1→Cadm1（n=7）、3 Tenm2→Adgrl3", [f"{y['Ligand']}→{y['Receptor']}" for y in r[:3]] + [r[1]["Interactions scored in both contrasts"]],
      [f"{y['Ligand']}→{y['Receptor']}" for y in r[:3]] == ["Tenm4→Adgrl3", "Cadm1→Cadm1", "Tenm2→Adgrl3"] and r[1]["Interactions scored in both contrasts"] == 7)
-_, r = block_table("Fig. 7", "Fig. 7B. Per-mouse")
+_, r = block_table("Fig. 7", "Fig. 7B. Per-animal mean")   # R24 (R-L7-03): block title
 regs = list(dict.fromkeys(y["Regulon"] for y in r))
 spot("7b regulons", "9 regulon（Elk4、Ascl1、Fos、Ebf2、Zkscan5、Hdac2、Thra、Klf7、Hivep2）", regs, regs == ["Elk4", "Ascl1", "Fos", "Ebf2", "Zkscan5", "Hdac2", "Thra", "Klf7", "Hivep2"])
 _, r = block_table("Fig. 7", "Fig. 7D (continued). Test")

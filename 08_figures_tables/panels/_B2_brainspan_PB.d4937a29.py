@@ -19,6 +19,7 @@ from statsmodels.nonparametric.smoothers_lowess import lowess
 
 plt.rcParams.update({"axes.spines.top":False,"axes.spines.right":False,"pdf.fonttype":42})
 figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62, R-L2-71): U+2212 in tick labels; "18 pcw" carries its unit
+from _pfmt import arial_mathtext; arial_mathtext()   # R24 (R-L2-42, 2026-12-10): mathtext mapped to Arial, for italic gene symbols
 
 BS = (os.environ["DMD_ROOT"] + "/Analysis/2026-06-19_additional_9_analyses/brainspan")
 EFF = (os.environ["DMD_ROOT"] + "/Analysis/2026-06-19_additional_9_analyses/F3_v5_DP140_effect_136.csv")
@@ -120,8 +121,8 @@ ax.errorbar([lx(x[1]) for x in bs],[x[2] for x in bs],yerr=[x[3] for x in bs],
             fmt="o",color="#34495e",ms=3,capsize=2,lw=0.9,zorder=5,label="period mean ± 95% CI")
 ax.set_xticks([lx(v) for v in XT]); ax.set_xticklabels(XL,fontsize=6); ax.tick_params(labelsize=6)
 ax.set_xlabel("age (log scale)",fontsize=6.5)
-ax.set_ylabel("DMD expression, log2(RPKM+1)",fontsize=6.5)
-ax.set_title("Total DMD, BrainSpan (gene level;\nnot isoform-resolved)",fontsize=7)
+ax.set_ylabel(r"$\mathit{DMD}$ expression, log2(RPKM+1)",fontsize=6.5)   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
+ax.set_title("Total $\\mathit{DMD}$, BrainSpan (gene level;\nnot isoform-resolved)",fontsize=7)   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
 _legend(ax,fontsize=6,loc="lower right",frameon=False,handlelength=1.0,labelspacing=0.25,borderaxespad=0.2)
 figprov.save_figure(fig, (_A.out if _A.panel == "A" and _A.out else f"{FIGD}/fig2_supp_BrainSpan_DP140"), inputs=[], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600}, note="Figure S8A total DMD gene-level BrainSpan trajectory")
 plt.close(fig)

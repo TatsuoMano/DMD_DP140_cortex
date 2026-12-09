@@ -25,15 +25,20 @@ d = um.merge(lab, on="cell", how="inner"); assert len(d) == len(um) == len(lab),
 ct = pd.crosstab(d.subcluster_rederived.astype(str), d.subcluster.astype(str)); print("re-derived (rows) vs paper (cols):\n", ct.to_string())
 agree = sum(ct.max(axis=1)) / len(d); print(f"label agreement after best matching: {agree:.4f}")
 figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
-COL = {0: "#1b9e77", 1: "#d95f02", 2: "#7570b3", 3: "#e7298a"}   # colour-vision-safe (Dark2)
+COL = {0: "#e08a1e", 1: "#c0392b", 2: "#7b241c", 3: "#f1948a"}   # R24 (R-L2-28): IT-like in the orange and NP-like in the reds of the human sub-clusters of Figure 1d (IT-like #e08a1e, NP-like #c0392b)
 NAME = {0: "sc0 (IT-like)", 1: "sc1 (NP-like)", 2: "sc2 (NP-like)", 3: "sc3 (NP-like)"}
 fig = plt.figure(figsize=tuple(A_.figsize))
 ax = fig.add_axes([0.21, 0.13, 0.76, 0.76])
 rng = np.random.default_rng(0); order = rng.permutation(len(d))
 ax.scatter(d.UMAP_1.values[order], d.UMAP_2.values[order], s=1.2, c=[COL[int(s)] for s in d.subcluster.values[order]], edgecolor="none", rasterized=True)
+_SIDE = {0: "left", 1: "above", 2: "above", 3: "above"}   # R24 (R-L2-23): each label beside its own cloud (was on the cluster median, over the points)
 for s in sorted(d.subcluster.unique()):
-    q = d[d.subcluster == s]; ax.text(q.UMAP_1.median(), q.UMAP_2.median(), f"sc{int(s)}", ha="center", va="center", fontsize=6.5, fontweight="bold",
-                                      bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.75))
+    q = d[d.subcluster == s]
+    if _SIDE.get(int(s), "above") == "left":
+        _x, _y, _ha, _va = q.UMAP_1.quantile(0.005) - 0.4, q.UMAP_2.median(), "right", "center"
+    else:
+        _x, _y, _ha, _va = q.UMAP_1.median(), q.UMAP_2.quantile(0.995) + 0.4, "center", "bottom"
+    ax.text(_x, _y, f"sc{int(s)}", ha=_ha, va=_va, fontsize=6.5, fontweight="bold")
 ax.set_aspect("equal"); ax.set_xlabel("UMAP 1", fontsize=6.5); ax.set_ylabel("UMAP 2", fontsize=6.5); ax.tick_params(labelsize=6)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.set_title(f"PN_L6_Htr2c sub-clusters (n={len(d):,})", fontsize=7, loc="left")

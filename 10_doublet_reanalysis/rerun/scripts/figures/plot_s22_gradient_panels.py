@@ -175,7 +175,7 @@ def panel(key, step, stem, order):
     fig = plt.figure(figsize=FS); ax = fig.add_axes(RECT)
     for g in ["excitatory", "interneuron", "glia"]:
         s = m[m.group == g]
-        ax.scatter(s.x, s[step], s=14, color=GCOL[g], edgecolor="black", lw=0.3, zorder=3, label=GLAB[g])
+        ax.scatter(s.x, s[step], s=14, color=GCOL[g], edgecolor="black", lw=0.3, zorder=2.9 if g == "glia" else 3, label=GLAB[g])   # R24 (R-L2-54): glia below, IN_Vip no longer under ODC; labels stay on top
     ax.axhline(0, color="black", lw=0.5)
     ax.set_xscale("function", functions=(lambda v: np.sign(v) * np.sqrt(np.abs(v)), lambda v: np.sign(v) * np.square(v)))
     ax.set_xlim(-0.04, XMAX); ax.set_ylim(*YLIM)

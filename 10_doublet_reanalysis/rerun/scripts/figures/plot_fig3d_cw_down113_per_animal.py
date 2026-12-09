@@ -20,7 +20,8 @@ for i, c in enumerate(["WT", "mdx23", "mdx52"]):
 ax.set_xticks([0, 1, 2]); ax.set_xticklabels(["WT", "mdx23", "mdx52"], fontsize=6.5)
 ax.set_xlim(-0.375, 2.375); ax.set_ylim(0.5, 1.15)
 ax.set_ylabel(f"{SETN} module per animal\n(WT mean = 1)", fontsize=6.5); ax.tick_params(labelsize=6)
-ax.set_title(f"{SETN} per animal\nWelch p={sm.welch_p_23_vs_52:.2g}\nexact p={sm.exact_perm_p_23_vs_52:.2g}", fontsize=7)
+ax.text(0.03, 0.02, f"mdx23 vs mdx52\nWelch p={sm.welch_p_23_vs_52:.2g}\nexact p={sm.exact_perm_p_23_vs_52:.2g}", transform=ax.transAxes, ha="left", va="bottom", fontsize=6.5)   # R24 (R-L2-31): the comparison named, placed as in Supplementary Fig. 11c
+ax.set_title(f"{SETN} per animal", fontsize=7)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 save(fig, "v4_fig3d_cw_down113_per_animal", [f"{LA}/G3a_pn_per_animal_values.tsv", f"{LA}/G3a_pn_per_animal_summary.tsv"], __file__,
      f"Fig 4c (R17, {DR.VARIANT} mirror) CW {SETN} per animal; figsize={FS}; axes rect {RECT} from fig3d_pb_down31_per_animal")

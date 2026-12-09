@@ -17,7 +17,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_fb_common import *
 MOD = sys.argv[sys.argv.index("--module") + 1] if "--module" in sys.argv else "CW_Down113"
 NAME = {"CW_Down113": f"Down-{NC['cw_down']}", "PB_Down31": f"Down-{NC['pb_down']}"}[MOD]          # in-panel set names (author 2026-09-29: no CW / PB)
-QUAL = {"CW_Down113": "", "PB_Down31": " (animal-level)"}[MOD]      # the animal-level set says so, in the axis label
+QUAL = ""   # R24 (R-L2-51): "Down-23 module", as in the legend
 OUT = {"CW_Down113": "v4_fig4c_cw_subcluster_per_animal", "PB_Down31": "v4_s19f_pb_subcluster_per_animal"}[MOD]
 V = f"{DS.mod(MOD)}_eqWT_units"
 p = pd.read_csv(f"{LA}/G5_subcluster_per_animal.tsv", sep="\t"); SUB = ["sc0", "sc1", "sc2", "sc3"]

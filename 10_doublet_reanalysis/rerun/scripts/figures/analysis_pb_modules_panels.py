@@ -92,7 +92,7 @@ ap.add_argument("--set-qual", default="", help="qualifier after the set name in 
 ap.add_argument("--axes-rect", nargs=4, type=float, help="fixed axes rectangle (figure fractions) instead of constrained_layout")
 A_ = ap.parse_args(); A_.out = drfig.panel(A_.out)
 if A_.set_name == "auto": A_.set_name = f"Down-{NC['pb_down']}"   # R17: set size of the mirror
-NAME, QUAL = A_.set_name, A_.set_qual
+NAME, QUAL = A_.set_name, ""   # R24 (R-L2-51): --set-qual " (animal-level)" no longer drawn; the axes say "Down-23 module", as the legend
 def _fig(FS):
     if A_.axes_rect:
         f_ = plt.figure(figsize=FS); return f_, f_.add_axes(A_.axes_rect)
@@ -156,7 +156,7 @@ if A_.panel in ("E", "both"):
     hi_ = max(0, _pair.step140_LOO_max.max(), _pair.step427_LOO_max.max(), _pair.step140.max(), _pair.step427.max())
     ax.set_xlim(lo_ - 0.05 * (hi_ - lo_), hi_ + 0.05 * (hi_ - lo_)); ax.set_ylim(-1.168, len(ctp) + 0.168)   # the range of Figure 4d (same rule)
     if FS[0] < 3.0:   # 4x6-unit cell of the NC grid: three short lines
-        ax.set_xlabel(f"step in {NAME}{QUAL}\n(per-animal means, WT = 1)", fontsize=6.5)
+        ax.set_xlabel(f"step in {NAME} module\n(WT = 1)", fontsize=6.5)   # R24 (R-L2-32, R-L2-51): as Figure 4d
         ax.set_title("Genotype steps by cell type\nfilled: Dp140-loss, mdx23 − mdx52\nhatched: Dp427-only, WT − mdx23", fontsize=7)
     else:
         ax.set_xlabel(f"step in the {NAME}{QUAL} module (per-animal means, WT = 1)", fontsize=6.5)

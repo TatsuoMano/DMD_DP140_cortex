@@ -27,7 +27,7 @@ _g4 = pd.read_csv(f"{LA}/G4_celltype_steps.tsv", sep="\t"); _pair = _g4[_g4.set.
 lo_ = min(0, _pair.step140_LOO_min.min(), _pair.step427_LOO_min.min(), _pair.step140.min(), _pair.step427.min())
 hi_ = max(0, _pair.step140_LOO_max.max(), _pair.step427_LOO_max.max(), _pair.step140.max(), _pair.step427.max())   # over both modules of the pair
 ax.set_xlim(lo_ - 0.05 * (hi_ - lo_), hi_ + 0.05 * (hi_ - lo_)); ax.set_ylim(-1.168, len(g) + 0.168)   # R17: as before for 16 types, top edge at the number of types
-ax.set_xlabel(f"step in Down-{NC['cw_down']}\n(per-animal means, WT = 1)", fontsize=6.5)
+ax.set_xlabel(f"step in Down-{NC['cw_down']} module\n(WT = 1)", fontsize=6.5)   # R24 (R-L2-32): the same axis name as panel e
 ax.set_title("Genotype steps by cell type\nfilled: Dp140-loss, mdx23 − mdx52\nhatched: Dp427-only, WT − mdx23", fontsize=7)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 save(fig, "v4_fig3e_cw_step_by_celltype", [f"{LA}/G4_celltype_steps.tsv"], __file__, f"Fig 4d (R17, {DR.VARIANT} mirror) CW Down-{NC['cw_down']} steps by cell type ({len(g)} types); figsize={FS}; axes rect {RECT}; xlim {tuple(round(v, 4) for v in ax.get_xlim())} over the CW and PB Down modules of the {DR.VARIANT} mirror from fig3e_dp140step_by_celltype")

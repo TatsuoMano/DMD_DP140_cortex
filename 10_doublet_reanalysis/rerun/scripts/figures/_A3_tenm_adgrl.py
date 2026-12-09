@@ -140,9 +140,9 @@ def main():
                              "mdx52 − mdx23\n(Dp140-loss step)"]):
         im = ax.imshow(g, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
         ax.set_xticks(range(len(sources)))
-        ax.set_xticklabels(sources, rotation=90, fontsize=6)
+        ax.set_xticklabels(sources, rotation=90, fontsize=5)   # R24 (R-L2-38): adjacent rotated labels nearly touched; 5 pt and a narrower colour bar (wider columns)
         ax.set_title(title.replace("\n", " "), fontsize=6.5, pad=2)
-        ax.set_yticks(range(len(pairs))); ax.set_yticklabels(pairs, fontsize=6)
+        ax.set_yticks(range(len(pairs))); ax.set_yticklabels([p.replace("-", "→") for p in pairs], fontsize=6, style="italic")   # R24 (R-L2-29): gene symbols italic, pair separator as in 6b
         # mark missing with light hatch
         for i in range(len(pairs)):
             for j in range(len(sources)):
@@ -150,7 +150,7 @@ def main():
                     ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1,
                                  facecolor="#eeeeee", edgecolor="none", zorder=1))
     axes[-1].set_xlabel("Presynaptic source", fontsize=6.5)   # R23 (RV-58)
-    cbar = fig.colorbar(im, ax=axes, fraction=0.04, pad=0.02, shrink=0.5)
+    cbar = fig.colorbar(im, ax=axes, fraction=0.03, pad=0.015, shrink=0.5)
     cbar.set_label("Δ communication probability", fontsize=6); cbar.ax.tick_params(labelsize=6)
 
     figprov.save_figure(

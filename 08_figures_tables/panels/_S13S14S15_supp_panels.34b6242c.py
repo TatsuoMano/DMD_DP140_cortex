@@ -22,6 +22,7 @@ def _panel_axes(n, sel, figsize, **kw):
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
 from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
+import matplotlib as _mpl; _mpl.rcParams["mathtext.sf"] = "Arial:italic"   # R24 (R-L2-42): \mathsf = italic Arial with italic digits (\mathit sets the 2 of HTR2C upright), as R23 did for Fig. 3c
 import os, sys, csv, argparse, collections
 import numpy as np
 from scipy import stats
@@ -60,7 +61,7 @@ if A_.panel in ("S13C", "all"):
             ("Dp140 first exon", "Dp140", "#c0392b"), ("Dp71 first exon", "Dp70", "#CC79A7")]   # isoform colours fixed across S1D, S2B, S3C, S3D (r4 PD-r4-406)
     _MK = {"DMD locus": "o", "Dp427 5' proxy": "s", "Dp140 first exon": "D", "Dp71 first exon": "^"}   # shape and line style as well as colour (r4 PD-r4-404)
     _LS = {"DMD locus": "-", "Dp427 5' proxy": "--", "Dp140 first exon": "-", "Dp71 first exon": ":"}
-    _SH = {"DMD locus": "DMD", "Dp427 5' proxy": "Dp427", "Dp140 first exon": "Dp140", "Dp71 first exon": "Dp71"}
+    _SH = {"DMD locus": r"$\mathit{DMD}$", "Dp427 5' proxy": "Dp427", "Dp140 first exon": "Dp140", "Dp71 first exon": "Dp71"}
     fig, ax = plt.subplots(figsize=FS, constrained_layout=True)
     for name, fn, col in sets:
         s = {l.strip() for l in open(f"{BCD}/barcodes_{fn}_FCtx1.txt") if l.strip()}
@@ -68,7 +69,7 @@ if A_.panel in ("S13C", "all"):
         for ct in LAY:
             cs = [c for c, t in wl.items() if t == ct]
             v.append(100 * sum(1 for c in cs if c in s) / len(cs))
-        ax.plot([0, 1, 2], v, color=col, marker=_MK[name], ls=_LS[name], lw=1.2, ms=4, label=name)
+        ax.plot([0, 1, 2], v, color=col, marker=_MK[name], ls=_LS[name], lw=1.2, ms=4, label=name.replace("DMD", r"$\mathit{DMD}$"))   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
         ax.text(2.14, v[2], f"{_SH[name]} {v[2]:.0f}%", color=col, fontsize=6, va="center")   # clear of the end marker
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(LAB, fontsize=6.5); ax.tick_params(labelsize=6)
     ax.set_xlim(-0.2, 3.0); ax.set_ylabel("nuclei positive (%)", fontsize=6.5)
@@ -85,7 +86,7 @@ if A_.panel in ("S14D", "all"):
     fig, axes = plt.subplots(1, 2, figsize=FS, sharey=True, constrained_layout=True)
     for ax, (title, cts) in zip(axes, [("within L5/6", ["Ex_Neuron_L56"]), ("within L2/3 and L4 (control)", ["Ex_Neuron_L23", "Ex_Neuron_L4"])]):
         x = np.arange(4); w = 0.36; ds = [(s, t) for s in ["FCtx1", "FCtx2"] for t in ["PacBio", "ONT"]]
-        for j, (lab, sel) in enumerate([("HTR2C+", True), ("HTR2C−", False)]):
+        for j, (lab, sel) in enumerate([(r"$\mathsf{HTR2C}$+", True), (r"$\mathsf{HTR2C}$−", False)]):
             v = []
             for sample, tech in ds:
                 wl, hp = ann(sample); dp = DP[(sample, tech)]
@@ -99,7 +100,8 @@ if A_.panel in ("S14D", "all"):
     axes[1].legend(fontsize=6, frameon=False, loc="upper right", ncol=2, handlelength=0.9, columnspacing=0.8)
     axes[0].text(0.02, 0.99, "OR 1.95, 1.85 and 1.92 where estimable, all p>0.12\n(FCtx2 PacBio: one Dp140+ deep-layer nucleus in total)\nNanopore, both donors: Cochran–Mantel–Haenszel OR 1.86, p=0.072",
                  transform=axes[0].transAxes, ha="left", va="top", fontsize=6)
-    axes[1].text(0.02, 0.99, "Upper layers, Nanopore: OR 0.93 and 0.92, " + pfmt(1.0),   # R22 (R-L2-19): the two Nanopore datasets only; R23 (RV-48): in bar order, FCtx1 (7/73 vs 141/1,376, OR 0.929) then FCtx2 (5/101 vs 113/2,115, OR 0.923)
+    axes[1].text(0.02, 0.99, "L2/3 and L4, Nanopore: OR 0.93 and 0.92, " + pfmt(1.0),   # R24 (R-L2-49, 2026-12-10): the pooled group is L2/3 with L4, not "upper layers"
+                   # R22 (R-L2-19): the two Nanopore datasets only; R23 (RV-48): in bar order, FCtx1 (7/73 vs 141/1,376, OR 0.929) then FCtx2 (5/101 vs 113/2,115, OR 0.923)
                  transform=axes[1].transAxes, ha="left", va="top", fontsize=6)
     save(fig, f"{ROOT}/Manuscript/Figures/figures_for_final/SupFig14/sfig14d_htr2c_within_layer",
          "S4D DP140+ rate in HTR2C+ against HTR2C- nuclei, within a layer", [f"{N}/RESULTS_htr2c_within_layer.md"], FS)

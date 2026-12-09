@@ -36,6 +36,7 @@ A_ = ap.parse_args()
 FS = tuple(A_.figsize) if A_.figsize else cell(3, 2)
 
 figprov.apply_arial()
+from _pfmt import arial_mathtext; arial_mathtext()   # R24 (R-L2-42, 2026-12-10): mathtext mapped to Arial, for italic gene symbols
 
 def _panel_axes(n, sel, figsize, **kw):
     """Return (fig, axes) where only the selected panel lands on the saved figure.
@@ -89,7 +90,7 @@ for ax, (key, title) in zip(axes, SETS):
 for (x, lab, c), ha in zip(MARK, ("right", "center", "left")):
     axes[0].text(x / 1e6, axes[0].get_ylim()[1] * 0.99, lab, fontsize=6, color=c, ha=ha, va="top")
 if _SEL in (None, 3):
-    axes[-1].set_xlabel("chrX position (Mb, hg38); DMD is on the minus strand, so 5′ is at the right",
+    axes[-1].set_xlabel(r"chrX position (Mb, hg38); $\mathit{DMD}$ is on the minus strand, so 5′ is at the right",  # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
                         fontsize=6)
 figprov.save_figure(fig, A_.out, inputs=inputs, script=__file__,
                     note=f"Appendix: DMD-locus coverage in each of the four long-read datasets; figsize={FS}",

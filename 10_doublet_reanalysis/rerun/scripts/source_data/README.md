@@ -34,3 +34,12 @@ the STRING API enrichment); in-place changes: Supplementary Fig. 10f all 19 test
 freedom, Fig. 5a p labels as drawn. `build_parts_dr.py`: Fig. 6a without the stale top-15 column, Fig. 6b asterisks by complex subunit,
 Fig. 3d mouse Htr2c cells, Supplementary Fig. 11c test statistics and degrees of freedom, Supplementary Fig. 19 margin-expected values for
 the three disorders, Supplementary Fig. 22 target-count header. `make_copy.py` was not changed.
+
+Night check of 2026-12-09 (R24, 2026-12-10): `v4/build_source_data_v4.py` (the original): Fig. 4c test block with the WT-against-mdx52 exact
+permutation test (`_r24_perm`, which reproduces the mdx23-against-mdx52 p of the summary table); Supplementary Fig. 5b Breslow–Day block
+(`r24_s5b`, in `R24_EXTRA`); copied blocks: the Supplementary Fig. 9b title (`R24_RAW_TITLES`) and the region labels of the Supplementary Fig. 8b
+exon rows from the hg19 Dp260 first exons (`r24_rows`, applied to the copied grid and to the fresh read of `verify_raw`); titles of Fig. 5a
+(continued), Supplementary Figs. 6, 13a, 14a–d and 16a (continued), the Supplementary Fig. 10f header and the covariate label of Supplementary
+Fig. 13a; `CONTENTS_FIX` for Fig. 4c, Supplementary Figs. 5b and 8b. `build_parts_dr.py`: Fig. 7b and 7d titles "Per-animal mean AUCell activity".
+`verify_sd.py`: the Fig. 7b title it looks up. `make_copy.py` was not changed (159 replacements, all matched). Diff:
+the cell-by-cell diff of round R24 kept with the project records.

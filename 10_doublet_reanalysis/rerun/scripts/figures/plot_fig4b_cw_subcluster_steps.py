@@ -17,7 +17,7 @@ from plot_fb_common import *
 plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62): U+2212 in tick labels
 MOD = sys.argv[sys.argv.index("--module") + 1] if "--module" in sys.argv else "CW_Down113"
 NAME = {"CW_Down113": f"Down-{NC['cw_down']}", "PB_Down31": f"Down-{NC['pb_down']}"}[MOD]          # in-panel set names (author 2026-09-29: no CW / PB)
-QUAL = {"CW_Down113": "", "PB_Down31": " (animal-level)"}[MOD]      # the animal-level set says so, in the axis label
+QUAL = ""   # R24 (R-L2-51): "(animal-level)" read as the unit of the pooled-nucleus bars; the module is named "Down-23 module" as in the legend
 OUT = {"CW_Down113": "v4_fig4b_cw_subcluster_steps", "PB_Down31": "v4_s19e_pb_subcluster_steps"}[MOD]
 a = pd.read_csv(f"{LA}/G5_subcluster_steps.tsv", sep="\t")
 pair = a[a.set.isin([DS.mod("CW_Down113"), DS.mod("PB_Down31")])]
@@ -34,7 +34,7 @@ ax.axhline(0, color="black", lw=0.6)
 cols = ["pooled_step427", "pooled_step140", "eqwt_step427", "eqwt_step140", "eqwt_step427_LOO_min", "eqwt_step140_LOO_min", "eqwt_step427_LOO_max", "eqwt_step140_LOO_max"]
 lo_ = min(0, pair[cols].min().min()); hi_ = pair[cols].max().max()          # over both modules of the pair
 ax.set_ylim(lo_ - 0.06 * (hi_ - lo_), hi_ + 0.08 * (hi_ - lo_)); ax.set_xlim(-0.546, 3.546)
-ax.set_xticks(x); ax.set_xticklabels(s.subcluster, fontsize=6.5); ax.set_ylabel(f"change in {NAME}{QUAL}\n(WT = 1 units)", fontsize=6.5, labelpad=2.5); ax.tick_params(labelsize=6.5); ax.tick_params(axis="y", pad=2)   # R23 (left edge): the y-axis title started left of the page; tick-label pad 2 pt and label pad 2.5 pt as Fig. 4a, axes rectangle unchanged (Fig. 4e and Supplementary Fig. 11e)
+ax.set_xticks(x); ax.set_xticklabels(s.subcluster, fontsize=6.5); ax.set_ylabel(f"step in {NAME} module\n(WT = 1)", fontsize=6.5, labelpad=2.5); ax.tick_params(labelsize=6.5); ax.tick_params(axis="y", pad=2)   # R23 (left edge): the y-axis title started left of the page; tick-label pad 2 pt and label pad 2.5 pt as Fig. 4a, axes rectangle unchanged (Fig. 4e and Supplementary Fig. 11e)
 ax.legend(fontsize=6, frameon=False, loc="upper center", bbox_to_anchor=((0.5 - RECT[0]) / RECT[2], -0.14), ncol=3, handlelength=1, columnspacing=0.6, handletextpad=0.4)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.set_title(f"{NAME} steps per sub-cluster", fontsize=7, loc="left")

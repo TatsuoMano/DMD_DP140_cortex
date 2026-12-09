@@ -79,7 +79,7 @@ for yi, vals in _vals.items():
 ax.set_yticks(y)
 ax.set_yticklabels([f"{g} (n={int(t):,})" for g, t in zip(groups, tot)], fontsize=6)
 ax.invert_yaxis()
-ax.set_xlim(0, 136); ax.set_xticks([0, 50, 100]); ax.set_xlabel("nuclei with an isoform assignment (%)", fontsize=6.5)   # R22 (R-L2-45); ax.tick_params(axis="x", labelsize=6)
+ax.set_xlim(0, 136); ax.set_xticks([0, 50, 100]); ax.set_xlabel("nuclei with an isoform assignment (%)", fontsize=6.5); ax.tick_params(axis="x", labelsize=6)   # R22 (R-L2-45); R24 (R-L2-35, 2026-12-10): the R22 comment had swallowed the tick_params call, so the x ticks fell back to 10 pt
 for sp in ("top", "right", "left"):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis="y", length=0)

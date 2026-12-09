@@ -78,7 +78,7 @@ figprov.apply_arial()
 fig = plt.figure(figsize=tuple(_A.figsize) if _A.figsize else (6.6, 3.5))
 ax_b = fig.add_axes([0.26, 0.50, 0.71, 0.38])     # intersection sizes
 ax_m = fig.add_axes([0.26, 0.16, 0.71, 0.30])     # membership dots
-ax_s = fig.add_axes([0.055, 0.16, 0.085, 0.30])    # per-database totals
+ax_s = fig.add_axes([0.02, 0.16, 0.07, 0.30])   # R24 (R-L2-30): per-resource totals moved left, room for "GenCC NDD"
 
 x = np.arange(len(order))
 down = [sum(1 for _, d in members[k] if d == "DP140_loss_Down") for k in order]
@@ -107,7 +107,7 @@ for xi, k in zip(x, order):
         ax_m.plot(xi, j, "o", ms=5.5, zorder=2,
                   color="#34495e" if n in k else "#d5dae1")
 ax_m.set_yticks(range(len(names)))
-ax_m.set_yticklabels(names, fontsize=7)   # R23 (RV-53)
+ax_m.set_yticklabels([{"SFARI": "SFARI 1+2", "GenCC": "GenCC NDD"}.get(n, n) for n in names], fontsize=7)   # R24 (R-L2-30): the names of panel a
 ax_m.tick_params(axis="y", length=0, pad=6)
 ax_m.set_xticks([]); ax_m.invert_yaxis()
 for sp in ax_m.spines.values():

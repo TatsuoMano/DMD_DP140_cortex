@@ -36,6 +36,7 @@ R140 = int(np.where(S == DP140_START)[0][0]) + 1
 R71 = int(np.where(S == DP71_START)[0][0]) + 1
 
 figprov.apply_arial(); plt.rcParams["axes.unicode_minus"] = True   # R22 (R-L2-62)
+from _pfmt import arial_mathtext; arial_mathtext()   # R24 (R-L2-42, 2026-12-10): mathtext mapped to Arial, for italic gene symbols
 fig, axes = plt.subplots(2, 1, figsize=FS, sharex=True,
                          gridspec_kw=dict(height_ratios=[2.0, 1]), constrained_layout=True)
 BANDS = [(0.5, R140 - 0.5, "#eaf0f7"), (R140 - 0.5, R71 - 0.5, "#fdeeea"), (R71 - 0.5, len(S) + 0.5, "#eef7ef")]
@@ -70,7 +71,7 @@ ax.bar(r, lr, color=np.where(lr > 0, "#c0392b", "#3b6db5"), width=0.85, zorder=3
 for x in (1, R140, R71): ax.axvline(x, color="#444", ls="--", lw=0.6, zorder=2)
 ax.set_ylim(-5.8, 4.6)
 ax.set_ylabel("log2 early fetal/adult", fontsize=6)   # R22 (R-L2-71): the legend term
-ax.set_xlabel(f"DMD union-exon index, 5′ to 3′ ({len(S)} annotation rows, even spacing)", fontsize=6)   # 94 union rows exceed the 79 Dp427 exons (author 2026-11-04)
+ax.set_xlabel(f"$\\mathit{{DMD}}$ union-exon index, 5′ to 3′ ({len(S)} annotation rows, even spacing)", fontsize=6)   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)   # 94 union rows exceed the 79 Dp427 exons (author 2026-11-04)
 ax.tick_params(labelsize=6)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 a, b = lr[:R140 - 1], lr[R140 - 1:R71 - 1]

@@ -5,7 +5,7 @@ gutter_mm: 3
 label_style: lower
 out_dir: .
 cols: 3
-row_height: cell
+row_height: solve   # R24 (R-L2-53, 2026-12-10): a and b redrawn 2.785 in tall (were 2.205 in); the row height is solved from them
 note: "R17 (2026-10-22): mouse panels redrawn from the doublet-rerun main mirror (Analysis/2026-10-20_doublet_reanalysis/rerun/, copies in rerun/scripts/figures/, run_panels.py --mirror main), new v4 panel names; the earlier composite stays in Figures/composite/. Before: Figure S18 (ligand/receptor expression), the A and B of the former S17."
 rows:
   - - {file: panels/v4_s18a_lr_dotplot_genotype.pdf, cell: 1x1, label: A}

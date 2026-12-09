@@ -24,9 +24,9 @@ in Supplementary Data 15; result tables are the Supplementary Data and Source Da
 | `05_mouse_differential/` | cell-wise and per-animal differential expression, mixed models, leave-one-animal-out, power, and module scores | 38 |
 | `06_gene_sets_genetics/` | class-level tests, resource overlaps, GO, STRING, cross-disorder concordance, the idiopathic ASD reference, MAGMA and scDRS | 47 |
 | `07_communication_regulons/` | CellChat and SCENIC regulon analyses | 17 |
-| `08_figures_tables/` | figure panel scripts (the exact versions recorded by the panels' provenance sidecars), composite layouts, and the builders of the Supplementary Data and Source Data files | 135 |
+| `08_figures_tables/` | figure panel scripts (the exact versions recorded by the panels' provenance sidecars), composite layouts, and the builders of the Supplementary Data and Source Data files | 141 |
 | `09_shared/` | shared helpers imported by several scripts (figure saving with provenance, plotting style) | 5 |
-| `10_doublet_reanalysis/` | the doublet reanalysis of the mouse data (2026-10-20 to 2026-10-22): server scripts (doublet calls, relabeling, downstream steps L00-L15 and T00-T04), the local mirror tools and the copies of the local analyses, figure panels, Supplementary Data and Source Data run on the new data, and the comparison with the earlier analysis; the folder layout of the project is kept | 270 |
+| `10_doublet_reanalysis/` | the doublet reanalysis of the mouse data (2026-10-20 to 2026-10-22): server scripts (doublet calls, relabeling, downstream steps L00-L15 and T00-T04), the local mirror tools and the copies of the local analyses, figure panels, Supplementary Data and Source Data run on the new data, and the comparison with the earlier analysis; the folder layout of the project is kept | 271 |
 | `environment/` | R sessionInfo of the mouse pipeline and of the CellChat runs, the Python package versions recorded by the figure provenance sidecars, and the Python and R versions of the organoid reanalysis (`organoid_reanalysis_versions.txt`) | |
 | `MANIFEST.tsv` | path, sha256, status (current, replaced, partly replaced) and the replacing files, Methods step, figure or table served, source path in the project (folder names after the renaming described in EDITS.md), evidence that the file is the version used | |
 | `EDITS.md` | every path replacement and wording edit made in the copies | |
@@ -59,7 +59,8 @@ current project file with the recorded sha256 or the snapshot that the provenanc
   the authors' layout and were kept as they are (EDITS.md).
 - Paths: see EDITS.md for the environment variables that replace the absolute paths.
 - The composite layouts (`08_figures_tables/composites/`) carry in `target:` the page profile of the journal they were laid out for,
-  a parameter of the layout tool.
+  a parameter of the layout tool. The supplementary composites are named by their working number; the article numbers them by
+  first citation. Working name -> article figure: FigureS1 -> Supplementary Fig. 1, FigureS2 -> Supplementary Fig. 2, FigureS3 -> Supplementary Fig. 3, FigureS4 -> Supplementary Fig. 4, FigureS5 -> Supplementary Fig. 5, FigureS6 -> Supplementary Fig. 6, FigureS7 -> Supplementary Fig. 7, FigureS8 -> Supplementary Fig. 8, FigureS9 -> Supplementary Fig. 9, FigureS10 -> Supplementary Fig. 10, FigureS11 -> Supplementary Fig. 12, FigureS12 -> Supplementary Fig. 13, FigureS13 -> Supplementary Fig. 16, FigureS14 -> Supplementary Fig. 17, FigureS15 -> Supplementary Fig. 18, FigureS16 -> Supplementary Fig. 19, FigureS17 -> Supplementary Fig. 20, FigureS18 -> Supplementary Fig. 21, FigureS19 -> Supplementary Fig. 11, FigureS20 -> Supplementary Fig. 15, FigureS21 -> Supplementary Fig. 22, FigureS22 -> Supplementary Fig. 14.
 - The mouse results of the article come from the doublet reanalysis (next section). Scripts of the earlier mouse analysis that it
   replaced stay in the numbered folders for the record and are marked `replaced` or `partly replaced` in MANIFEST.tsv, with the
   replacing files in `replaced_by`.
@@ -183,18 +184,18 @@ The outputs are not in the repository; the article's values are in Supplementary
 
 | panel | script |
 |---|---|
-| Fig. 1a | `08_figures_tables/panels/_UMAP_pair.110959a3.py` |
+| Fig. 1a | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
 | Fig. 1b | `08_figures_tables/panels/_UMAP_pair.6e03ba25.py` |
 | Fig. 1c | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.4132c764.py` |
-| Fig. 1d | `08_figures_tables/panels/_UMAP_pair.110959a3.py` |
-| Fig. 1e | `08_figures_tables/panels/_UMAP_pair.6e03ba25.py` |
+| Fig. 1d | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
+| Fig. 1e | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
 | Fig. 1f | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.28cf56e9.py` |
 | Fig. 2a | `03_development_organoids/full_reaudit_E_brainspan_exon/analysis_brainspan_dp140_exon.py` |
 | Fig. 2b | `08_figures_tables/panels/_F2C_dp140_by_timepoint.25d6a3f9.py` |
 | Fig. 2c | `08_figures_tables/panels/_F2A_organoid_umap.66a201c9.py` |
 | Fig. 2d | `08_figures_tables/panels/_F2B_marker_dotplot.da9593db.py` |
 | Fig. 2e | `08_figures_tables/panels/_UMAP_pair.110959a3.py` |
-| Fig. 2f | `08_figures_tables/panels/_F2D_newbornn_vs_others.72e26723.py` |
+| Fig. 2f | `08_figures_tables/panels/_F2D_newbornn_vs_others.025e9469.py` |
 | Fig. 3a | `09_shared/cellwise_primary/plot_v4_fig3a_schematic.py` |
 | Fig. 3b | `10_doublet_reanalysis/rerun/scripts/figures/plot_subcluster_umap.py` |
 | Fig. 3c | `10_doublet_reanalysis/rerun/scripts/figures/_F7_subcluster_PB.py` |
@@ -204,42 +205,43 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Fig. 4c | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig3d_cw_down113_per_animal.py` |
 | Fig. 4d | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig3e_cw_step_by_celltype.py` |
 | Fig. 4e | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4b_cw_subcluster_steps.py` |
-| Fig. 4f | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.py` |
+| Fig. 4f | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.52e2fa6a.py` |
 | Fig. 5a | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig5a_cw_class_shift_universe.py` |
 | Fig. 5b | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig5b_membership_136.py` |
 | Fig. 6a | `10_doublet_reanalysis/rerun/scripts/figures/_F5A_cellchat_receiver.py` |
 | Fig. 6b | `10_doublet_reanalysis/rerun/scripts/figures/_generate_cellchat_integration.py` |
 | Fig. 6c | `10_doublet_reanalysis/rerun/scripts/figures/_A3_tenm_adgrl.py` |
 | Fig. 7a | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig7a_regulon_cellwise.py` |
-| Fig. 7b | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.b2dfdfee.py` |
+| Fig. 7b | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.py` |
 | Fig. 7c | `10_doublet_reanalysis/rerun/scripts/figures/plot_v4_fig7b_targets_136.py` |
 | Fig. 7d | `10_doublet_reanalysis/rerun/scripts/figures/_F6_v4_fig7d_hivep2.py` |
-| Supplementary Fig. 1a | `08_figures_tables/panels/_S1F_fctx_umap.a2ee86d1.py` |
-| Supplementary Fig. 1b | `08_figures_tables/panels/_S1F_fctx_umap.a2ee86d1.py` |
+| Supplementary Fig. 1a | `08_figures_tables/panels/_S1F_fctx_umap.eb7aa417.py` |
+| Supplementary Fig. 1b | `08_figures_tables/panels/_S1F_fctx_umap.eb7aa417.py` |
 | Supplementary Fig. 1c | `08_figures_tables/panels/_F1C_celltype_rate.dc441667.py` |
-| Supplementary Fig. 1d | `08_figures_tables/panels/_S1E_dp140_zoom.8921496c.py` |
-| Supplementary Fig. 2a | `08_figures_tables/panels/_S13_technology_comparison.4a82caf2.py` |
-| Supplementary Fig. 2b | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` |
+| Supplementary Fig. 1d | `08_figures_tables/panels/_S1E_dp140_zoom.39cbe212.py` |
+| Supplementary Fig. 2a | `08_figures_tables/panels/_S13_technology_comparison.bb55fa40.py` |
+| Supplementary Fig. 2b | `08_figures_tables/panels/_S13S14S15_supp_panels.6c0b348e.py` |
 | Supplementary Fig. 2c | `08_figures_tables/panels/_S13_technology_comparison.dc0b1f0d.py` |
 | Supplementary Fig. 2d | `08_figures_tables/panels/_S4DE_saturation.bcd7bee0.py` |
 | Supplementary Fig. 2e | `08_figures_tables/panels/_S4DE_saturation.bcd7bee0.py` |
-| Supplementary Fig. 3a | `08_figures_tables/panels/_S1AB_locus_coverage.f447240a.py` |
-| Supplementary Fig. 3b | `08_figures_tables/panels/_S1D_isoform_composition.ae249d22.py` |
-| Supplementary Fig. 3c | `08_figures_tables/panels/_S1C_isoform_rates.bb436f04.py` |
+| Supplementary Fig. 3a | `08_figures_tables/panels/_S1AB_locus_coverage.61557f60.py` |
+| Supplementary Fig. 3b | `08_figures_tables/panels/_S1D_isoform_composition.55c01667.py` |
+| Supplementary Fig. 3c | `08_figures_tables/panels/_S1C_isoform_rates.641bf091.py` |
 | Supplementary Fig. 3d | `08_figures_tables/panels/_S1AB_locus_coverage.f447240a.py` |
-| Supplementary Fig. 4a | `08_figures_tables/panels/_S17_dataset_coverage.d4fe6489.py` |
-| Supplementary Fig. 4b | `08_figures_tables/panels/_S17_dataset_coverage.d4fe6489.py` |
-| Supplementary Fig. 4c | `08_figures_tables/panels/_S17_dataset_coverage.d4fe6489.py` |
-| Supplementary Fig. 4d | `08_figures_tables/panels/_S17_dataset_coverage.d4fe6489.py` |
-| Supplementary Fig. 5a | `08_figures_tables/panels/_F1B_umap_htr2c.cef35fc1.py` |
-| Supplementary Fig. 5b | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` |
-| Supplementary Fig. 5c | `08_figures_tables/panels/_F1_panels_DE.1296ba4a.py` |
-| Supplementary Fig. 5d | `08_figures_tables/panels/_S13S14S15_supp_panels.338057ba.py` |
+| Supplementary Fig. 4a | `08_figures_tables/panels/_S17_dataset_coverage.2684cba7.py` |
+| Supplementary Fig. 4b | `08_figures_tables/panels/_S17_dataset_coverage.2684cba7.py` |
+| Supplementary Fig. 4c | `08_figures_tables/panels/_S17_dataset_coverage.2684cba7.py` |
+| Supplementary Fig. 4d | `08_figures_tables/panels/_S17_dataset_coverage.2684cba7.py` |
+| Supplementary Fig. 5a | `08_figures_tables/panels/_F1B_umap_htr2c.4105603f.py` |
+| Supplementary Fig. 5b | `08_figures_tables/panels/_F1_panels_DE.eed41a72.py` |
+| Supplementary Fig. 5c | `08_figures_tables/panels/_F1_panels_DE.eed41a72.py` |
+| Supplementary Fig. 5d | `08_figures_tables/panels/_S13S14S15_supp_panels.34b6242c.py` |
 | Supplementary Fig. 6 | `02_human_single_cell/full_reaudit_F_allen_htr2c/analysis_plot_htr2c_subclass.py` |
-| Supplementary Fig. 7a | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.6bb6f3c8.py` |
+| Supplementary Fig. 7a | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.ba4a83f7.py` |
+| Supplementary Fig. 7b | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` |
 | Supplementary Fig. 7c | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` |
-| Supplementary Fig. 8a | `08_figures_tables/panels/_B2_brainspan_PB.38c65fa8.py` |
-| Supplementary Fig. 8b | `08_figures_tables/panels/_S9C_dmd_exon_profile.aa00c1ad.py` |
+| Supplementary Fig. 8a | `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` |
+| Supplementary Fig. 8b | `08_figures_tables/panels/_S9C_dmd_exon_profile.ac60e809.py` |
 | Supplementary Fig. 8c | `10_doublet_reanalysis/rerun/scripts/figures/plot_s8_brainspan_cw_module.py` |
 | Supplementary Fig. 9a | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` |
 | Supplementary Fig. 9b | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` |
@@ -288,9 +290,11 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Supplementary Fig. 20f | `10_doublet_reanalysis/rerun/scripts/figures/plot_S20_diff_heatmap.py` |
 | Supplementary Fig. 21a | `10_doublet_reanalysis/rerun/scripts/figures/_S10AB_LR_dotplots.py` |
 | Supplementary Fig. 21b | `10_doublet_reanalysis/rerun/scripts/figures/_S10AB_LR_dotplots.py` |
-| Supplementary Fig. 22 | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.py` |
+| Supplementary Fig. 22 | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.ab2f4bee.py` |
 
-## Random seeds set in the scripts
+## Random seeds set as literals in the scripts
+
+Seeds passed through variables or command-line arguments (for example the AUCell seed sweep) are described in the Methods and in the scripts themselves.
 
 | file | line | seed |
 |---|---|---|
@@ -364,8 +368,8 @@ The outputs are not in the repository; the article's values are in Supplementary
 | `08_figures_tables/panels/_S15_scdrs_three_gwas.8d0f9009.py` | 128 | 0 |
 | `08_figures_tables/panels/_S1F_fctx_umap.5397b9c4.py` | 54 | 0 |
 | `08_figures_tables/panels/_S1F_fctx_umap.8f5cdec1.py` | 54 | 0 |
-| `08_figures_tables/panels/_S1F_fctx_umap.a2ee86d1.py` | 54 | 0 |
 | `08_figures_tables/panels/_S1F_fctx_umap.cfc1bbb8.py` | 53 | 0 |
+| `08_figures_tables/panels/_S1F_fctx_umap.eb7aa417.py` | 54 | 0 |
 | `08_figures_tables/panels/_S2_mouse_umaps.py` | 17 | 0 |
 | `08_figures_tables/panels/_S4DE_saturation.8ed10fee.py` | 49 | 20260909 |
 | `08_figures_tables/panels/_S4DE_saturation.a184b72d.py` | 49 | 20260909 |
@@ -402,20 +406,24 @@ The outputs are not in the repository; the article's values are in Supplementary
 | `10_doublet_reanalysis/rerun/scripts/06_gene_sets_genetics/mgi_strict_orthology/run_analysis.py` | 218 | 20260903 |
 | `10_doublet_reanalysis/rerun/scripts/06_gene_sets_genetics/mgi_strict_orthology/run_analysis.py` | 225 | 20260903 |
 | `10_doublet_reanalysis/rerun/scripts/06_gene_sets_genetics/mgi_strict_orthology/run_analysis.py` | 236 | 20260903 |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/new_part_edits.py` | 129 | 20261020 |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_b.py` | 134 | 3 |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_r22.py` | 691 | 20261020 |
+| `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_dr_r22.py` | 694 | 20261020 |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_e.py` | 247 | 20260929 |
 | `10_doublet_reanalysis/rerun/scripts/08_supplementary_data/sd4_f2.py` | 430 | 20261005 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F3C_per_mouse_PB_top12.py` | 20 | 3 |
-| `10_doublet_reanalysis/rerun/scripts/figures/_F4C_string_PB50.py` | 60 | 7 |
+| `10_doublet_reanalysis/rerun/scripts/figures/_F4C_string_PB50.py` | 61 | 7 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F7_subcluster_PB.py` | 64 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_S15_scdrs_three_gwas.py` | 145 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` | 24 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/analysis_pb_modules_panels.py` | 112 | 1 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 928 | 7 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 984 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 985 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1014 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 962 | 7 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1019 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1020 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1049 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig3d_cw_down113_per_animal.py` | 17 | 1 |
+| `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.52e2fa6a.py` | 25 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.py` | 25 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_s13b_cw_down113_donor.py` | 16 | 2 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_subcluster_umap.py` | 32 | 0 |

@@ -14,6 +14,7 @@ panel A used the 87-gene overlap.
 Selection is now the DP140-specific mdx23-vs-mdx52 contrast (eBayes-moderated t),
 replacing the earlier mdx52-vs-WT selection which conflated DP427 and DP140 loss.
 """
+import os  # code release: paths read from the environment (EDITS.md)
 # --- R17 figure copy (stage 3 section 2, 2026-10-22) of Manuscript/Figures/figures_for_final/_F6_panels_PB50.py: inputs from the mirror of --mirror VARIANT
 # through drpaths (rerun/dr_paths.tsv), set sizes and labels from the mirror, output to composite_nc_trial_v4/panels ---
 import os as _o, sys as _s
@@ -208,14 +209,14 @@ _HFS = tuple(_HA.heatmap_figsize) if _HA.heatmap_figsize else cell(3, 1)
 fig, ax = plt.subplots(figsize=_HFS, constrained_layout=True)  # 3x1 cell unless --heatmap-figsize
 im = ax.imshow(Mz, aspect="auto", cmap="RdBu_r", vmin=-2, vmax=2)
 ax.set_yticks(range(len(reg_order)))
-ax.set_yticklabels([r.replace("(+)", "") for r in reg_order], fontsize=6, fontstyle="italic")
+ax.set_yticklabels([r.replace("(+)", "") for r in reg_order], fontsize=6, fontstyle="normal")   # R24 (R-L2-29): regulon names roman
 ax.set_xticks(range(len(mouse_order)))
 ax.set_xticklabels(mouse_order["Sample"], rotation=90, fontsize=6)
 for i, g in enumerate(mouse_order["Condition"]):
     ax.add_patch(plt.Rectangle((i - 0.5, -1.2), 1, 0.6, color=COL[g], clip_on=False))
-ax.set_title(f"Per-mouse AUCell activity of the {len(reg_order)} candidate regulons (row z-score)", fontsize=7, pad=10)
+ax.set_title(f"Per-animal mean AUCell activity of the {len(reg_order)} candidate regulons (row z score)", fontsize=7, pad=12)   # R24 (R-L2-33): 2 pt more between title and genotype bar; R-L7-03 wording (per-animal mean of nucleus AUCell, z score)
 cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
-cb.set_label("row z-score", fontsize=6.5); cb.ax.tick_params(labelsize=6)
+cb.set_label("row z score", fontsize=6.5); cb.ax.tick_params(labelsize=6)
 figprov.save_figure(fig, drfig.panel(_HA.heatmap_out or "v4_fig7b_regulon_heatmap"), inputs=_INPUTS, script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600}, note=("Figure 7A per-mouse AUCell activity of the candidate regulons (row z-score)" if not _HA.heatmap_out else f"Figure 7b (R17, {DR.VARIANT} mirror) per-mouse AUCell activity of the candidate regulons (row z-score); figsize={_HFS}; rows {[r.replace('(+)', '') for r in reg_order]}; vmin -2 vmax 2"))
 plt.close(fig)
 print("wrote fig6c_regulon_heatmap")

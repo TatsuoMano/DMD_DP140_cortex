@@ -54,8 +54,8 @@ STEPS = [
     ("S20B", "_F4B_membership_PB50.py", ["--figsize", "4.528", "2.205", "--out", "v4_s20b_pb_membership"]),
     ("S20C", "_F4C_string_PB50.py", ["--out", "v4_s20c_pb_string"]),    ("S22", "plot_s22_gradient_panels.py", []),
     ("S8C", "plot_s8_brainspan_cw_module.py", []),    ("S9", "_S2_mouse_umaps.py", []),    ("S16", "_A6_gandal_crossdisorder.py", ["--figsize", "6.85", "2.205", "--out", "v4_s16_gandal_concordance"]),
-    ("S18A", "_S10AB_LR_dotplots.py", ["--figsize", "2.205", "2.205", "--out", "v4_s18a_lr_dotplot_genotype", "--panel", "A"]),
-    ("S18B", "_S10AB_LR_dotplots.py", ["--figsize", "4.528", "2.205", "--out", "v4_s18b_ligand_dotplot_by_celltype", "--panel", "B"]),
+    ("S18A", "_S10AB_LR_dotplots.py", ["--figsize", "2.205", "2.785", "--out", "v4_s18a_lr_dotplot_genotype", "--panel", "A"]),
+    ("S18B", "_S10AB_LR_dotplots.py", ["--figsize", "4.528", "2.785", "--out", "v4_s18b_ligand_dotplot_by_celltype", "--panel", "B"]),   # R24 (R-L2-53, 2026-12-10): S18A and S18B 2.205 to 2.785 in tall (cells 4x5 and 8x5 of a 12-column grid), the 22 gene rows of A no longer touch
 ]
 
 

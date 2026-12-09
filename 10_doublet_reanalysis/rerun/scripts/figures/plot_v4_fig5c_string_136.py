@@ -78,7 +78,7 @@ xs = MAIN_W + 0.25
 ys = np.linspace(H - 0.45, 0.45, len(small))
 for c, y in zip(small, ys):
     sub = G.subgraph(c)
-    order = list(nx.dfs_preorder_nodes(sub, source=sorted(c, key=lambda n: -deg[n])[0]))
+    order = list(nx.dfs_preorder_nodes(sub, source=sorted(c, key=lambda n: (-deg[n], n))[0]))
     for j, n in enumerate(order):
         pos[n] = np.array([xs + 0.08 * (j % 2), y + 0.22 - 0.22 * j])
 
@@ -137,11 +137,12 @@ axbb = ax.get_window_extent(rr); placed = []
 def _near(bb, c):
     dx = max(bb.x0 - c[0], 0, c[0] - bb.x1); dy = max(bb.y0 - c[1], 0, c[1] - bb.y1); return np.hypot(dx, dy)
 worst = 0
+_FIX = {"Adcy9": 90}   # R24 (R-L2-55): ring angle (degrees) fixed for these labels
 for n in sorted(G.nodes(), key=lambda n: -deg[n]):
     nb = [PD[m] for m in G.neighbors(n)]; away = PD[n] - np.mean(nb, axis=0)
     away = away / (np.linalg.norm(away) or 1)
     best = None
-    for a in np.deg2rad(np.arange(0, 360, 15)):
+    for a in np.deg2rad([_FIX[n]] if n in _FIX else np.arange(0, 360, 15)):   # R24 (R-L2-55): Adcy9 fixed above its node; at the best-scoring ring place (lower left) it sat between its node and Dlgap2
         u = np.array([np.cos(a), np.sin(a)]); anc = PD[n] + u * (RAD[n] + 1.0 * px)
         ha = "left" if u[0] > 0.38 else ("right" if u[0] < -0.38 else "center")
         va = "bottom" if u[1] > 0.38 else ("top" if u[1] < -0.38 else "center")
@@ -173,7 +174,7 @@ fig.text(AX_RECT[0] + 0.005, 0.975, f"STRING interactions among the {N} genes (s
 h = [Line2D([0], [0], marker="o", ls="", ms=6, mfc=COL_D, mec="white", mew=0.4, label=f"lower in mdx52 ({n_down})"),
      Line2D([0], [0], marker="o", ls="", ms=6, mfc=COL_U, mec="white", mew=0.4, label=f"higher in mdx52 ({n_up})"),
      Line2D([0], [0], marker="o", ls="", ms=6, mfc="#dddddd", mec="black", mew=0.9, label=f"pseudo-bulk padj < 0.05 ({n_pb})")]
-for d_ in (1, 5, 15):
+for d_ in (1, 5, max(deg.values())):   # R24 (R-L2-55): the key ends at the largest degree drawn (14), not 15
     h.append(Line2D([0], [0], marker="o", ls="", ms=np.sqrt(10 + 7 * d_), mfc="#bbbbbb", mec="white", mew=0.4, label=f"degree {d_}"))
 fig.legend(handles=h, loc="upper left", bbox_to_anchor=(AX_RECT[0] + AX_RECT[2] + 0.005, AX_RECT[1] + AX_RECT[3]),
            frameon=False, fontsize=6, handletextpad=0.5, labelspacing=1.0, borderaxespad=0)

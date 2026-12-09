@@ -28,6 +28,7 @@ def _panel_axes(n, sel, figsize, **kw):
 _sys.path.insert(0, _os.path.expanduser("~/Dropbox/Research/DMD-research/Manuscript/Figures/figures_for_final"))
 from _cell import cell  # composite grid; see _cell.py
 from _pfmt import pfmt, arial_mathtext; arial_mathtext()   # p values in the manuscript style, exponent form via Arial-mapped mathtext
+import matplotlib as _mpl; _mpl.rcParams["mathtext.sf"] = "Arial:italic"   # R24 (R-L2-42): \mathsf = italic Arial with italic digits (\mathit sets the 2 of HTR2C upright), as R23 did for Fig. 3c
 import os, sys, csv, argparse, collections
 import numpy as np
 from scipy import stats
@@ -76,7 +77,7 @@ if A_.panel in ("S13C", "all"):
         for ct in LAY:
             cs = [c for c, t in wl.items() if t == ct]
             v.append(100 * sum(1 for c in cs if c in s) / len(cs))
-        ax.plot([0, 1, 2], v, color=col, marker=_MK[name], ls=_LS[name], lw=1.2, ms=4, label=name)
+        ax.plot([0, 1, 2], v, color=col, marker=_MK[name], ls=_LS[name], lw=1.2, ms=4, label=name.replace("DMD", r"$\mathit{DMD}$"))   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
         ax.text(2.14, v[2], f"{_SH[name]} {v[2]:.0f}%", color=col, fontsize=6, va="center")   # clear of the end marker
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(LAB, fontsize=6.5); ax.tick_params(labelsize=6)
     ax.set_xlim(-0.2, 3.0); ax.set_ylabel("nuclei positive (%)", fontsize=6.5)
@@ -93,7 +94,7 @@ if A_.panel in ("S14D", "all"):
     fig, axes = plt.subplots(1, 2, figsize=FS, sharey=True, constrained_layout=True)
     for ax, (title, cts) in zip(axes, [("within L5/6", ["Ex_Neuron_L56"]), ("within L2/3 and L4 (control)", ["Ex_Neuron_L23", "Ex_Neuron_L4"])]):
         x = np.arange(4); w = 0.36; ds = [(s, t) for s in ["FCtx1", "FCtx2"] for t in ["PacBio", "ONT"]]
-        for j, (lab, sel) in enumerate([("HTR2C+", True), ("HTR2C−", False)]):
+        for j, (lab, sel) in enumerate([(r"$\mathsf{HTR2C}$+", True), (r"$\mathsf{HTR2C}$−", False)]):
             v = []
             for sample, tech in ds:
                 wl, hp = ann(sample); dp = DP[(sample, tech)]
@@ -130,10 +131,11 @@ if A_.panel in ("S15", "S15A", "S15B", "S15C", "all"):
     # R22 (R-L2-10, 2026-12-09): the mouse HTR2C cells were left blank (dash). They are now filled from the
     # Htr2c column of the same table that Figure 3c draws (fraction of nuclei with at least one count).
     _EX = DR.mirror("2026-09-03_full_reaudit/K_pb_modules/data/PN_L6_Htr2c_extra_genes.csv"); _ex = _pd.read_csv(_EX)
-    mou = np.array([[round(100 * float((_ex.loc[_ex.subcluster.astype(str) == str(i), g[0] + g[1:].lower()] > 0).mean())) for g in HG] for i in [3, 2, 1, 0]])
-    print("mouse rows sc3..sc0 (TSHZ2, HTR2C, RORB, SYT6, FEZF2):", mou.tolist())
+    mou = np.array([[round(100 * float((_ex.loc[_ex.subcluster.astype(str) == str(i), g[0] + g[1:].lower()] > 0).mean())) for g in HG] for i in [0, 1, 2, 3]])   # R24 (R-L2-27): mouse rows sc0 to sc3, in the order of the human rows
+    print("mouse rows sc0..sc3 (TSHZ2, HTR2C, RORB, SYT6, FEZF2):", mou.tolist())
     M = np.vstack([hum, mou])
-    rows = [f"human {c} {NAME[c]}" for c in CL] + [f"mouse sc{i}" for i in [3, 2, 1, 0]]
+    _MNAME = {0: "IT-like", 1: "NP-like", 2: "NP-like", 3: "NP-like"}   # R24 (R-L2-27): the class names of Figure 3b
+    rows = [f"human {c} {NAME[c]}" for c in CL] + [f"mouse sc{i} {_MNAME[i]}" for i in [0, 1, 2, 3]]
     im = ax.imshow(M, cmap="Reds", vmin=0, vmax=100, aspect="auto")
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
@@ -142,7 +144,7 @@ if A_.panel in ("S15", "S15A", "S15B", "S15C", "all"):
                         color="white" if M[i, j] > 60 else "black")
             else:
                 ax.text(j, i, "-", ha="center", va="center", fontsize=6, color="#888")
-    ax.set_xticks(range(len(HG))); ax.set_xticklabels(HG, rotation=90, fontsize=6, style="italic")
+    ax.set_xticks(range(len(HG))); ax.set_xticklabels([f"{g}/{g[0] + g[1:].lower()}" for g in HG], rotation=90, fontsize=6, style="italic")   # R24 (R-L2-26): human symbol / mouse symbol, the column holds both species
     ax.set_yticks(range(len(rows))); ax.set_yticklabels(rows, fontsize=6)
     ax.axhline(len(CL) - 0.5, color="black", lw=0.8)
     ax.set_title("Marker-positive nuclei (%)", fontsize=7, loc="left")

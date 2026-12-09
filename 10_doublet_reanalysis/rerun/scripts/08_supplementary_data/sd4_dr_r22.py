@@ -554,9 +554,273 @@ def notation_all():
         wb.close()
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# R24 (2026-12-10, night check of 2026-12-09: RECONCILED_G1, G2, G4 of final_check_2026-12-09_night, action fix-workbook and the
+# workbook halves of R-L4-08, R-L9-02, R-L7-33)
+# ----------------------------------------------------------------------------------------------------------------------
+import itertools as _it
+
+
+def r24_k1():
+    key = 1; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "Two-group comparisons of Dp140 detection that support the text and legends: HTR2C+ L5/6 nuclei against every other FCtx1 nucleus, excitatory against inhibitory neurons, and Ex_Neuron_L56 sub-clusters 0 and 2 against sub-clusters 1, 3, and 4, per donor and platform.",
+         "Two-group comparisons of Dp140 detection computed for the text and legends (excitatory against inhibitory neurons, and Ex_Neuron_L56 sub-clusters 0 and 2 against sub-clusters 1, 3, and 4, per donor and platform), and one further descriptive contrast (HTR2C+ L5/6 nuclei against every other FCtx1 nucleus).",
+         "R-L1-21: the HTR2C+ L5/6 row is not quoted in the text or legends")
+    save(wb, key)
+
+
+def _r24_perm(a, b):
+    a = np.asarray(a, float); b = np.asarray(b, float); allv = np.concatenate([a, b]); obs = abs(a.mean() - b.mean())
+    d = [abs(allv[list(c)].mean() - np.delete(allv, list(c)).mean()) for c in _it.combinations(range(len(allv)), len(a))]
+    return float(np.mean(np.asarray(d) >= obs - 1e-12)), len(d)
+
+
+def _r24_animal(s):
+    s = s.replace("leave-one-mouse-out", "leave-one-animal-out").replace("Leave-one-mouse-out", "Leave-one-animal-out")
+    return s.replace("per-mouse", "per-animal").replace("Per-mouse", "Per-animal")
+
+
+def _r24_animal_obj(o):
+    if isinstance(o, str):
+        return _r24_animal(o)
+    if isinstance(o, list):
+        return [_r24_animal_obj(x) for x in o]
+    if isinstance(o, dict):
+        return {k: _r24_animal_obj(v) for k, v in o.items()}
+    return o
+
+
+def _r24_mouse_to_animal(wb, key, expect):
+    """R-L4-14: 'animal' for 'mouse' in leave-one-mouse-out and per-mouse pseudo-bulk, in every text cell (README rows, the column
+    header that a README item repeats, the Summary rows naming that column); the file names of the Summary source column hold neither phrase."""
+    n = 0
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                v = c.value
+                if isinstance(v, str):
+                    w = _r24_animal(v)
+                    if w != v:
+                        c.value = w; n += 1
+                        _log(key, ws.title, f"text {c.coordinate}", v, w, "R-L4-14: 'animal' throughout, as in the Description and the sheets")
+    assert n == expect, (key, n, expect)
+    e = _entry(key)
+    e["sheets"] = _r24_animal_obj(e["sheets"])
+
+
+def r24_k6():
+    key = 6; wb = openpyxl.load_workbook(_path(key))
+    _r24_mouse_to_animal(wb, key, 12)
+    # R-L1-13: exact permutation test of WT against mdx52 per module (Methods name it), next to the Welch test of the same comparison
+    ws = wb["Modules per animal"]
+    hdr = [c.value for c in ws[1]]
+    ci = {h: hdr.index(h) + 1 for h in ("Module", "Record type", "Genotype", "Raw module score (animal mean)", "Test", "Comparison", "Statistic", "p")}
+    mods = []
+    for r in range(2, ws.max_row + 1):
+        m = ws.cell(r, ci["Module"]).value
+        if m not in mods:
+            mods.append(m)
+    assert len(mods) == 3, mods
+    added = 0
+    for m in mods:
+        rows = [r for r in range(2, ws.max_row + 1) if ws.cell(r, ci["Module"]).value == m]
+        raw = {g: [float(ws.cell(r, ci["Raw module score (animal mean)"]).value) for r in rows if ws.cell(r, ci["Record type"]).value == "Animal" and ws.cell(r, ci["Genotype"]).value == g]
+               for g in ("WT", "mdx23", "mdx52")}
+        assert [len(raw[g]) for g in raw] == [4, 4, 4], (m, [len(raw[g]) for g in raw])
+        t = {(ws.cell(r, ci["Test"]).value, ws.cell(r, ci["Comparison"]).value): r for r in rows if ws.cell(r, ci["Record type"]).value == "Test"}
+        rp = t[("Exact permutation of the difference in means (70 splits)", "mdx23 vs mdx52")]
+        p23, n23 = _r24_perm(raw["mdx23"], raw["mdx52"])
+        assert n23 == 70 and abs(p23 - float(ws.cell(rp, ci["p"]).value)) < 1e-12, (m, p23, ws.cell(rp, ci["p"]).value)
+        pw, nw = _r24_perm(raw["WT"], raw["mdx52"])
+        assert nw == 70
+        rw = t[("Welch t (unequal variances)", "WT vs mdx52")]
+        ws.insert_rows(rw + 1, 1)
+        for j in range(1, len(hdr) + 1):
+            src = ws.cell(rp, j); dst = ws.cell(rw + 1, j)
+            dst.number_format = src.number_format; dst.alignment = src.alignment.copy(); dst.font = src.font.copy()
+            dst.value = src.value
+        ws.cell(rw + 1, ci["Comparison"]).value = "WT vs mdx52"
+        ws.cell(rw + 1, ci["p"]).value = pw
+        added += 1
+        _log(key, "Modules per animal", f"row inserted at {rw + 1}", "", f"{m} | Test | Exact permutation of the difference in means (70 splits) | WT vs mdx52 | p {pw:.6g}",
+             "R-L1-13: the Methods name the WT-vs-mdx52 exact permutation test; recomputed from the animal rows of the sheet (the same function gives the mdx23-vs-mdx52 p of the sheet)")
+    text(wb, key, "README", "Two-sided p (Test rows); the exact permutation p is the share of the 70 splits of the eight animals with an absolute difference in means at least as large as observed",
+         "Two-sided p (Test rows); the exact permutation p is the share of the 70 splits of the eight animals of the comparison with an absolute difference in means at least as large as observed",
+         "R-L1-13: the permutation test is given for two comparisons")
+    rr = [r for r in range(2, wb["README"].max_row + 1) if wb["README"].cell(r, 1).value == "Rows" and wb["README"].cell(r, 2).value == "Modules per animal"]
+    assert len(rr) == 1
+    c = wb["README"].cell(rr[0], 3); o = c.value; c.value = str(int(o) + added) if isinstance(o, str) else int(o) + added
+    _log(key, "README", f"text {c.coordinate}", o, c.value, "R-L1-13: rows of the sheet")
+    save(wb, key)
+    e = _entry(key)
+    for s in e["sheets"]:
+        if s["name"] == "Modules per animal":
+            s["n_rows"] = int(s["n_rows"]) + added
+            s["tests"] = [x.replace("Exact permutation test of the difference in means, mdx23 vs mdx52 (all 70 splits, 4 vs 4)",
+                                    "Exact permutation test of the difference in means, mdx23 vs mdx52 and WT vs mdx52 (all 70 splits, 4 vs 4)") for x in s["tests"]]
+
+
+def r24_k5():
+    key = 5; wb = openpyxl.load_workbook(_path(key))
+    _r24_mouse_to_animal(wb, key, 5)
+    save(wb, key)
+
+
+def r24_k15():
+    key = 15; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "Mean cell-wise z (from the Wilcoxon p, signed) of the class genes minus the mean of an expression-matched random gene set, in z units (20 detection bins, 20,000 draws)",
+         "Mean cell-wise z (from the Wilcoxon p, signed) of the class genes minus the mean of a detection-matched random gene set (20 bins of the cell-wise detection rate, 20,000 draws), in z units",
+         "R-L4-08: the matching variable of the cell-wise ranking is the detection rate")
+    save(wb, key)
+
+
+def r24_k9():
+    key = 9; wb = openpyxl.load_workbook(_path(key))
+    ws = wb["Test family"]
+    lab = {r: str(ws.cell(r, 1).value) for r in range(18, 26)}
+    assert all(lab[r].startswith("Nucleus-level Wilcoxon") for r in range(18, 24)) and lab[24].startswith("Nucleus-level mixed model") and lab[25].startswith("Animal-mean limma"), lab
+    text(wb, key, "README", "Rows 18 to 24 give the nucleus-level counterpart for mdx23 vs mdx52 (192 regulons tested, 41 at BH q<0.05: 16 lower and 25 higher in mdx52; Wilcoxon rank-sum test on nuclei, which treats nuclei as independent).",
+         "Rows 18 to 23 give the nucleus-level Wilcoxon counterpart for mdx23 vs mdx52 (192 regulons tested, 41 at BH q<0.05: 16 lower and 25 higher in mdx52; Wilcoxon rank-sum test on nuclei, which treats nuclei as independent), row 24 the nucleus-level mixed model, and row 25 the animal-mean limma.",
+         "R-L4-12: rows of the sheet Test family")
+    save(wb, key)
+
+
+def r24_k12():
+    key = 12; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "Parameters", "no seed set before Harmony integration;",
+         "no seed set before the Harmony integration of the annotation clustering (set.seed(20261020) before the Harmony integration of the re-clustering after doublet removal);",
+         "R-L9-02: 04_stability_check.R sets SEED_BASE (20261020) before RunHarmony")
+    text(wb, key, "Parameters", "Retained nuclei re-clustered with the procedure of the annotation clustering (log-normalization, Harmony across the 12 animals, resolution 1.5).",
+         "Retained nuclei re-clustered with the procedure of the annotation clustering (log-normalization, Harmony across the 12 animals with set.seed(20261020) before the integration, resolution 1.5).",
+         "R-L9-02: the seed of the re-clustering (04_stability_check.R lines 264-265)")
+    save(wb, key)
+
+
+def r24_k11():
+    key = 11; wb = openpyxl.load_workbook(_path(key))
+    S = "Datasets and resources"
+    text(wb, key, S, "SEAAD_MTG_whole_taxonomy.h5ad, raw counts (2024-02-13 release)",
+         "CZ CELLxGENE Discover dataset c2876b1b-06d8-4d96-a56b-5304f815b99a, Whole Taxonomy - MTG: Seattle Alzheimer's Disease Atlas (SEA-AD) (collection 1ca90a2d-2943-483d-b678-b809bf464c30), dataset version 92b37feb-aa2c-40d7-bd90-0a9b5ddb3b27 (published 2025-10-24, schema 7.0.0; file 92b37feb-aa2c-40d7-bd90-0a9b5ddb3b27.h5ad retrieved 2026-04-10), raw counts",
+         "R-L11-03: the object read (download log of the server copy: wget of datasets.cellxgene.cziscience.com/92b37feb-aa2c-40d7-bd90-0a9b5ddb3b27.h5ad on 2026-04-10; uns title and citation of the file; CELLxGENE versions API)")
+    text(wb, key, S, "28126_D84, 9,018 cells, excluded",
+         bk("28126_D84, 9,018 cells under the analysis bounds (9,019 in the regional check of Supplementary Data 3), excluded"),
+         "R-L1-24: which bound each count uses, as in Supplementary Data 14")
+    text(wb, key, S, "Source annotation of the study",
+         "Count matrix and cell metadata from the UCSC Cell Browser (https://cells.ucsc.edu/autism, file rawMatrix.zip of 14 November 2022: matrix.mtx, genes.tsv, barcodes.tsv and meta.txt; 755,433,624 bytes, md5 1b8c6d7ef3a18022dba7defd55f0c177); raw reads, SRA BioProject PRJNA434002",
+         "R-L4-06, R-L9-04: the files read by autism_scRNA.Rmd (Data/rawMatrix and its meta file) came from the download script of the server folder (wget https://cells.ucsc.edu/autism/rawMatrix.zip); size and last-modified date equal to the public file")
+    text(wb, key, S, "REST API https://string-db.org/api, species 10090",
+         "STRING version 12.0 (https://version-12-0.string-db.org): download files 10090.protein.links.v12.0.txt.gz, 10090.protein.info.v12.0.txt.gz and 10090.protein.aliases.v12.0.txt.gz (stringdb-downloads.org), and the API of that version (https://version-12-0.string-db.org/api); species 10090",
+         "R-L9-03: the files and the versioned endpoint the analysis used (analysis_lb2_02_local_network_null.py, analysis_lb2_01_api_reference.py)")
+    text(wb, key, S, "Unversioned endpoint serving the current release, reported as v12.0",
+         "Edge sets from the local links file at combined score at least 400; the version-12.0 API returned the same edge sets and gave the protein-protein interaction enrichment p values",
+         "R-L9-03: the unversioned endpoint now serves STRING 12.5")
+    save(wb, key)
+
+
+def r24_postmortem():
+    """R-L7-33: 'postmortem', as in the manuscript and the Reporting Summary, in every text cell of every file."""
+    n = 0
+    for key in range(1, 17):
+        wb = openpyxl.load_workbook(_path(key)); k = 0
+        for ws in wb.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    v = c.value
+                    if isinstance(v, str) and ("post-mortem" in v or "Post-mortem" in v):
+                        w = v.replace("post-mortem", "postmortem").replace("Post-mortem", "Postmortem"); c.value = w; k += 1
+                        _log(key, ws.title, f"text {c.coordinate}", v, w, "R-L7-33: postmortem, as in the manuscript and the Reporting Summary")
+        if k:
+            save(wb, key)
+        n += k
+        wb.close()
+    assert n == 1, n
+
+
+def r24_k13():
+    key = 13; wb = openpyxl.load_workbook(_path(key))
+    om = json.load(open(f"{A}/2026-09-24_mgi_strict_orthology/results/orthology_map_summary.json"))["expressed_baseMean5"]
+    assert int(om["n"]) == 7384 and int(om["n"]) - int(om["strict_1to1"]) == 288, (om["n"], om["strict_1to1"])
+    rr = _readme_rows(wb["README"]); last = max(int(b) for _, a, b, _ in rr if a == "Note" and str(b).isdigit())
+    note = (f"Of the {int(om['n']):,} expressed genes, {int(om['strict_1to1']):,} have an MGI strict one-to-one human ortholog. Converting the mouse symbol to upper case "
+            f"instead would assign a different human gene to {int(om['uppercase_differs_from_strict'])} of these {int(om['strict_1to1']):,} genes.")
+    readme_insert(wb, key, "Note", [("Note", str(last + 1), note)], "R-L1-18: the count of Supplementary Table 2 footnote d (orthology_map_summary.json of the mirror, expressed_baseMean5: uppercase_differs_from_strict)")
+    save(wb, key)
+
+
+R24_SENS = [("r05", "DoubletFinder 5%", "main setting on the PN_L6_Htr2c nuclei retained after DoubletFinder calls at an expected doublet rate of 5% (in place of scDblFinder at 10%)"),
+            ("r15", "DoubletFinder 15%", "main setting on the PN_L6_Htr2c nuclei retained after DoubletFinder calls at an expected doublet rate of 15% (in place of scDblFinder at 10%)"),
+            ("noreinst", "without label-transferred nuclei", "main setting on the PN_L6_Htr2c nuclei retained by scDblFinder, without the nuclei labeled by transfer")]
+
+
+def r24_k15_sens():
+    """L3-03 (coordinator, R24): the three nucleus-set sensitivity analyses that the Methods announce (DoubletFinder at 5% and 15%,
+    and the retained set without the nuclei labeled by transfer), as rows of the sheet Sensitivity with the columns of the eleven
+    settings. The class-test tables of those runs are staged with sha256 in rerun/_fetched_sensitivity/doublet_call_sets/ (SOURCE.md),
+    because the drpaths guard refuses reads of another variant's mirror."""
+    import hashlib
+    key = 15; wb = openpyxl.load_workbook(_path(key)); ws = wb["Sensitivity"]
+    base = f"{A}/_fetched_sensitivity/doublet_call_sets"
+    sha = dict(reversed(l.split()) for l in open(f"{base}/outputs.sha256") if l.strip())
+    for f, h in sha.items():
+        assert hashlib.sha256(open(f"{base}/{f}", "rb").read()).hexdigest() == h, f
+    hdr = [c.value for c in ws[1]]
+    M = [("Orthology mode", "mode"), ("Statistic", "statistic"), ("Matching", "matching"), ("Contrast", "contrast"), ("Class", "set"),
+         ("Universe genes", "universe"), ("Genes in class", "n_in"), ("Mean statistic, class", "mean_stat_in"), ("Mean statistic, other genes", "mean_stat_out"),
+         ("Matched shift", "matched_shift"), ("Matched p (one-sided)", "matched_p_one_sided"), ("Rank-sum p (two-sided, unmatched)", "ranksum_p_two_sided"),
+         ("Capped bins", "capped_bins"), ("Draws", "draws"), ("Seed", "seed"), ("BH q over 5 classes", "BH_q_5classes")]
+    assert hdr == ["Setting", "Setting description"] + [h for h, _ in M], hdr
+    # the mapping reproduces the main rows of the sheet from the main table of the analysis
+    main = pd.read_csv(f"{A}/2026-09-29_cellwise_primary/results/LD/G2_class_tests_all.tsv", sep="\t"); main = main[main.setting == "main"].reset_index(drop=True)
+    rows_main = [r for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value == "main"]
+    assert len(rows_main) == len(main) == 15
+    for r, x in zip(rows_main, main.itertuples(index=False)):
+        for j, (h, c) in enumerate(M, start=3):
+            v, w = ws.cell(r, j).value, getattr(x, c)
+            assert (v == w) or (isinstance(w, float) and abs(float(v) - w) <= 1e-12 * max(1.0, abs(w))), (h, v, w)
+    last = ws.max_row; fmt = [ws.cell(rows_main[0], j) for j in range(1, len(hdr) + 1)]
+    n = 0
+    for v, name, desc in R24_SENS:
+        d = pd.read_csv(f"{base}/{v}/G2_class_tests_all.tsv", sep="\t")
+        s = pd.read_csv(f"{base}/{v}/G2_class_tests_main_summary.tsv", sep="\t")
+        assert list(d.setting.unique()) == ["main"] and len(d) == 15, (v, d.setting.unique(), len(d))
+        assert list(d.contrast) == list(main.contrast) and list(d.set) == list(main.set) and list(d.seed) == list(main.seed), v
+        j_ = d.merge(s, on=["contrast", "set"], suffixes=("", "_s"))
+        assert len(j_) == 15 and np.allclose(j_.BH_q_5classes, j_.BH_q_5classes_s, rtol=0, atol=1e-15) and np.allclose(j_.matched_p_one_sided, j_.matched_p_one_sided_s, rtol=0, atol=1e-15), v
+        for x in d.itertuples(index=False):
+            last += 1; n += 1
+            vals = [name, desc] + [getattr(x, c) for _, c in M]
+            for j, val in enumerate(vals, start=1):
+                cell = ws.cell(last, j, val.item() if hasattr(val, "item") else val)
+                cell.number_format = fmt[j - 1].number_format; cell.alignment = fmt[j - 1].alignment.copy()
+        q = dict(zip(d[d.contrast.str.startswith("Dp140")].set, d[d.contrast.str.startswith("Dp140")].BH_q_5classes))
+        _log(key, "Sensitivity", f"15 rows appended (setting {name})", "", "Dp140-loss step, matched BH q: " + ", ".join(f"{k} {q[k]:.2g}" for k in ["SynGO", "SynGO_post_only", "SFARI", "GENCC", "G2P_DD"]),
+             f"L3-03 (R24): the Methods announce this sensitivity analysis; class-test table of the run staged in rerun/_fetched_sensitivity/doublet_call_sets/{v}/ (sha256 checked)")
+    assert n == 45
+    text(wb, key, "README", "All 11 settings (main plus 10 sensitivity settings) by 3 contrasts by 5 classes (165 rows).",
+         "All 14 settings (main, 10 sensitivity settings of the test, and 3 sensitivity settings of the nucleus set) by 3 contrasts by 5 classes (210 rows).", "L3-03 (R24): three settings added")
+    text(wb, key, "README", "Setting key (main plus ten sensitivity settings)",
+         "Setting key (main plus ten sensitivity settings of the test), or the name of a sensitivity setting of the nucleus set (DoubletFinder 5%, DoubletFinder 15%, without label-transferred nuclei)", "L3-03 (R24)")
+    text(wb, key, "README", "so it differs by contrast)",
+         "so it differs by contrast; in the three settings of the nucleus set, the genes with pseudo-bulk baseMean of at least 5 in the PN_L6_Htr2c nuclei of that nucleus set)", "L3-03 (R24): the universe of the three runs")
+    readme_insert(wb, key, "Note", [("Note", "Sensitivity: 1",
+        "The settings DoubletFinder 5% and DoubletFinder 15% repeat the main setting on the PN_L6_Htr2c nuclei retained when the doublets were called with DoubletFinder at expected rates of 5% and 15% in place of scDblFinder; "
+        "the setting without label-transferred nuclei repeats it on the nuclei retained by scDblFinder without the nuclei labeled by transfer. In each, the cell-wise tests and the pseudo-bulk universe were recomputed on that nucleus set "
+        "with the cell-type labels of the annotation clustering, and the class tests used the seeds of the main setting.")], "L3-03 (R24): the three runs named")
+    save(wb, key)
+    e = _entry(key)
+    for s in e["sheets"]:
+        if s["name"] == "Sensitivity":
+            s["n_rows"] = int(s["n_rows"]) + n
+            s["description"] = "All 14 settings (main, 10 sensitivity settings of the test, and 3 sensitivity settings of the nucleus set) by 3 contrasts by 5 classes (210 rows)."
+            s.setdefault("sources", []).extend(f"{base}/{v}/G2_class_tests_all.tsv" for v, _, _ in R24_SENS)
+
+
+R24_FUNCS = (r24_k1, r24_k6, r24_k5, r24_k15, r24_k15_sens, r24_k9, r24_k12, r24_k11, r24_postmortem, r24_k13)
+
+
 def apply(man):
     assert man is MAN
-    for f in (k10, k1, k2, k3, k14, k15, k16, k7, k8, k9, k12, k11, k13, k13_ref, k3_notes, notation_all):
+    for f in (k10, k1, k2, k3, k14, k15, k16, k7, k8, k9, k12, k11, k13, k13_ref, k3_notes) + R24_FUNCS + (notation_all,):   # R24 (2026-12-10) before the notation pass
         f()
     MAN["r22_patches"] = LOG
     for e in MAN["files"]:   # also in each file entry, so that the written manifest carries them

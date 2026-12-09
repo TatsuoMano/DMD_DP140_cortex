@@ -96,3 +96,27 @@ Second pass (R23, W-B-03 to W-B-07 of `r22/reverify/report_R23_B.md`): `notation
 Contents F88 says where the matched-set test of Supplementary Fig. 15c is (Supplementary Data 10, sheet STRING null); the Fig. 4c and 4d
 block titles (and so Contents column C) name the tests of column F; `period_dash()` gives every period or age range of the sheets Fig. 2
 and Supplementary Fig. 8 an en dash, in the copied v3 blocks (`Raw`, checked by `verify_raw` through the same function) and the new ones (`NB`).
+
+## Night check of 2026-12-09 (R24, 2026-12-10)
+
+Tables: the reconciled tables of the second full check of 2026-12-09 (kept with the project records)
+`RECONCILED_G4_journal_code_public.md` (action fix-workbook, and the workbook halves of R-L4-08, R-L9-02, R-L7-33, R-L2-06, R-L7-03) and the
+an item of the check; diff of the rebuilt files against the package: the cell-by-cell diff kept with the project records. Builders changed (each
+a backup of each kept beside it): `sd4_dr_r22.py` (functions `r24_*`, run after the R22/R23 functions and before `notation_all`),
+`new_part_edits.py` (log), `../source_data/build_parts_dr.py` (Fig. 7b and 7d block titles), `../source_data/verify_sd.py` (the Fig. 7b title it
+looks up), `Manuscript/Reviews/nc_rebuild_2026-09-28/v4/build_source_data_v4.py` (`R24_RAW_TITLES`, `r24_rows`, `_r24_perm`, `r24_s5b`, `R24_EXTRA`,
+three `CONTENTS_FIX` rows, block titles and one header).
+
+The sheet Sensitivity of key 15 (final Supplementary Data 9) has three more settings, from the class-test tables of the doublet-call sensitivity
+runs (variants r05, r15 and noreinst). The drpaths guard refuses reads of another variant's mirror, so the two tables of each run were copied
+unchanged to `rerun/_fetched_sensitivity/doublet_call_sets/<variant>/` with `outputs.sha256` and `SOURCE.md` (source paths
+`Analysis/2026-10-20_doublet_reanalysis/rerun_<variant>/2026-09-29_cellwise_primary/results/LD/`); `r24_k15_sens` checks the sha256, the
+agreement of each table with its main summary, and the mapping of the columns on the main rows of the sheet.
+
+SEA-AD object (key 11, final Supplementary Data 15): the server copy `home-linux:${SERVER_MNT}/HDD1/data/sea-ad/SEAAD_MTG_whole_taxonomy.h5ad` was
+downloaded on 2026-04-10 with wget from `https://datasets.cellxgene.cziscience.com/92b37feb-aa2c-40d7-bd90-0a9b5ddb3b27.h5ad` (`wget.log` beside
+it; uns title "Whole Taxonomy - MTG: Seattle Alzheimer's Disease Atlas (SEA-AD)", schema 7.0.0); the CELLxGENE versions API gives dataset
+c2876b1b-06d8-4d96-a56b-5304f815b99a, version 92b37feb published 2025-10-24 (current version 732b4aa7, 2026-06-11). ASD reference: the files read
+by `autism_scRNA.Rmd` are on `ncnp-trx40:${AUCELL_ROOT}/autism_Science_2019/Data/` and came from `downlord.sh` there
+(`wget https://cells.ucsc.edu/autism/rawMatrix.zip`; 755,433,624 bytes, file date 2022-11-14 equal to the public Last-Modified,
+md5 1b8c6d7ef3a18022dba7defd55f0c177).

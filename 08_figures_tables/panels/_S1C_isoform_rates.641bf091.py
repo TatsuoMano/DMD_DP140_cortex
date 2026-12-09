@@ -54,9 +54,11 @@ import argparse
 ap = argparse.ArgumentParser(); ap.add_argument("--figsize", nargs=2, type=float, default=cell(3, 1)); ap.add_argument("--out", default=OUT); A_ = ap.parse_args()
 FS = tuple(A_.figsize); OUT = A_.out
 figprov.apply_arial()
+from _pfmt import arial_mathtext; arial_mathtext()   # R24 (R-L2-42, 2026-12-10): mathtext mapped to Arial, for italic gene symbols
 fig, axes = plt.subplots(1, 4, figsize=FS, sharey=True, constrained_layout=True)   # Figure S1D (isoform rates), 3x1 cell
 COL = {"DMD": "#34495e", "DP427": "#2e86c1", "DP140": "#c0392b", "DP71": "#CC79A7"}   # isoform colours of S1D, S2B, S3C (r4 PD-r4-406)
-TITLE = {"DMD": "DMD locus\n(any read)", "DP427": "Dp427\n(region 5′ proxy)",
+# R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)
+TITLE = {"DMD": "$\\mathit{DMD}$ locus\n(any read)", "DP427": "Dp427\n(region 5′ proxy)",
          "DP140": "Dp140\n(first exon)", "DP71": "Dp71\n(first exon)"}
 y = np.arange(len(ORDER))
 for ax, iso in zip(axes, ["DMD", "DP427", "DP140", "DP71"]):

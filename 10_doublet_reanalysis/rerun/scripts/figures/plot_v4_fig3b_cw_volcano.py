@@ -92,10 +92,23 @@ def _extent(g, xt, yt, ha):
 ax.annotate(NOTE[0], (lab.X.values[0], lab.Y.values[0]), xytext=(-1.2, 52.5 if lab.Y.values[0] < 49.5 else 46.5), textcoords="data", fontsize=6, style="italic",
             color="#555", ha="left", va="center", zorder=6, arrowprops=LEAD)
 rest = lab.iloc[1:]
+# R24 (R-L2-22, 2026-12-10): eight leader lines from one column converged on the cluster, and the Grm3 and Hunk lines
+# ended on the same spot from the same side. Six names now sit beside their points, each with its own short line;
+# Grm3 and Hunk (points 1 pt apart) are reached from opposite sides. Positions in data units (main mirror).
+PLACE = {"Camk2a": (-0.20, 24.0, "left"), "Hivep2": (-0.20, 20.0, "left"), "Grin2b": (-0.20, 16.0, "left"),
+         "Hecw2": (0.84, 22.0, "left"), "Hunk": (0.84, 17.0, "left"), "Grm3": (0.60, 21.0, "right")}
+for g, (xt_, yt_, ha_) in PLACE.items():
+    if g not in rest.index:
+        continue
+    ax.text(xt_, yt_, g, fontsize=6, style="italic", color="#555", ha=ha_, va="center", zorder=6)
+    ax.annotate("", (rest.loc[g].X, rest.loc[g].Y), xytext=(xt_ - 0.015 if ha_ == "left" else xt_ + 0.015, yt_), textcoords="data", zorder=6, arrowprops=LEAD)
+rest = rest[~rest.index.isin(list(PLACE))]
 for side, sub in [("L", rest[rest.X < 0]), ("R", rest[rest.X > 0])]:
+    if not len(sub):
+        continue
     sub = sub.sort_values("Y")
     n = len(sub)
-    ys = np.linspace(9, 42, n) if side == "L" else np.linspace(24, 32, n)
+    ys = np.linspace(11, 35, n) if side == "L" else np.linspace(24, 32, n)
     xt = -1.2 if side == "L" else 1.2
     ha = "left" if side == "L" else "right"
     ext = {g: _extent(g, xt, 0, ha) for g in sub.index}

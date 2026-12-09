@@ -231,7 +231,7 @@ for i, (label, qname) in enumerate(grp.items()):
                   edgecolor="black", linewidth=0.5)
     for b, fo in zip(bars, folds):
         _FOLDT.append(ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
-                f"{fo:.2f}x", ha="center", va="bottom", fontsize=6))
+                f"{fo:.2f}×", ha="center", va="bottom", fontsize=6))
 
 ax.axhline(-np.log10(0.05), ls="--", lw=0.8, color="black", alpha=0.6)
 ax.text(len(ref_order) - 0.5, -np.log10(0.05), " p=0.05",
@@ -257,7 +257,7 @@ obs = [mn.loc[k, "observed"] for k, _ in order2]; nul = [mn.loc[k, "null_mean"] 
 ax2.bar(x2 - w / 2, nul, w, color="#bdc3c7", edgecolor="black", linewidth=0.5, label="expression-matched random sets (mean of 10,000)")
 ax2.bar(x2 + w / 2, obs, w, color="#7f8c8d", edgecolor="black", linewidth=0.5, label=f"{NCW}-gene set (observed)")
 for xi, (k, _) in zip(x2, order2):
-    ax2.text(xi + w / 2, obs[order2.index((k, _))] + 1.0, f"{mn.loc[k, 'fold_vs_matched']:.2f}x\np={mn.loc[k, 'empirical_p']:#.2g}", ha="center", va="bottom", fontsize=6)   # R22 (R-L1-43, R-L2-78): two significant digits as in the legend (p=0.092), raised off the bar
+    ax2.text(xi + w / 2, obs[order2.index((k, _))] + 1.0, f"{mn.loc[k, 'fold_vs_matched']:.2f}×\np={mn.loc[k, 'empirical_p']:#.2g}", ha="center", va="bottom", fontsize=6)   # R22 (R-L1-43, R-L2-78): two significant digits as in the legend (p=0.092), raised off the bar
 ax2.set_xticks(x2); ax2.set_xticklabels([l for _, l in order2], fontsize=6.5); ax2.tick_params(labelsize=6)
 ax2.set_ylabel(f"genes of the {NCW} annotated to the resource", fontsize=6.5)
 ax2.set_ylim(0, max(obs + nul) * 1.65)

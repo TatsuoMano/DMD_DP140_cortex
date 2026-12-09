@@ -44,10 +44,10 @@ ROWLAB = [f"sc{s}\n(n={int((ex.subcluster == s).sum()):,})" for s in SUB] + [f"{
 ax = axes[0]; im = ax.pcolormesh(np.arange(len(GENES)+1)-0.5, np.arange(len(ROWLAB)+1)-0.5, MA, cmap="viridis", vmin=0, vmax=1, edgecolors="none"); ax.invert_yaxis()
 if REFROWS: ax.axhline(len(SUB) - 0.5, color="white", lw=1.5)
 ax.set_xticks(range(len(GENES))); ax.set_xticklabels([(rf"$\mathsf{{{g}}}$" if g == c else rf"$\mathsf{{{g}}}$ ({c})") for g, c in GENES], rotation=90, fontsize=6)   # R23 (RV-51): gene symbols in italics; the Htr2c column carries no class
-ax.set_yticks(range(len(ROWLAB))); ax.set_yticklabels(ROWLAB, fontsize=6)
+ax.set_yticks(range(len(ROWLAB))); ax.set_yticklabels(ROWLAB, fontsize=6); ax.tick_params(axis="y", length=0, pad=3)   # R24 (R-L2-39): no y tick mark against the first column
 for i in range(len(ROWLAB)):
     for j in range(len(GENES)):
-        ax.text(j, i, f"{100*MA[i, j]:.0f}", ha="center", va="center", fontsize=6, color="white" if MA[i, j] < 0.55 else "black")
+        ax.text(j, i, f"{100*MA[i, j]:.0f}", ha="center", va="center", fontsize=5, color="white" if MA[i, j] < 0.55 else "black")   # R24 (R-L2-39): 6 to 5 pt (5.2 pt placed); two-digit values cleared the cell edges only at 5 pt
 cb = figs[0][0].colorbar(im, ax=ax, fraction=0.05, pad=0.02, shrink=0.8); cb.set_label("% positive", fontsize=6); cb.ax.tick_params(labelsize=6)
 cb.set_ticks([0, 0.2, 0.4, 0.6, 0.8, 1.0]); cb.set_ticklabels(["0", "20", "40", "60", "80", "100"])   # R23 (RV-55): the bar in percent, as the tiles; same colour mapping (vmin 0, vmax 1)
 ax.set_title("Markers by sub-cluster", fontsize=7, loc="left")   # the longer title ran past the panel edge

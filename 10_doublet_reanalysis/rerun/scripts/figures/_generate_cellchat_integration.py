@@ -28,6 +28,8 @@ plt.rcParams.update({
     "legend.fontsize":8,"axes.spines.top":False,"axes.spines.right":False,
     "savefig.dpi":300,"savefig.bbox":None,"pdf.fonttype":42,
 })
+plt.rcParams.update({"mathtext.fontset": "custom", "mathtext.rm": "Arial", "mathtext.it": "Arial:italic", "mathtext.bf": "Arial:bold",
+                     "mathtext.sf": "Arial:italic", "mathtext.default": "regular"})   # R24 (R-L2-29): \mathsf = Arial italic (digits italic too), set before any draw
 
 SRC = None
 OUT = None   # R17: --out required
@@ -113,17 +115,19 @@ ax.axvline(0, color="black", lw=0.5)
 
 # y labels with receptor in 136-gene highlighted
 labels = []
+def _it(g):   # R24 (R-L2-29): a gene symbol in italics; a CellChatDB complex identifier ("_" in it, or no lower-case letter) in roman
+    return g if ("_" in g or not any(ch.islower() for ch in g)) else r"$\mathsf{" + g + "}$"
 for s in top:
     rec_mark = "*" if in_set(s["receptor"]) else ""
     lig_mark = "*" if in_set(s["ligand"]) else ""
     # the specificity is folded into the tick label; as a separate ax.text at x=-0.20 it
     # overprinted the tick labels themselves
-    labels.append(f"{lig_mark}{s['ligand']}→{s['receptor']}{rec_mark} ({s['pathway']}, n={s['n']})")
-ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=6, fontstyle="italic"); ax.tick_params(axis="x", labelsize=6.5)
+    labels.append(rf"{lig_mark}{_it(s['ligand'])}→{_it(s['receptor'])}{rec_mark} ({s['pathway']}, $\mathsf{{n}}$={s['n']})")   # R24 (R-L2-29): pathway roman, n italic
+ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=6); ax.tick_params(axis="x", labelsize=6.5)
 ax.invert_yaxis()
 
 ax.set_xlabel("mean Δ communication probability vs WT", fontsize=6.5)
-ax.set_title(f"Ligand-receptor pairs ranked by Dp140-specificity\n(* in the {len(DEG_136)}-gene cell-wise signature)", fontsize=7)   # r4 N52, 2026-09-27
+ax.set_title(f"Ligand–receptor pairs ranked by Dp140-specificity\n(* in the {len(DEG_136)}-gene cell-wise signature)", fontsize=7)   # r4 N52, 2026-09-27
 ax.legend(loc="lower left", fontsize=6, frameon=False)
 ax.set_xlim(-0.22, 0.05)
 out = pathlib.Path(_A.out + ".png") if _A.out else OUT/"Fig05/fig5f_dp140_specific_lr_pairs.png"

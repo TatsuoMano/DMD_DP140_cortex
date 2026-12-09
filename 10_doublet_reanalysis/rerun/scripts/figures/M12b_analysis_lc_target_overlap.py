@@ -13,6 +13,7 @@ Main test: TF itself removed from its own target set. One-sided hypergeometric P
 BH q within the 13 nominal candidates and within all 192 regulons, separately per population.
 No random numbers are used. Run: python3.13 analysis_lc_target_overlap.py
 """
+import os  # code release: paths read from the environment (EDITS.md)
 # --- R17 figure copy (stage 3 section 2, 2026-10-22) of Analysis/2026-09-29_cellwise_primary/results/LC/analysis_lc_target_overlap.py: inputs from the mirror of --mirror VARIANT
 # through drpaths (rerun/dr_paths.tsv), set sizes and labels from the mirror, output to composite_nc_trial_v4/panels ---
 import os as _o, sys as _s

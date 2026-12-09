@@ -62,11 +62,11 @@ if any(np.isnan(ys_L)):   # a name outside COLY (another mirror): the even colum
     ys_L = np.linspace(8.5, 19.5, len(L))
 for g, (xt, yt) in ABOVE.items():
     if g in lab.index:
-        ax.annotate(g, (lab.loc[g].X, lab.loc[g].Y), xytext=(xt, yt), textcoords="data", fontsize=6, style="italic", color="#555",
+        ax.annotate(g, (lab.loc[g].X, lab.loc[g].Y), xytext=(xt, yt), textcoords="data", fontsize=6, style="normal", color="#555",
                     ha="left", va="bottom", zorder=6, arrowprops=dict(LEAD, relpos=(0.25, 0)))
 for sub, xt, ha, ys in [(L, -0.20, "left", ys_L), (R, 0.40, "right", np.linspace(5.6, 9.1, len(R)))]:
     for (g, r), yt in zip(sub.iterrows(), ys):
-        ax.annotate(g, (r.X, r.Y), xytext=(xt, yt), textcoords="data", fontsize=6, style="italic", color="#555",
+        ax.annotate(g, (r.X, r.Y), xytext=(xt, yt), textcoords="data", fontsize=6, style="normal", color="#555",
                     ha=ha, va="center", zorder=6, arrowprops=LEAD)
 # R22 (R-L2-61, 2026-12-09): d in italic (Arial italic through the Arial-mapped mathtext set at the top); the
 # direction mdx52 − mdx23 stays in the label, and panel d states its own direction (mdx23 − mdx52)

@@ -35,6 +35,7 @@ A_ = ap.parse_args()
 FS = tuple(A_.figsize) if A_.figsize else cell(2, 1)
 
 figprov.apply_arial()
+from _pfmt import arial_mathtext; arial_mathtext()   # R24 (R-L2-42, 2026-12-10): mathtext mapped to Arial, for italic gene symbols
 import json as _json
 _ex = _json.load(open(EXONS))
 fig = plt.figure(figsize=FS, constrained_layout=True)
@@ -72,7 +73,7 @@ for _n, _p, _ha, _dx in (("45", FLANK["45"], "right", -0.02), ("44", FLANK["44"]
 _w = 0.012  # Mb drawn; the real window is 12 kb and would be a hairline here
 ctx.axvspan((EX[0] + EX[1]) / 2e6 - _w, (EX[0] + EX[1]) / 2e6 + _w,
             color="#f6c9bf", zorder=0)
-ctx.set_title("12 kb window in DMD (shaded, drawn wider than to scale)", fontsize=6.5, loc="left")   # the note was a separate text that collided with the exon-44 label (2026-09-25)
+ctx.set_title(r"12 kb window in $\mathit{DMD}$ (shaded, drawn wider than to scale)", fontsize=6.5, loc="left")   # R24 (R-L2-42, 2026-12-10): gene symbol in italics (Arial-mapped mathtext)   # the note was a separate text that collided with the exon-44 label (2026-09-25)
 ctx.set_xlim(_lo - 0.09, _hi + 0.03)
 ctx.set_ylim(-0.55, 3.25)
 ctx.set_yticks([])

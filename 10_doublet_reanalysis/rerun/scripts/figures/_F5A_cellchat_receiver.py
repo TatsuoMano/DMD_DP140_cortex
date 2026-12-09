@@ -44,7 +44,7 @@ nx = d[d.pathway_name == "NRXN"]
 ax.scatter(nx.delta23, nx.delta52, s=22, marker="*", color="black", edgecolor="black", lw=0.3, label="NRXN", zorder=3)
 lim = [min(d.delta23.min(), d.delta52.min()) * 1.05, max(d.delta23.max(), d.delta52.max()) * 1.05]
 ax.plot(lim, lim, ls="--", color="#999999", lw=0.6, zorder=0); ax.set_xlim(lim); ax.set_ylim(lim)
-ax.set_xlabel("Δ communication (mdx23 vs WT)", fontsize=6.5); ax.set_ylabel("Δ communication (mdx52 vs WT)", fontsize=6.5); ax.tick_params(labelsize=6)
+ax.set_xlabel("Δ communication probability (mdx23 vs WT)", fontsize=6.5); ax.set_ylabel("Δ communication probability (mdx52 vs WT)", fontsize=6.5); ax.tick_params(labelsize=6)
 ax.set_title("PN_L6_Htr2c as receiver", fontsize=7)
 if _A.panel == "scatter":
     ax.legend(fontsize=6, frameon=False, loc="center left", bbox_to_anchor=(1.04, 0.5), ncol=1, handletextpad=0.3, markerscale=1.2, labelspacing=0.35, title="pathway", title_fontsize=6)

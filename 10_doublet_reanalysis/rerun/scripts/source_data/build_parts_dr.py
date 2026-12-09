@@ -638,9 +638,9 @@ for r_ in order7:
                     mdx52_lowest_group_mean=int(m["mdx52"] < min(m["WT"], m["mdx23"])), strict_WT_gt_mdx23_gt_mdx52=int(m["WT"] > m["mdx23"] > m["mdx52"])))
 s7 = pd.DataFrame(st7)
 check(P_, "a", "limma logFC equals the difference of the group means (mdx23 minus mdx52)", np.allclose(s7.limma_logFC_mdx23_vs_mdx52, s7.mean_AUCell_mdx23 - s7.mean_AUCell_mdx52, atol=1e-6))
-ablock(P_, "a", f"Fig. 7a. Per-mouse pseudo-bulk AUCell activity of the {len(cand)} candidate regulons (heatmap tiles)", d7a,
+ablock(P_, "a", f"Fig. 7a. Per-animal mean AUCell activity of the {len(cand)} candidate regulons (heatmap tiles)", d7a,   # R24 (R-L7-03): the wording of the legend and the panel
        {"regulon": "regulon (row)", "row_order": "row from the top", "animal": "animal id (column)", "genotype": "genotype (top color bar)",
-        "AUCell_activity": "per-mouse pseudo-bulk AUCell activity", "row_z_score": "tile color: (activity - regulon mean) / population SD over the 12 animals; colors saturate at +/-2"}, [AUC, LIM])
+        "AUCell_activity": "per-animal mean AUCell activity", "row_z_score": "tile color: (activity - regulon mean) / population SD over the 12 animals; colors saturate at +/-2"}, [AUC, LIM])
 ablock(P_, "a", "Fig. 7a (continued). Per-regulon statistics, mdx23 vs mdx52", s7,
        {"regulon": "regulon", "row_order": "row from the top", "predicted_targets": "union of predicted targets over the regulon's motifs", "targets_in_PB_genes": f"targets among the {NPB} pseudo-bulk genes",
         "mean_AUCell_WT": "group mean, WT", "mean_AUCell_mdx23": "group mean, mdx23", "mean_AUCell_mdx52": "group mean, mdx52", "Cohens_d_mdx23_vs_mdx52": "Cohen's d (positive = lower in mdx52; ordering)",
@@ -669,8 +669,8 @@ d7c = pd.DataFrame({"animal": hv.Sample, "genotype": hv.Condition, "Hivep2_regul
 s7c = pd.DataFrame([dict(genotype=c, n_animals=int((auc.Condition == c).sum()), group_mean_AUCell=auc.loc[auc.Condition == c, h].mean()) for c in ["WT", "mdx23", "mdx52"]])
 t7c = pd.DataFrame([dict(comparison="mdx23 vs mdx52", Cohens_d=cohend(M23[h].values, M52[h].values), moderated_t=lim.loc[h, "t"],
                          empirical_Bayes_p=lim.loc[h, "P.Value"], BH_q_192_regulons=lim.loc[h, "adj.P.Val"])])
-ablock(P_, "c", "Fig. 7c. Per-mouse pseudo-bulk AUCell activity of the Hivep2 regulon (points)", d7c,
-       {"animal": "animal id", "genotype": "genotype", "Hivep2_regulon_AUCell": "per-mouse pseudo-bulk AUCell activity (point)"}, [AUC])
+ablock(P_, "c", "Fig. 7c. Per-animal mean AUCell activity of the Hivep2 regulon (points)", d7c,   # R24 (R-L7-03)
+       {"animal": "animal id", "genotype": "genotype", "Hivep2_regulon_AUCell": "per-animal mean AUCell activity (point)"}, [AUC])
 ablock(P_, "c", "Fig. 7c (continued). Group means (horizontal lines)", s7c,
        {"genotype": "genotype", "n_animals": "animals", "group_mean_AUCell": "group mean (line)"}, [AUC])
 ablock(P_, "c", "Fig. 7c (continued). Test", t7c,

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A2 STRING PPI on the 136-gene DP140-loss set (fresh live query, mouse 10090).
 Overwrites Fig04/fig4_STRING_PPI_network. Run with `python`."""
+import os  # code release: paths read from the environment (EDITS.md)
 # --- R17 figure copy (stage 3 section 2, 2026-10-22) of Manuscript/Figures/figures_for_final/_F4C_string_PB50.py: inputs from the mirror of --mirror VARIANT
 # through drpaths (rerun/dr_paths.tsv), set sizes and labels from the mirror, output to composite_nc_trial_v4/panels ---
 import os as _o, sys as _s

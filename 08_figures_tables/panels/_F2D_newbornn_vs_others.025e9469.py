@@ -58,7 +58,7 @@ ax.set_ylabel("Dp140+ cells (%)",fontsize=6.5); ax.set_xlabel("Days after induct
 ax.set_xticks(x); ax.set_xticklabels(tps,fontsize=6.5); ax.tick_params(axis="y",labelsize=6.5); ax.set_ylim(0,4.4)
 ax.legend(fontsize=6,frameon=False,loc="upper center",bbox_to_anchor=(0.5,-0.22),ncol=(1 if NARROW else 2),handlelength=1,columnspacing=0.8)
 ax.set_title("NewbornN_DeepPN vs others" if NARROW else "NewbornN_DeepPN vs other clusters",fontsize=7)
-ax.spines[["top","right"]].set_visible(False); ax.tick_params(labelsize=8)
+ax.spines[["top","right"]].set_visible(False)   # R24 (R-L2-35, 2026-12-10): a trailing tick_params(labelsize=8) overrode the 6.5-pt tick labels set above (8 pt in the composite, over the 7-pt maximum); removed
 OUT=_A.out
 _sys.path.insert(0, _os.path.expanduser("~/bin"))
 import figprov

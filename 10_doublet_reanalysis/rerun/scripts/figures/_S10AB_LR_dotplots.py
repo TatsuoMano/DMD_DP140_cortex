@@ -44,7 +44,9 @@ if A_.panel in ("A", "both"):
     figprov.save_figure(fig, (A_.out if A_.panel == "A" and A_.out else OUTA), inputs=[f"{R}/S11_LR_dotdata_PN_L6_Htr2c_by_genotype.csv"], script=__file__, savefig_kwargs={"bbox_inches": None, "dpi": 600}, note=f"R17 {DR.VARIANT} mirror. Supplementary build key S18A LR genes in PN_L6_Htr2c by genotype; figsize={FS}")
 if A_.panel in ("B", "both"):
     dB = pd.read_csv(f"{R}/S11_ligand_dotdata_by_celltype.csv"); genes = list(dict.fromkeys(dB.gene))
-    cts = sorted(dB.group.unique(), key=lambda c: (0 if c.startswith("PN") else 1 if c.startswith("IN") else 2, c))
+    cts = ["PN_L23_IT", "PN_L4_IT", "PN_L5_IT", "PN_L6_IT", "PN_L6_Htr2c", "PN_L6_CT", "IN_Pvalb", "IN_Sst", "IN_Vip", "IN_Lamp5", "IN_Cck",
+           "Astrocyte", "ODC", "OPC", "Microglia", "Endothelial", "Pericyte", "Fibroblast", "Meningeal", "Ependymal"]   # R24 (R-L2-58): the order of Supplementary Fig. 20 (ORDER of plot_S20_diff_heatmap.py)
+    assert sorted(dB.group.unique()) == sorted(cts), sorted(dB.group.unique())
     FS = tuple(A_.figsize) if (A_.figsize and A_.panel == "B") else cell(2, 1)
     fig, ax = plt.subplots(figsize=FS, constrained_layout=True)
     sc = dot(ax, dB, cts, genes); ax.set_title("Scaled ligand expression across mPFC cell types (WT)", fontsize=7)

@@ -1,6 +1,7 @@
 """Shared frame of the two same-format panels that plot, for the 136 genes, the cell-wise log2FC against an estimate
 that accounts for the animal: Figure S10D (per-mouse pseudo-bulk DESeq2) and Figure S11A (negative binomial mixed model).
 One page size, one axes rectangle, one key rectangle and one axis limit, computed over both panels (2026-09-29)."""
+import os  # code release: paths read from the environment (EDITS.md)
 # --- R17 figure copy (stage 3 section 2, 2026-10-22) of Analysis/2026-09-29_cellwise_primary/plot_pair_log2fc.py: inputs from the mirror of --mirror VARIANT
 # through drpaths (rerun/dr_paths.tsv), set sizes and labels from the mirror, output to composite_nc_trial_v4/panels ---
 import os as _o, sys as _s

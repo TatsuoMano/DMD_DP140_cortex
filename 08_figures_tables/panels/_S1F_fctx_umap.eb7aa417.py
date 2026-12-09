@@ -55,12 +55,46 @@ for ax, s in zip(axs, ["FCtx1", "FCtx2"]):
     if A_.mode == "identity":
         ax.scatter(df.loc[o, "UMAP_1"], df.loc[o, "UMAP_2"], s=0.4, linewidths=0,
                    c=[col[t] for t in df.loc[o, "celltype"]], rasterized=True)
+        # R24 (R-L2-40, 2026-12-10): a haloed numeral at the median of a compact type covered
+        # the whole cluster (FCtx2: 6 Fibroblast, 13 Mural, 16 Pericyte). For a type of fewer
+        # than 200 nuclei in the donor whose nuclei lie more than half under the numeral box,
+        # the numeral moves to the
+        # nearest free spot about 6 to 12 pt away and a thin leader line points to the median.
+        ax.set_xlim(*ax.get_xlim()); ax.set_ylim(*ax.get_ylim()); fig.canvas.draw()
+        _r = fig.canvas.get_renderer(); _pt = fig.dpi / 72.0; _fr = ax.get_window_extent(_r)
+        _P = ax.transData.transform(d[["UMAP_1", "UMAP_2"]].to_numpy())
+        _placed = []
         for i, t in enumerate(types, start=1):
             sub = d[d["celltype"] == t]
             if len(sub) < 20: continue
-            ax.text(sub["UMAP_1"].median(), sub["UMAP_2"].median(), str(i), fontsize=6,
+            mx, my = sub["UMAP_1"].median(), sub["UMAP_2"].median()
+            tx = ax.text(mx, my, str(i), fontsize=6,
                     fontweight="bold", ha="center", va="center",
                     path_effects=[pe.withStroke(linewidth=1.6, foreground="white")], zorder=5)
+            bb = tx.get_window_extent(_r).padded(0.8 * _pt)
+            Q = ax.transData.transform(sub[["UMAP_1", "UMAP_2"]].to_numpy())
+            cov = np.mean((Q[:, 0] > bb.x0) & (Q[:, 0] < bb.x1) & (Q[:, 1] > bb.y0) & (Q[:, 1] < bb.y1))
+            if cov <= 0.5 or len(sub) >= 200:   # large types keep the numeral on their dense core
+                _placed.append(bb); continue
+            M = np.array(ax.transData.transform((mx, my))); w, h = bb.width, bb.height; best = None
+            for rad in (6, 8, 10, 12):
+                for ang in (90, 45, 0, 135, 180, 315, 270, 225):
+                    c = M + rad * _pt * np.array([np.cos(np.deg2rad(ang)), np.sin(np.deg2rad(ang))])
+                    x0, x1, y0, y1 = c[0] - w / 2, c[0] + w / 2, c[1] - h / 2, c[1] + h / 2
+                    if x0 < _fr.x0 or x1 > _fr.x1 or y0 < _fr.y0 or y1 > _fr.y1: continue
+                    if np.any((_P[:, 0] > x0) & (_P[:, 0] < x1) & (_P[:, 1] > y0) & (_P[:, 1] < y1)): continue
+                    if any(not (x1 < o.x0 or x0 > o.x1 or y1 < o.y0 or y0 > o.y1) for o in _placed): continue
+                    best = c; break
+                if best is not None: break
+            if best is None:
+                _placed.append(bb); print(f"    {s} {i} {t}: no free spot, numeral kept at the median"); continue
+            tx.remove()
+            xy = ax.transData.inverted().transform(best)
+            a_ = ax.annotate(str(i), xy=(mx, my), xytext=tuple(xy), fontsize=6, fontweight="bold", ha="center", va="center",
+                             zorder=5, arrowprops=dict(arrowstyle="-", lw=0.4, color="#333333", shrinkA=0.5, shrinkB=1.5))
+            from matplotlib.transforms import Bbox
+            _placed.append(Bbox.from_extents(best[0] - w / 2, best[1] - h / 2, best[0] + w / 2, best[1] + h / 2))
+            print(f"    {s} {i} {t}: numeral covered {100 * cov:.0f}% of its nuclei, moved {np.hypot(*(best - M)) / _pt:.0f} pt with a leader line")
         ax.set_title(f"{s}  (n={len(d):,})", fontsize=6.5, loc="left")
     else:
         neg, posm = d[~d["dp140"]], d[d["dp140"]]
@@ -74,7 +108,7 @@ for ax, s in zip(axs, ["FCtx1", "FCtx2"]):
         ax.set_title(f"{s}  Dp140+ {len(posm):,} / {len(d):,}", fontsize=6.5, loc="left")
     ax.set_xlabel("UMAP 1", fontsize=6); ax.tick_params(labelsize=6, length=2, pad=1)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
-axs[0].set_ylabel("UMAP 2", fontsize=6)
+axs[0].set_ylabel("UMAP 2", fontsize=6, labelpad=1.5)   # R24 (2026-12-10): with the default 4-pt pad the label started 0.8 pt left of the page box in the composite
 if A_.mode == "identity":
     h = [Line2D([], [], marker="o", linestyle="none", markersize=2.6, markerfacecolor=col[t],
                 markeredgewidth=0, label=f"{i}  {t}") for i, t in enumerate(types, start=1)]
