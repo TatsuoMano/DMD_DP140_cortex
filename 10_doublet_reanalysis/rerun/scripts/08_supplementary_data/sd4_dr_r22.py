@@ -797,7 +797,7 @@ def r24_k15_sens():
              f"L3-03 (R24): the Methods announce this sensitivity analysis; class-test table of the run staged in rerun/_fetched_sensitivity/doublet_call_sets/{v}/ (sha256 checked)")
     assert n == 45
     text(wb, key, "README", "All 11 settings (main plus 10 sensitivity settings) by 3 contrasts by 5 classes (165 rows).",
-         "All 14 settings (main, 10 sensitivity settings of the test, and 3 sensitivity settings of the nucleus set) by 3 contrasts by 5 classes (210 rows).", "L3-03 (R24): three settings added")
+         "All 14 settings (main, 10 sensitivity settings of the test, and 3 sensitivity settings of the nucleus set) by 3 contrasts by 5 classes (210 data rows below the header row).", "L3-03 (R24): three settings added; W-B (README C4): data rows named as such")
     text(wb, key, "README", "Setting key (main plus ten sensitivity settings)",
          "Setting key (main plus ten sensitivity settings of the test), or the name of a sensitivity setting of the nucleus set (DoubletFinder 5%, DoubletFinder 15%, without label-transferred nuclei)", "L3-03 (R24)")
     text(wb, key, "README", "so it differs by contrast)",
@@ -815,7 +815,37 @@ def r24_k15_sens():
             s.setdefault("sources", []).extend(f"{base}/{v}/G2_class_tests_all.tsv" for v, _, _ in R24_SENS)
 
 
-R24_FUNCS = (r24_k1, r24_k6, r24_k5, r24_k15, r24_k15_sens, r24_k9, r24_k12, r24_k11, r24_postmortem, r24_k13)
+
+
+def r24b_pass2():
+    """R24 second pass (lens B of the R24 verification): W-B-03, W-B-05, W-B-06."""
+    key = 11; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "(17 of which were also exons of DP260 transcripts)",
+         "(the two DP260 first exons and the 16 rows between the DP260 and DP140 first exons; 17 of these 18 rows overlap RefSeq exons of DP260 transcripts, and the other, BrainSpan exon row 224950, overlaps no RefSeq DMD exon)",
+         "W-B-03: the 17 were the rows overlapping exons of the hg19 RefSeq Dp260 transcripts (NM_004011.4, NM_004012.4); row 224950 lies between the first exons and overlaps no RefSeq DMD exon")
+    save(wb, key)
+    key = 15; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "README", "The comparison with expression-matched random gene sets is a sensitivity check that accounts for expression level.",
+         "The comparison with detection-matched random gene sets is a sensitivity check that accounts for expression level.", "W-B-05: the cell-wise matched test matches on the detection rate")
+    text(wb, key, "README", "one-sided comparison with expression-matched random gene sets (20,000 draws, 20 bins, seed",
+         "one-sided comparison with detection-matched random gene sets (20,000 draws, 20 bins of the cell-wise detection rate, seed", "W-B-05")
+    save(wb, key)
+    key = 12; wb = openpyxl.load_workbook(_path(key))
+    text(wb, key, "Parameters", "Gene (the statistic of a class is the mean z of its genes, compared with expression-matched random gene sets)",
+         "Gene (the statistic of a class is the mean z of its genes, compared with detection-matched random gene sets)", "W-B-05")
+    text(wb, key, "Parameters", "UMAP of Figure 3B: Seurat RunUMAP (uwot) on the same 20 principal components, seed 42",   # build form of the figure name
+         "UMAP of Figure 3B: computed with the same settings (log-normalization, 2,000 variable features, 30 principal components, RunUMAP (uwot) on the first 20, seed.use 42) on all 3,298 retained PN_L6_Htr2c nuclei, including the 21 labeled by transfer",
+         "W-A-11 (a): T01_subcluster_umap.R subsets the analysis object to PN_L6_Htr2c (cell_type) and runs NormalizeData, 30 PCs and RunUMAP on 20 dims with seed.use 42")
+    text(wb, key, "Parameters", "Seven terms, selected from the results for the lower genes before doublet removal, compared with 5,000 random gene sets drawn as for the resource overlaps (seed 3)",
+         bk("Seven terms, selected from the results for the lower genes before doublet removal, and the ten terms with the smallest p for each gene set (baseMean of at least 5 background), compared with 5,000 random gene sets drawn as for the resource overlaps (seed 3; Supplementary Data 10, sheet GO matched null)"),
+         "W-A-11 (b): the ten smallest-p terms per set are also in the matched null (Supplementary Data 10, column Term selection)")
+    save(wb, key)
+    key = 9; wb = openpyxl.load_workbook(_path(key))
+    _r24_mouse_to_animal(wb, key, 7)   # W-B-06: README C3, C15, C19, C39, C50, C154, C155
+    save(wb, key)
+
+
+R24_FUNCS = (r24_k1, r24_k6, r24_k5, r24_k15, r24_k15_sens, r24_k9, r24_k12, r24_k11, r24_postmortem, r24_k13, r24b_pass2)
 
 
 def apply(man):

@@ -911,6 +911,13 @@ _F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"mp
 _F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"ax.set_title(f""STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)\n{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p={ppi_p_str}"",fontsize=7)"	"ax.set_title(f""STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)"",fontsize=7,pad=12)   # R22 (R-L2-76): second line drawn below it with the exponent attached
 from _psup import ptext
 ptext(ax, 0.5, 1.0, ppi_p, prefix=f""{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p="", fontsize=7, transform=ax.transAxes, ha=""center"", va=""bottom"")"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	"from _psup import ptext
+"	"from _psup import ptext
+from decimal import Decimal as _D, ROUND_HALF_UP as _HU
+def _hu2(v):   # R24 (R-L1-28, audit W-04): two significant digits rounded half up from the decimal value, as the legend (4.65e-08 -> 4.7e-08; float rounding gave 4.6)
+    d = _D(repr(float(v))); e = d.adjusted(); return float(d.scaleb(-e).quantize(_D('0.1'), _HU).scaleb(e))
+"	1
+_F4C_string_PB50.py	Manuscript/Figures/figures_for_final/_F4C_string_PB50.py	ptext(ax, 0.5, 1.0, ppi_p, prefix=	ptext(ax, 0.5, 1.0, _hu2(ppi_p), prefix=	1
 plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"PTS = f""{HERE}/results/paired_points.tsv"""	"PTS = DR.mirror(""2026-10-13_dp140_gradient_vs_decline/results/paired_points.tsv"")"	1
 plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"COR = f""{HERE}/results/correlations.tsv"""	"COR = DR.mirror(""2026-10-13_dp140_gradient_vs_decline/results/correlations.tsv"")"	1
 plot_s22_gradient_panels.py	Analysis/2026-10-13_dp140_gradient_vs_decline/plot_s22_gradient_panels.py	"PANELS = f""{ROOT}/Manuscript/Figures/composite_nc_trial_v4/panels"""	"PANELS = drfig.PANELS

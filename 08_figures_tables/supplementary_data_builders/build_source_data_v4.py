@@ -174,6 +174,10 @@ R24_RAW_TITLES = {("Supplementary Fig. 9", "Supplementary Fig. 9B."): "Animal an
 R24_S8B_OLD = "5' of the DP140 first exon (DP427, DP260)"   # build form; finalize writes Dp
 R24_S8B_427 = "5' of the DP260 first exons (DP427 only)"
 R24_S8B_260 = "DP260 first exons (DP260 only)"
+# R24 second pass (W-B-02): the Dp140 unique first exon (hg19 32,173,487-32,173,586; RefSeq NM_004013, NM_004020 to NM_004023 only) and the Dp71
+# first exon (31,284,926-31,285,069; RefSeq Dp71 NM_004015 to NM_004018 and Dp40 NM_004019, UCSC hg19 ncbiRefSeq) by their own labels
+R24_S8B_FIRST = {(32173487, "DP140 region (shared by DP427, DP260, DP140)"): "DP140 first exon (DP140 only)",
+                 (31284926, "DP71 region"): "DP71 first exon (DP71, DP40)"}
 
 
 def r24_title(v, sheet):
@@ -187,11 +191,11 @@ def r24_rows(grid, sheet):
     """R-L2-06: exon rows 5' of the Dp260 first exons belong to Dp427 transcripts only; the two rows inside the Dp260 first exons
     to Dp260 only. Returns the grid and the number of rows relabeled (Dp427 only, Dp260 only)."""
     if sheet != "Supplementary Fig. 8" or 1 not in grid:
-        return grid, (0, 0)
+        return grid, (0, 0, 0)
     hdr = [c_[0] if c_ else None for c_ in grid[1]]
     jr = hdr.index("exon rank, 5' to 3'"); js, je, jg = jr + 1, jr + 2, jr + 4
     assert hdr[js] == "exon start (chrX, hg19)" and hdr[je] == "exon end (chrX, hg19)" and hdr[jg] == "region", hdr[jr:jr + 5]
-    n4 = n2 = 0
+    n4 = n2 = n1 = 0
     out = {}
     for r, cells in grid.items():
         cells = list(cells)
@@ -201,8 +205,10 @@ def r24_rows(grid, sheet):
                 cells[jg] = (R24_S8B_427,) + tuple(cells[jg][1:]); n4 += 1
             elif st >= 32430135 and en <= 32430345:
                 cells[jg] = (R24_S8B_260,) + tuple(cells[jg][1:]); n2 += 1
+        elif r >= 2 and cells[jg] is not None and cells[js] is not None and (int(cells[js][0]), cells[jg][0]) in R24_S8B_FIRST:
+            cells[jg] = (R24_S8B_FIRST[(int(cells[js][0]), cells[jg][0])],) + tuple(cells[jg][1:]); n1 += 1
         out[r] = cells
-    return out, (n4, n2)
+    return out, (n4, n2, n1)
 
 
 class Raw:
@@ -2017,7 +2023,7 @@ def s8_items():
     from statsmodels.nonparametric.smoothers_lowess import lowess
     S = "Supplementary Fig. 8"
     items = [Raw(S, None, "SuppFig8", 0, 25)]
-    check(S, "B", "R24: 35 exon rows 5' of the Dp260 first exons relabeled Dp427 only and 2 rows inside the Dp260 first exons relabeled Dp260 only", items[0].r24_n == (35, 2), str(items[0].r24_n))
+    check(S, "B", "R24: 35 exon rows 5' of the Dp260 first exons relabeled Dp427 only, 2 rows inside the Dp260 first exons relabeled Dp260 only, and the Dp140 and Dp71 first-exon rows labeled as such", items[0].r24_n == (35, 2, 2), str(items[0].r24_n))
     s = rt(f"{RES}/LB1/g14_brainspan_samples.tsv")
     per = rt(f"{RES}/LB1/g14_brainspan_periods.tsv")
     assert len(s) == 352 and s.Down_MGIstrict.notna().all() and s.Up_MGIstrict.notna().all() and len(per) == 7

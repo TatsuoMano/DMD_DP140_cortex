@@ -55,7 +55,7 @@ for x, l in [(R140, "Dp140 first exon (intron 44)"), (R71, "Dp71 first exon (int
     ax.axvline(x, color="#444", ls="--", lw=0.6, zorder=2)
     ax.text(x + 0.9, 19.0, l, fontsize=6, va="top")
 ax.axvline(1, color="#444", ls="--", lw=0.6, zorder=2)
-ax.text(1.5, 12.4, "Dp427 promoters", fontsize=6, va="top")
+ax.text(1.5, 12.4, "cortical Dp427 first exon", fontsize=6, va="top")   # R24b (W-B-08, 2026-12-10): the dashed line is the first exon of the cortical Dp427 promoter, as the legend says
 ax.text((1 + R140) / 2, 6.0, "upstream of the Dp140 first exon (Dp427 and Dp260 exons)", fontsize=6, ha="center", color="#3b6db5")   # the bands mark shared exon sets, not isoform-unique exons (2026-11-04)
 ax.text((R140 + R71) / 2, 13.4, "shared by Dp427,\nDp260, and Dp140", fontsize=6, ha="center", color="#c0392b")   # two lines: on one line it reached both dashed rules
 ax.text((R71 + len(S)) / 2, 16.0, "shared by all isoforms", fontsize=6, ha="center", color="#1e7e34")   # "downstream of the Dp71 first exon" dropped: no room between the peaks and the marker label; the marker names the first exon

@@ -235,7 +235,7 @@ def ablock(part, label, title, df, defs, sources):
     block(part, label, title, renamed(df, PLAIN_A), {PLAIN_A[c]: d for c, d in defs.items()}, sources, "a", fmts)
 
 
-ablock(P_, "b", "Fig. 3b. One row per gene: per-mouse pseudo-bulk DESeq2 in PN_L6_Htr2c, log2 fold change and Wald statistic of mdx52 against mdx23 (x-axis direction; signs of the DESeq2 mdx23-vs-mdx52 contrast reversed)", d3b,
+ablock(P_, "b", "Fig. 3b. One row per gene: per-animal pseudo-bulk DESeq2 in PN_L6_Htr2c, log2 fold change and Wald statistic of mdx52 against mdx23 (x-axis direction; signs of the DESeq2 mdx23-vs-mdx52 contrast reversed)", d3b,
        {"gene": "mouse gene symbol", "baseMean": "DESeq2 mean normalized count", "log2FC_mdx52_vs_mdx23": "x-axis: log2 fold change of mdx52 against mdx23 (negated DESeq2 log2FoldChange of mdx23 vs mdx52)",
         "lfcSE": "standard error of the log2 fold change", "Wald_statistic_mdx52_vs_mdx23": "Wald statistic of mdx52 against mdx23 (negated DESeq2 stat of mdx23 vs mdx52; negative = lower in mdx52, as the log2 fold change)",
         "p_value": "DESeq2 Wald p", "minus_log10_p": "y-axis", "padj": "Benjamini–Hochberg adjusted p (empty: removed by independent filtering)",
@@ -266,7 +266,7 @@ _pq = [float(tiers.loc[g.upper(), "PB_padj"]) for g in order12]
 _thr = sorted(tr.PB_padj)[11]
 check(P_, "c", "the 12 genes (L06 PB_top12, in file order) have the 12 smallest PB padj of pb_tiers.csv, in non-decreasing order (ties in padj keep the L06 order)",
       _pq == sorted(_pq) and max(_pq) <= _thr and int((tr.PB_padj < max(_pq)).sum()) < 12, _pq)
-ablock(P_, "c", "Fig. 3c. One row per gene and animal: per-mouse pseudo-bulk CPM in PN_L6_Htr2c (points)", d3c,
+ablock(P_, "c", "Fig. 3c. One row per gene and animal: per-animal pseudo-bulk CPM in PN_L6_Htr2c (points)", d3c,   # R24 second pass (W-B-06): per-animal, as the legends
        {"gene": "gene (panel)", "animal": "animal id", "genotype": "WT, mdx23 or mdx52", "nuclei_PN_L6_Htr2c": "PN_L6_Htr2c nuclei of the animal",
         "CPM": "pseudo-bulk counts per million of the animal (point)"}, [CPM, TOP])
 ablock(P_, "c", "Fig. 3c (continued). Group means (bars) and genotype order per gene", g3c,

@@ -43,3 +43,6 @@ exon rows from the hg19 Dp260 first exons (`r24_rows`, applied to the copied gri
 Fig. 13a; `CONTENTS_FIX` for Fig. 4c, Supplementary Figs. 5b and 8b. `build_parts_dr.py`: Fig. 7b and 7d titles "Per-animal mean AUCell activity".
 `verify_sd.py`: the Fig. 7b title it looks up. `make_copy.py` was not changed (159 replacements, all matched). Diff:
 the cell-by-cell diff of round R24 kept with the project records.
+R24 second pass: `r24_rows` also sets the Supplementary Fig. 8b labels of the Dp140 first exon ("Dp140 first exon (Dp140 only)") and of the Dp71
+first exon ("Dp71 first exon (Dp71, Dp40)"; RefSeq NM_004015 to NM_004018 and Dp40 NM_004019 share it); `build_parts_dr.py`: "per-animal pseudo-bulk"
+in the titles of final Supplementary Fig. 11a and 11b.

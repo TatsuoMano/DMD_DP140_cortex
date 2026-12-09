@@ -24,7 +24,7 @@ in Supplementary Data 15; result tables are the Supplementary Data and Source Da
 | `05_mouse_differential/` | cell-wise and per-animal differential expression, mixed models, leave-one-animal-out, power, and module scores | 38 |
 | `06_gene_sets_genetics/` | class-level tests, resource overlaps, GO, STRING, cross-disorder concordance, the idiopathic ASD reference, MAGMA and scDRS | 47 |
 | `07_communication_regulons/` | CellChat and SCENIC regulon analyses | 17 |
-| `08_figures_tables/` | figure panel scripts (the exact versions recorded by the panels' provenance sidecars), composite layouts, and the builders of the Supplementary Data and Source Data files | 141 |
+| `08_figures_tables/` | figure panel scripts (the exact versions recorded by the panels' provenance sidecars), composite layouts, and the builders of the Supplementary Data and Source Data files | 142 |
 | `09_shared/` | shared helpers imported by several scripts (figure saving with provenance, plotting style) | 5 |
 | `10_doublet_reanalysis/` | the doublet reanalysis of the mouse data (2026-10-20 to 2026-10-22): server scripts (doublet calls, relabeling, downstream steps L00-L15 and T00-T04), the local mirror tools and the copies of the local analyses, figure panels, Supplementary Data and Source Data run on the new data, and the comparison with the earlier analysis; the folder layout of the project is kept | 271 |
 | `environment/` | R sessionInfo of the mouse pipeline and of the CellChat runs, the Python package versions recorded by the figure provenance sidecars, and the Python and R versions of the organoid reanalysis (`organoid_reanalysis_versions.txt`) | |
@@ -187,8 +187,8 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Fig. 1a | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
 | Fig. 1b | `08_figures_tables/panels/_UMAP_pair.6e03ba25.py` |
 | Fig. 1c | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.4132c764.py` |
-| Fig. 1d | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
-| Fig. 1e | `08_figures_tables/panels/_UMAP_pair.77e3d504.py` |
+| Fig. 1d | `08_figures_tables/panels/_UMAP_pair.b388b9da.py` |
+| Fig. 1e | `08_figures_tables/panels/_UMAP_pair.b388b9da.py` |
 | Fig. 1f | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.28cf56e9.py` |
 | Fig. 2a | `03_development_organoids/full_reaudit_E_brainspan_exon/analysis_brainspan_dp140_exon.py` |
 | Fig. 2b | `08_figures_tables/panels/_F2C_dp140_by_timepoint.25d6a3f9.py` |
@@ -241,7 +241,7 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Supplementary Fig. 7b | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` |
 | Supplementary Fig. 7c | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` |
 | Supplementary Fig. 8a | `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` |
-| Supplementary Fig. 8b | `08_figures_tables/panels/_S9C_dmd_exon_profile.ac60e809.py` |
+| Supplementary Fig. 8b | `08_figures_tables/panels/_S9C_dmd_exon_profile.21783bb7.py` |
 | Supplementary Fig. 8c | `10_doublet_reanalysis/rerun/scripts/figures/plot_s8_brainspan_cw_module.py` |
 | Supplementary Fig. 9a | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` |
 | Supplementary Fig. 9b | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` |
@@ -419,9 +419,9 @@ Seeds passed through variables or command-line arguments (for example the AUCell
 | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` | 24 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/analysis_pb_modules_panels.py` | 112 | 1 |
 | `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 962 | 7 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1019 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1020 | 0 |
-| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1049 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1021 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1022 | 0 |
+| `10_doublet_reanalysis/rerun/scripts/figures/make_copies.py` | 1051 | 0 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig3d_cw_down113_per_animal.py` | 17 | 1 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.52e2fa6a.py` | 25 | 3 |
 | `10_doublet_reanalysis/rerun/scripts/figures/plot_fig4c_cw_subcluster_per_animal.py` | 25 | 3 |

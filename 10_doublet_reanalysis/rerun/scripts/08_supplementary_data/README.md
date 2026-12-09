@@ -91,7 +91,7 @@ in the Discussion) left out of the text check of key 5. Source Data (`v4/build_s
 4d, Supplementary Figs. 6, 15c, 16a), Welch–Satterthwaite, the STRING API p below 1×10⁻¹⁶, epoch names and en-dash ranges of the
 Supplementary Fig. 8c donor blocks.
 
-Second pass (R23, W-B-03 to W-B-07 of `r22/reverify/report_R23_B.md`): `notation_all` writes ≥ and ≤ in every text cell of every file
+Second pass (R23, items 3 to 7 of the R23 verification of the workbooks): `notation_all` writes ≥ and ≤ in every text cell of every file
 (headers, values, README items; manifest sheet entries follow); the seed-11 note names section B of the class-test script. Source Data:
 Contents F88 says where the matched-set test of Supplementary Fig. 15c is (Supplementary Data 10, sheet STRING null); the Fig. 4c and 4d
 block titles (and so Contents column C) name the tests of column F; `period_dash()` gives every period or age range of the sheets Fig. 2
@@ -101,7 +101,7 @@ and Supplementary Fig. 8 an en dash, in the copied v3 blocks (`Raw`, checked by 
 
 Tables: the reconciled tables of the second full check of 2026-12-09 (kept with the project records)
 `RECONCILED_G4_journal_code_public.md` (action fix-workbook, and the workbook halves of R-L4-08, R-L9-02, R-L7-33, R-L2-06, R-L7-03) and the
-an item of the check; diff of the rebuilt files against the package: the cell-by-cell diff kept with the project records. Builders changed (each
+workbook rows of the R24 re-verification; diff of the rebuilt files against the package: the cell-by-cell diff kept with the project records. Builders changed (each
 a backup of each kept beside it): `sd4_dr_r22.py` (functions `r24_*`, run after the R22/R23 functions and before `notation_all`),
 `new_part_edits.py` (log), `../source_data/build_parts_dr.py` (Fig. 7b and 7d block titles), `../source_data/verify_sd.py` (the Fig. 7b title it
 looks up), `Manuscript/Reviews/nc_rebuild_2026-09-28/v4/build_source_data_v4.py` (`R24_RAW_TITLES`, `r24_rows`, `_r24_perm`, `r24_s5b`, `R24_EXTRA`,
@@ -120,3 +120,9 @@ c2876b1b-06d8-4d96-a56b-5304f815b99a, version 92b37feb published 2025-10-24 (cur
 by `autism_scRNA.Rmd` are on `ncnp-trx40:${AUCELL_ROOT}/autism_Science_2019/Data/` and came from `downlord.sh` there
 (`wget https://cells.ucsc.edu/autism/rawMatrix.zip`; 755,433,624 bytes, file date 2022-11-14 equal to the public Last-Modified,
 md5 1b8c6d7ef3a18022dba7defd55f0c177).
+
+R24 second pass (2026-12-10, verification of R24, lenses A and B): `r24b_pass2` in `sd4_dr_r22.py` (note 3 of key 11 with the 17 rows
+named; "detection-matched" in key 15 README C3 and the matched-test row and in key 12 Parameters D8; "per-animal" in the key 9
+README; the UMAP of Fig. 3b on all 3,298 retained nuclei and the ten smallest-p GO terms in key 12 Parameters); key 15 C4 "(210 data rows
+below the header row)". Source Data: `r24_rows` also labels the Dp140 and Dp71 first-exon rows of Supplementary Fig. 8b (the Dp71 first exon is shared with Dp40, RefSeq NM_004019, so its label is "Dp71 first exon (Dp71, Dp40)"); `build_parts_dr.py` "per-animal
+pseudo-bulk" in the two titles of final Supplementary Fig. 11. Backups of the pass-1 state are kept beside the builders.

@@ -131,4 +131,7 @@ EDITS = [
     ("sd4_dr_r22.py", "key 15 (final 9) sheet Sensitivity with the eleven settings of the test only",
      "function r24_k15_sens: 45 rows (DoubletFinder 5%, DoubletFinder 15%, without label-transferred nuclei; three contrasts by five classes) from the class-test tables of the runs r05, r15 and noreinst, staged with sha256 in rerun/_fetched_sensitivity/doublet_call_sets/ (the drpaths guard refuses reads of another variant's mirror); README sheet row, two column rows and note 'Sensitivity: 1'",
      "L3-03 (coordinator, R24): the Methods announce these sensitivity analyses and no workbook reported their outcome"),
+    ("sd4_dr_r22.py", "R24 second pass: key 11 (final 15) note 3 '17 of which were also exons of DP260 transcripts'; key 15 (final 9) README C3 and the matched-test Test row 'expression-matched'; key 12 (final 14) Parameters D8 'expression-matched', the UMAP of Fig. 3b 'on the same 20 principal components', the GO row with the seven terms only; key 9 (final 13) README 'per-mouse' (7 cells); key 15 C4 '(210 rows)'",
+     "function r24b_pass2 and the C4 text of r24_k15_sens: the 17 rows named (two Dp260 first exons and 15 of the 16 rows between the first exons; BrainSpan row 224950 overlaps no RefSeq exon); 'detection-matched'; UMAP on all 3,298 retained nuclei with the settings of T01_subcluster_umap.R; the ten smallest-p terms per set; 'per-animal'; '(210 data rows below the header row)'",
+     "W-B-03, W-B-05, W-B-06, README C4 of the R24 verification (lens B); W-A-11 (lens A)"),
 ]

@@ -124,7 +124,10 @@ _touch_labels()
 
 ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)",fontsize=7,pad=12)   # R22 (R-L2-76): second line drawn below it with the exponent attached
 from _psup import ptext
-ptext(ax, 0.5, 1.0, ppi_p, prefix=f"{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p=", fontsize=7, transform=ax.transAxes, ha="center", va="bottom")
+from decimal import Decimal as _D, ROUND_HALF_UP as _HU
+def _hu2(v):   # R24 (R-L1-28, audit W-04): two significant digits rounded half up from the decimal value, as the legend (4.65e-08 -> 4.7e-08; float rounding gave 4.6)
+    d = _D(repr(float(v))); e = d.adjusted(); return float(d.scaleb(-e).quantize(_D('0.1'), _HU).scaleb(e))
+ptext(ax, 0.5, 1.0, _hu2(ppi_p), prefix=f"{ppi['number_of_edges']} edges vs {ppi['expected_number_of_edges']} expected, p=", fontsize=7, transform=ax.transAxes, ha="center", va="bottom")
 ax.axis("off")
 import matplotlib.patches as mp
 ax.legend(handles=[mp.Patch(color="#E69F00",label="lower in mdx52"),

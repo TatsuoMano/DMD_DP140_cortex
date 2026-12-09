@@ -963,6 +963,8 @@ RECIPES["_F4C_string_PB50.py"] = (f"{FF}/_F4C_string_PB50.py", [
     ('mp.Patch(color="#E69F00",label="Dp140-loss Down")', 'mp.Patch(color="#E69F00",label="lower in mdx52")'),   # R22 (2026-12-09)
     ('mp.Patch(color="#009E73",label="Dp140-loss Up")', 'mp.Patch(color="#009E73",label="higher in mdx52")'),   # R22 (2026-12-09)
     ('ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)\\n{ppi[\'number_of_edges\']} edges vs {ppi[\'expected_number_of_edges\']} expected, p={ppi_p_str}",fontsize=7)', 'ax.set_title(f"STRING, {len(genes)} pseudo-bulk genes (score ≥ 0.4)",fontsize=7,pad=12)   # R22 (R-L2-76): second line drawn below it with the exponent attached\nfrom _psup import ptext\nptext(ax, 0.5, 1.0, ppi_p, prefix=f"{ppi[\'number_of_edges\']} edges vs {ppi[\'expected_number_of_edges\']} expected, p=", fontsize=7, transform=ax.transAxes, ha="center", va="bottom")'),   # R22 (2026-12-09)
+    ('from _psup import ptext\n', "from _psup import ptext\nfrom decimal import Decimal as _D, ROUND_HALF_UP as _HU\ndef _hu2(v):   # R24 (R-L1-28, audit W-04): two significant digits rounded half up from the decimal value, as the legend (4.65e-08 -> 4.7e-08; float rounding gave 4.6)\n    d = _D(repr(float(v))); e = d.adjusted(); return float(d.scaleb(-e).quantize(_D('0.1'), _HU).scaleb(e))\n"),   # R24 (2026-12-10) R-L1-28
+    ('ptext(ax, 0.5, 1.0, ppi_p, prefix=', 'ptext(ax, 0.5, 1.0, _hu2(ppi_p), prefix='),   # R24 (2026-12-10) R-L1-28
 ])
 
 
