@@ -111,7 +111,7 @@ def _legend(ax, **kw):
         kw.update(loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0)
     return ax.legend(**kw)
 fig,ax=_new_fig()
-ax.axvspan(lx(8),lx(24),color="#fff3cd",alpha=.7,zorder=0,label="8–24 pcw (shaded)")
+# R26 (2026-12-10, author decision): the shaded 8–24 pcw band and its legend entry removed
 ax.axvline(lx(40),color="#888",ls="--",lw=.6,zorder=1)
 ax.scatter(lx(ctx_pcw),dmd_c,s=4,color="#7a7a7a",alpha=.45,edgecolor="none",zorder=2,label="cortical samples (n=%d)"%len(ctx_idx),rasterized=True)
 lo=lowess(dmd_c,lx(ctx_pcw),frac=.4,return_sorted=True)
@@ -129,7 +129,7 @@ plt.close(fig)
 
 # ---- Figure S9B : pseudobulk-set module ----
 fig,ax=_new_fig()
-ax.axvspan(lx(8),lx(24),color="#fff3cd",alpha=.7,zorder=0)
+# R26 (2026-12-10, author decision): the shaded 8–24 pcw band removed
 ax.axvline(lx(40),color="#888",ls="--",lw=.6,zorder=1)
 ax.axhline(0,color="#bbb",lw=.6,zorder=1)
 nd=len([g for g in down if g in sym2row]); nu=len([g for g in up if g in sym2row])

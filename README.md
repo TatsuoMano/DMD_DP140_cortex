@@ -240,7 +240,7 @@ The outputs are not in the repository; the article's values are in Supplementary
 | Supplementary Fig. 7a | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.ba4a83f7.py` |
 | Supplementary Fig. 7b | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` |
 | Supplementary Fig. 7c | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` |
-| Supplementary Fig. 8a | `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` |
+| Supplementary Fig. 8a | `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` |
 | Supplementary Fig. 8b | `08_figures_tables/panels/_S9C_dmd_exon_profile.21783bb7.py` |
 | Supplementary Fig. 8c | `10_doublet_reanalysis/rerun/scripts/figures/plot_s8_brainspan_cw_module.py` |
 | Supplementary Fig. 9a | `10_doublet_reanalysis/rerun/scripts/figures/_S2_mouse_umaps.py` |

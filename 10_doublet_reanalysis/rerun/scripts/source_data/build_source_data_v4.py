@@ -2157,11 +2157,10 @@ def s8_items():
     items.append(NB(S, "C", "Supplementary Fig. 8C (continued). One row per developmental period: period means with 95% intervals (markers and whiskers; 7 periods). Unit: samples.",
                     cols, "samples", "none drawn (normal-approximation 95% interval)", exp=exp,
                     source="results/LB1/g14_brainspan_periods.tsv; g14_brainspan_samples.tsv", row_unit="one row per developmental period"))
-    ref = [("Shaded interval, start (8 post-conception weeks)", math.log10(8)), ("Shaded interval, end (24 post-conception weeks)", math.log10(24)),
-           ("Dashed vertical line, birth (40 post-conception weeks)", math.log10(40)), ("Horizontal grey line, score of zero", 0.0)]
+    ref = [("Dashed vertical line, birth (40 post-conception weeks)", math.log10(40)), ("Horizontal grey line, score of zero", 0.0)]   # R26 (2026-12-10): the shaded 8-24 post-conception-week band was removed from the panel
     items.append(NB(S, "C", "Supplementary Fig. 8C (continued). Reference marks drawn in the panel (horizontal axis in log10 post-conception weeks; the score of zero is on the vertical axis).",
                     [("Mark", [a for a, _ in ref], "Element of the panel."), ("Position", [b for _, b in ref], "Position on its axis.")],
-                    "samples", "none", exp={"Position": [math.log10(8), math.log10(24), math.log10(40), 0.0]}, source="fixed marks of the plot", row_unit="one row per mark"))
+                    "samples", "none", exp={"Position": [math.log10(40), 0.0]}, source="fixed marks of the plot", row_unit="one row per mark"))
     return items
 
 

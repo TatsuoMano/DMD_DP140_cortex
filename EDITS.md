@@ -657,11 +657,11 @@ Files edited: 289; replacements: 602; `import os` added: 22.
 | `08_figures_tables/panels/_F1CDEF_deep_layer_panels.ba4a83f7.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.acbfca0f.py` | 30 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S13S14S15_supp_panels.e9bbe133.py` | 29 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` | 49 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
-| `08_figures_tables/panels/_B2_brainspan_PB.d4937a29.py` | 153 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` | 24 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` | 25 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` | 26 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` | 49 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
+| `08_figures_tables/panels/_B2_brainspan_PB.0b7e199c.py` | 153 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `08_figures_tables/panels/_S9C_dmd_exon_profile.21783bb7.py` | 17 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.ab2f4bee.py` | 39 | `${DMD_ROOT}` | `DMD_ROOT` | Python string |
 | `10_doublet_reanalysis/rerun/scripts/figures/_F6_panels_PB50.ab2f4bee.py` | 17 | `(import)` | `os` | added 'import os' for os.environ |
@@ -852,6 +852,7 @@ Wording edits, rewritten headers and removed lines: 823 edited lines, 6 rewritte
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1654 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1710 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 1719 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3168 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3169 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3170 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3171 | review remark |
@@ -859,8 +860,7 @@ Wording edits, rewritten headers and removed lines: 823 edited lines, 6 rewritte
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3173 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3174 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3175 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3176 | review remark |
-| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3263 | review remark |
+| `08_figures_tables/supplementary_data_builders/build_source_data_v4.py` | 3262 | review remark |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 2 | journal name |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 7 | internal document reference |
 | `08_figures_tables/supplementary_data_builders/build_supp_data_A.py` | 48 | comment wording |
@@ -1461,6 +1461,7 @@ Wording edits, rewritten headers and removed lines: 823 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1723 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1780 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 1789 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3274 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3275 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3276 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3277 | review remark |
@@ -1468,8 +1469,7 @@ Wording edits, rewritten headers and removed lines: 823 edited lines, 6 rewritte
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3279 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3280 | review remark |
 | `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3281 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3282 | review remark |
-| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3375 | review remark |
+| `10_doublet_reanalysis/rerun/scripts/source_data/build_source_data_v4.py` | 3374 | review remark |
 | `10_doublet_reanalysis/rerun/tests/smoke_empty_set.py` | 2 | review tooling |
 | `10_doublet_reanalysis/rerun/tests/smoke_g2_settings.py` | 2 | review tooling |
 | `10_doublet_reanalysis/rerun/tests/smoke_new_naming.py` | 52 | review tooling |

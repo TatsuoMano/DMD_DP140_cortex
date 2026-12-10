@@ -91,7 +91,62 @@ WORDING = [("final annotation of the source study", "final annotation of this st
            # (Figure S5B, S5C) and S22A/B use the archived calls
            ("Figure S1C, Figure S3B, Figure S3C, Figure S3D, Figure S5B, Figure S5C, the recovery rows of Figure S2C, and Figure S2B",
             "Figure S1C, Figure S3B, Figure S3C, Figure S3D, Figure S5B, Figure S5C, Figure S22A, Figure S22B, the recovery rows of Figure S2C, and Figure S2B"),
-           ("Every rate, odds ratio, and test reported as a result of this work, including", "Every other rate, odds ratio, and test reported as a result of this work, including")]
+           ("Every rate, odds ratio, and test reported as a result of this work, including", "Every other rate, odds ratio, and test reported as a result of this work, including"),
+
+           # R26 (2026-12-10): one name for the FCtx1 PacBio Dp140 call set of this study (2023 window-call pipeline: 060_mapping.sh,
+           # 070_split_bam_single_cell.ipynb, 090_create_CB_filtered_DMD.sh): "the window call"; the 2026 re-run of that pipeline is
+           # "the re-run of the window call". "Published" and "archived" read as the source study's calls. Specific phrases first;
+           # the R13 outputs above are the inputs here.
+           # Supplementary Data (build key 10, final 1)
+           ("Archived if the inputs are the published per-isoform barcode lists or the frozen table of the published calls, or if the panel splits the data by the published PacBio call (",
+            "Window if the inputs are the per-isoform barcode lists of the window call or the frozen table built from them, or if the panel splits the data by the PacBio Dp140 window call ("),
+           ("Of these, in the published set (n)", "Of these, in the window call (n)"),
+           ("Published set (n)", "Window call (n)"),
+           ("Nuclei also in the published per-isoform barcode list, where computed (for the DP427 junction rows, the published DP427 region-proxy list).",
+            "Nuclei also in the window call, where computed (for the DP427 junction rows, the DP427 region-proxy list of the window call)."),
+           ("Size of the published barcode list (for Ex_Neuron_L56, its members in that cell type; for the DP427 junction rows, the published DP427 region-proxy list).",
+            "Size of the window-call list (for Ex_Neuron_L56, its members in that cell type; for the DP427 junction rows, the DP427 region-proxy list of the window call)."),
+           ("The remaining difference from the 191 published calls came from reprocessing.", "The remaining difference from the 191 window calls came from reprocessing."),
+           ("Each of the eight published DP71 nuclei of FCtx1 not recovered", "Each of the eight DP71 nuclei of the FCtx1 window call not recovered"),
+           ("No filter reproduced the published DP140-positive and DP71-positive sets exactly. The counts under the all-alignment and primary-plus-supplementary rules come from the re-derivation on the per-barcode BAMs of this study's window-call pipeline;",
+            "No filter reproduced the DP140-positive and DP71-positive sets of the window call exactly. The counts under the all-alignment and primary-plus-supplementary rules come from a 2026 re-run of the window call on its per-barcode BAMs;"),
+           ("the panel splits that coverage by the published PacBio DP140 call (column DP140 call (published PacBio) of its Source Data)",
+            "the panel splits that coverage by the PacBio DP140 window call (column DP140 call (PacBio window call) of its Source Data)"),
+           ("The DP427 counts of the archived and window rules", "The DP427 counts of the window call and of its re-run"),
+           ("Published PacBio window call of this study's window-call pipeline:", "Window call of this study (PacBio, 2023, kept unchanged):"),
+           ("Archived (published barcode lists)", "Window call (barcode lists)"),
+           ("Archived: published window call (drawn in", "Window call (drawn in"),
+           ("Archived: published window call", "Window call (2023, used in the panels)"),
+           ("called here but not in the published window call", "called here but not in the window call"),
+           ("Published call not recovered by the strict PacBio call", "Window call not recovered by the strict PacBio call"),
+           ("Window test re-derived from the per-barcode BAMs, all alignments counted", "Window call re-run on the per-barcode BAMs (2026), all alignments counted"),
+           # Supplementary Data (build key 1, final 2)
+           ("among the nuclei on the source study's published DMD-positive list", "among the DMD-positive nuclei of this study's PacBio window call"),
+           ("PacBio, published calls: the source study's DP140+ barcode list (191 FCtx1 nuclei).", "PacBio, window calls: the DP140+ nuclei of this study's window call (191 FCtx1 nuclei)."),
+           ("Nuclei on the published DMD-positive list (n)", "DMD-positive nuclei of the window call (n)"),
+           ("Nuclei of the layer class on the source study's DMD-positive barcode list (window rule: any coverage of the DMD locus)",
+            "Nuclei of the layer class on the DMD-positive list of this study's window call (any coverage of the DMD locus)"),
+           ("the FCtx1 PacBio published-call rows", "the FCtx1 PacBio window-call rows"),
+           ("the nuclei on the published DMD-positive list", "the DMD-positive nuclei of the window call"),
+           ("(published PacBio calls of FCtx1;", "(PacBio window calls of FCtx1;"),
+           ("on the published PacBio calls of FCtx1", "on the PacBio window calls of FCtx1"),
+           # Supplementary Data (build key 12, final 14)
+           ("on the published FCtx1 PacBio calls", "on the FCtx1 PacBio window calls"),
+           # Source Data (Contents and the sheets of Supplementary Figs. 1, 2, 3, 5 and 14)
+           ("(published PacBio window calls)", "(PacBio window calls)"),
+           ("for each diagnostic call of the published PacBio analysis", "for each diagnostic call of the PacBio window calls"),
+           ("Recovery of the published PacBio DP140+ barcode list by donor and platform", "Recovery of the DP140+ nuclei of the PacBio window call by donor and platform"),
+           ("from the published window calls", "from the window calls"),
+           ("split by the published PacBio DP140 call", "split by the PacBio DP140 window call"),
+           ("DP140 call (published PacBio)", "DP140 call (PacBio window call)"),
+           ("published DP140+ list (nuclei)", "window-call DP140+ (nuclei)"),
+           ("published nuclei recovered", "window-call nuclei recovered"),
+           ("re-called nuclei not on the published list", "re-called nuclei not in the window call"),
+           ("(FCtx1, published PacBio calls;", "(FCtx1, PacBio window calls;"),
+           # both (Supplementary Data 2 and Source Data): the generic forms last
+           ("PacBio, published calls", "PacBio, window calls"),
+           ("Archived", "Window")
+          ]
 
 
 DPRE = re.compile(r"\bDP(140|71|427|260|40)\b")   # R17p (2026-11-04, author decision): isoform names Dp140/Dp71/Dp427/Dp260/Dp40 in display text; identifiers such as DMD_DP140_cortex or n_DP140 have no word boundary there and are left

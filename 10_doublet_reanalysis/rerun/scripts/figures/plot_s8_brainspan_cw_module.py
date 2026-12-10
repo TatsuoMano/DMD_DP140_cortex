@@ -18,7 +18,7 @@ RECT = [l / w, b / h, (w - l - r) / w, (h - b - t) / h]
 fig, ax = fixed_fig(FS, RECT)
 lx = np.log10; pcw = s.pcw.values
 XT = [8, 18, 40, 93, 650, 2200]; XL = ["8 pcw", "18 pcw", "birth", "1 yr", "11 yr", "40 yr"]
-ax.axvspan(lx(8), lx(24), color="#fff3cd", alpha=.7, zorder=0); ax.axvline(lx(40), color="#888", ls="--", lw=.6, zorder=1); ax.axhline(0, color="#bbb", lw=.6, zorder=1)
+ax.axvline(lx(40), color="#888", ls="--", lw=.6, zorder=1); ax.axhline(0, color="#bbb", lw=.6, zorder=1)   # R26 (2026-12-10, author decision): the shaded 8–24 pcw band (axvspan) removed
 out = {}
 for colname, col, lab in [("Down_MGIstrict", "#E69F00", f"Down-{NC['cw_down']}, LOWESS"), ("Up_MGIstrict", "#009E73", f"Up-{NC['cw_up']}, LOWESS")]:
     y = s[colname].values
