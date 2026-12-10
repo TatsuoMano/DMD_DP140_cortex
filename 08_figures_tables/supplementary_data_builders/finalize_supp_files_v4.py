@@ -145,7 +145,16 @@ WORDING = [("final annotation of the source study", "final annotation of this st
            ("(FCtx1, published PacBio calls;", "(FCtx1, PacBio window calls;"),
            # both (Supplementary Data 2 and Source Data): the generic forms last
            ("PacBio, published calls", "PacBio, window calls"),
-           ("Archived", "Window")
+           ("Archived", "Window"),
+           # R26c (2026-12-10, verification of R26): the 2026 re-run rows named consistently, one qualifier for the 2023 call, the
+           # remapped first-exon window set distinguished from the window call, and the Supplementary Fig. 2b wording
+           ("Window test re-derived, all alignments counted", "Window call re-run on the per-barcode BAMs (2026), all alignments counted"),
+           ("Window test re-derived, primary and supplementary alignments", "Window call re-run on the per-barcode BAMs (2026), primary and supplementary alignments"),
+           ("Window test re-derived, primary alignments only", "Window call recomputed from the per-barcode calls (2026), primary alignments only"),
+           ("Window call (2023, used in the panels)", "Window call (2023, kept unchanged)"),
+           ("and the junction set was contained in the window set.", "and the junction set was contained in the first-exon window set of the remapped reads."),
+           ("Window call not recovered by the strict PacBio call", "Window-call nuclei not recovered by the strict PacBio call"),
+           ("for each diagnostic call of the PacBio window calls", "for each isoform category of the PacBio window call"),
           ]
 
 
