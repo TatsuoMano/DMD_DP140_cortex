@@ -1,6 +1,6 @@
 # DMD Dp140 cortex: analysis code
 
-Analysis code for: Deep-layer projection neurons expressing dystrophin Dp140 as a candidate cellular basis of Duchenne brain comorbidities.
+Analysis code for: Deep-layer projection neurons expressing dystrophin Dp140 as a candidate cellular basis for Duchenne-associated neurodevelopmental comorbidities.
 
 Nomenclature: the dystrophin isoforms are written Dp140, Dp71, Dp427 and Dp260 for transcripts and proteins of both species
 (RefSeq, UniProt and the Leiden DMD pages; unified on 2026-11-04). Older scripts, file names and column
